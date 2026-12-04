@@ -764,6 +764,12 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setKinds(kinds: [String]?)  -> ChatUpdate
     
     /**
+     * Whether the pane works now, as the Mac's snapshot says: while it
+     * does, its last turn stays open (`Chat::set_working`).
+     */
+    func setWorking(working: Bool)  -> ChatUpdate
+    
+    /**
      * Takes a `chat_body` line's body, as JSON, with the cursor it was
      * asked from. `None` for a body that isn't one or a page the rows
      * weren't waiting for.
@@ -918,6 +924,20 @@ open func setKinds(kinds: [String]?) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_kinds(
             self.uniffiCloneHandle(),
         FfiConverterOptionSequenceString.lower(kinds),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether the pane works now, as the Mac's snapshot says: while it
+     * does, its last turn stays open (`Chat::set_working`).
+     */
+open func setWorking(working: Bool) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_working(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(working),uniffiCallStatus
     )
 })
 }
@@ -40514,6 +40534,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_working() != 65506) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_take_body() != 54913) {
