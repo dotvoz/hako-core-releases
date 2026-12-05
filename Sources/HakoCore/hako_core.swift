@@ -38980,6 +38980,22 @@ public func paneHit(query: PaneHitQuery) -> PaneHit  {
 })
 }
 /**
+ * What resting the pointer on the query's cell previews: the same answer
+ * as [`pane_hit`]'s `hover`, from the image rules alone. The pointer asks
+ * on every cell it crosses, so the command, link, skill and file-name
+ * rules stay unread, and a bare name is read for folders only when it
+ * names a raster. The query's `visible_columns`, `local_paths`,
+ * `text_links` and `skills` don't matter here.
+ */
+public func paneHover(query: PaneHitQuery) -> PaneImageHover?  {
+    return try!  FfiConverterOptionTypePaneImageHover.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_pane_hover(
+        FfiConverterTypePaneHitQuery_lower(query),uniffiCallStatus
+    )
+})
+}
+/**
  * Whether `url` is the app's own (`hako://`, `hako-dev://`), which the app
  * routes itself instead of handing to the system.
  */
@@ -40539,6 +40555,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_hit() != 9383) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_pane_hover() != 36813) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_link_is_app() != 947) {
