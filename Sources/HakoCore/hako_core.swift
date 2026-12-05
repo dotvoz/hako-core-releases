@@ -17765,6 +17765,12 @@ public struct PaneMark: Equatable, Hashable {
      * The menu item that opens its page; none for an Agency link.
      */
     public var menu: MarkLink?
+    /**
+     * A small dot on the glyph's lower trailing corner, in this tone: a
+     * pull request's while auto-merge is armed (its checks running, or
+     * failed). Never an extension's.
+     */
+    public var dot: Tone?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17795,7 +17801,12 @@ public struct PaneMark: Equatable, Hashable {
          */drawnGlyph: Glyph?, spoken: String, 
         /**
          * The menu item that opens its page; none for an Agency link.
-         */menu: MarkLink?) {
+         */menu: MarkLink?, 
+        /**
+         * A small dot on the glyph's lower trailing corner, in this tone: a
+         * pull request's while auto-merge is armed (its checks running, or
+         * failed). Never an extension's.
+         */dot: Tone? = nil) {
         self.extensionId = extensionId
         self.glyph = glyph
         self.label = label
@@ -17815,6 +17826,7 @@ public struct PaneMark: Equatable, Hashable {
         self.drawnGlyph = drawnGlyph
         self.spoken = spoken
         self.menu = menu
+        self.dot = dot
     }
 
     
@@ -17851,7 +17863,8 @@ public struct FfiConverterTypePaneMark: FfiConverterRustBuffer {
                 headingWindow: FfiConverterOptionString.read(from: &buf), 
                 drawnGlyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
                 spoken: FfiConverterString.read(from: &buf), 
-                menu: FfiConverterOptionTypeMarkLink.read(from: &buf)
+                menu: FfiConverterOptionTypeMarkLink.read(from: &buf), 
+                dot: FfiConverterOptionTypeTone.read(from: &buf)
         )
     }
 
@@ -17875,6 +17888,7 @@ public struct FfiConverterTypePaneMark: FfiConverterRustBuffer {
         FfiConverterOptionTypeGlyph.write(value.drawnGlyph, into: &buf)
         FfiConverterString.write(value.spoken, into: &buf)
         FfiConverterOptionTypeMarkLink.write(value.menu, into: &buf)
+        FfiConverterOptionTypeTone.write(value.dot, into: &buf)
     }
 }
 
@@ -18700,6 +18714,87 @@ public func FfiConverterTypeProviderOutage_lift(_ buf: RustBuffer) throws -> Pro
 
 
 /**
+ * A PR's checks: the rollup over all of them, the tallies, the first
+ * failing one's name, and the rollup over the required ones — none while
+ * the forge hasn't said which are required.
+ */
+public struct PullChecks: Equatable, Hashable {
+    public var all: PullVerdict
+    public var passed: Count
+    public var total: Count
+    public var failing: String?
+    public var required: PullVerdict?
+    /**
+     * GitHub's colour for `all`, "#rrggbb".
+     */
+    public var fill: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(all: PullVerdict, passed: Count, total: Count, failing: String? = nil, required: PullVerdict? = nil, 
+        /**
+         * GitHub's colour for `all`, "#rrggbb".
+         */fill: String = "") {
+        self.all = all
+        self.passed = passed
+        self.total = total
+        self.failing = failing
+        self.required = required
+        self.fill = fill
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PullChecks: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePullChecks: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PullChecks {
+        return
+            try PullChecks(
+                all: FfiConverterTypePullVerdict.read(from: &buf), 
+                passed: FfiConverterTypeCount.read(from: &buf), 
+                total: FfiConverterTypeCount.read(from: &buf), 
+                failing: FfiConverterOptionString.read(from: &buf), 
+                required: FfiConverterOptionTypePullVerdict.read(from: &buf), 
+                fill: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PullChecks, into buf: inout [UInt8]) {
+        FfiConverterTypePullVerdict.write(value.all, into: &buf)
+        FfiConverterTypeCount.write(value.passed, into: &buf)
+        FfiConverterTypeCount.write(value.total, into: &buf)
+        FfiConverterOptionString.write(value.failing, into: &buf)
+        FfiConverterOptionTypePullVerdict.write(value.required, into: &buf)
+        FfiConverterString.write(value.fill, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePullChecks_lift(_ buf: RustBuffer) throws -> PullChecks {
+    return try FfiConverterTypePullChecks.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePullChecks_lower(_ value: PullChecks) -> RustBuffer {
+    return FfiConverterTypePullChecks.lower(value)
+}
+
+
+/**
  * A PR link a session printed that GitHub hasn't stated.
  */
 public struct PullLink: Equatable, Hashable {
@@ -18777,9 +18872,36 @@ public struct PullRequest: Equatable, Hashable {
      */
     public var named: String?
     /**
-     * `owner/name`: as the computer names it, else off the page's path.
+     * `owner/name`: as the computer names it, else off the page's path;
+     * none for a GitLab merge request.
      */
     public var slug: String?
+    /**
+     * A GitLab merge request, drawn as a PR in its own words.
+     */
+    public var gitlab: Bool
+    /**
+     * The forge's auto-merge is armed; only an open PR's.
+     */
+    public var autoMerge: Bool
+    /**
+     * Its head commit's checks; none for none, or a bridge that doesn't
+     * say. Only an open PR's.
+     */
+    public var checks: PullChecks?
+    /**
+     * "#12", or GitLab's "!12".
+     */
+    public var reference: String
+    /**
+     * "Pull request", or GitLab's "Merge request".
+     */
+    public var noun: String
+    /**
+     * The dot on its square while auto-merge is armed: pending while the
+     * checks it waits on run, failing when one failed; none otherwise.
+     */
+    public var mergeDot: PullVerdict?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -18791,14 +18913,41 @@ public struct PullRequest: Equatable, Hashable {
          * `owner/name` as the computer names the repo.
          */named: String? = nil, 
         /**
-         * `owner/name`: as the computer names it, else off the page's path.
-         */slug: String? = nil) {
+         * `owner/name`: as the computer names it, else off the page's path;
+         * none for a GitLab merge request.
+         */slug: String? = nil, 
+        /**
+         * A GitLab merge request, drawn as a PR in its own words.
+         */gitlab: Bool = false, 
+        /**
+         * The forge's auto-merge is armed; only an open PR's.
+         */autoMerge: Bool = false, 
+        /**
+         * Its head commit's checks; none for none, or a bridge that doesn't
+         * say. Only an open PR's.
+         */checks: PullChecks? = nil, 
+        /**
+         * "#12", or GitLab's "!12".
+         */reference: String = "", 
+        /**
+         * "Pull request", or GitLab's "Merge request".
+         */noun: String = "", 
+        /**
+         * The dot on its square while auto-merge is armed: pending while the
+         * checks it waits on run, failing when one failed; none otherwise.
+         */mergeDot: PullVerdict? = nil) {
         self.number = number
         self.state = state
         self.url = url
         self.repo = repo
         self.named = named
         self.slug = slug
+        self.gitlab = gitlab
+        self.autoMerge = autoMerge
+        self.checks = checks
+        self.reference = reference
+        self.noun = noun
+        self.mergeDot = mergeDot
     }
 
     
@@ -18822,7 +18971,13 @@ public struct FfiConverterTypePullRequest: FfiConverterRustBuffer {
                 url: FfiConverterTypeUrl.read(from: &buf), 
                 repo: FfiConverterOptionString.read(from: &buf), 
                 named: FfiConverterOptionString.read(from: &buf), 
-                slug: FfiConverterOptionString.read(from: &buf)
+                slug: FfiConverterOptionString.read(from: &buf), 
+                gitlab: FfiConverterBool.read(from: &buf), 
+                autoMerge: FfiConverterBool.read(from: &buf), 
+                checks: FfiConverterOptionTypePullChecks.read(from: &buf), 
+                reference: FfiConverterString.read(from: &buf), 
+                noun: FfiConverterString.read(from: &buf), 
+                mergeDot: FfiConverterOptionTypePullVerdict.read(from: &buf)
         )
     }
 
@@ -18833,6 +18988,12 @@ public struct FfiConverterTypePullRequest: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.repo, into: &buf)
         FfiConverterOptionString.write(value.named, into: &buf)
         FfiConverterOptionString.write(value.slug, into: &buf)
+        FfiConverterBool.write(value.gitlab, into: &buf)
+        FfiConverterBool.write(value.autoMerge, into: &buf)
+        FfiConverterOptionTypePullChecks.write(value.checks, into: &buf)
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterString.write(value.noun, into: &buf)
+        FfiConverterOptionTypePullVerdict.write(value.mergeDot, into: &buf)
     }
 }
 
@@ -30110,6 +30271,82 @@ public func FfiConverterTypePullState_lift(_ buf: RustBuffer) throws -> PullStat
 
 
 /**
+ * How a PR's checks stand, as the bridge rolls them up.
+ */
+
+public enum PullVerdict: Equatable, Hashable {
+    
+    case pending
+    case passing
+    case failing
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension PullVerdict: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePullVerdict: FfiConverterRustBuffer {
+    typealias SwiftType = PullVerdict
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PullVerdict {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .pending
+        
+        case 2: return .passing
+        
+        case 3: return .failing
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PullVerdict, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .pending:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .passing:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .failing:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePullVerdict_lift(_ buf: RustBuffer) throws -> PullVerdict {
+    return try FfiConverterTypePullVerdict.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePullVerdict_lower(_ value: PullVerdict) -> RustBuffer {
+    return FfiConverterTypePullVerdict.lower(value)
+}
+
+
+
+/**
  * What a queued message waits for: its pane's agent going idle, every
  * agent on the computer going idle, an instant, or the messages before it.
  * A word this build doesn't know is kept as it came, and never offered.
@@ -32597,6 +32834,30 @@ fileprivate struct FfiConverterOptionTypeProviderOutage: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePullChecks: FfiConverterRustBuffer {
+    typealias SwiftType = PullChecks?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePullChecks.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePullChecks.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePullRequest: FfiConverterRustBuffer {
     typealias SwiftType = PullRequest?
 
@@ -33861,6 +34122,30 @@ fileprivate struct FfiConverterOptionTypePlatformMark: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePlatformMark.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePullVerdict: FfiConverterRustBuffer {
+    typealias SwiftType = PullVerdict?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePullVerdict.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePullVerdict.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -39562,6 +39847,19 @@ public func paneStatusWord(status: PaneStatus) -> String  {
 })
 }
 /**
+ * The mark a pane's PR square draws for `pulls`, oldest first: the
+ * newest's glyph, colour, number and page, with the auto-merge dot of the
+ * PRs in its state. None for no PR.
+ */
+public func pullMark(pulls: [PullRequest]) -> PaneMark?  {
+    return try!  FfiConverterOptionTypePaneMark.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_pull_mark(
+        FfiConverterSequenceTypePullRequest.lower(pulls),uniffiCallStatus
+    )
+})
+}
+/**
  * The trigger a wire word names.
  */
 public func queueTrigger(wire: String) -> QueueTrigger  {
@@ -40451,6 +40749,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_status_word() != 54876) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_pull_mark() != 25691) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_queue_trigger() != 47394) {
