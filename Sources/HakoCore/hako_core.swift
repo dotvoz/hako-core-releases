@@ -14882,6 +14882,7 @@ public struct LaneWelcome: Equatable, Hashable {
     public var decorations: WelcomeDecorations?
     public var extensions: WelcomeExtensions?
     public var promptIndex: Bool
+    public var shellBlocks: Bool
     /**
      * `chat`: the agents whose panes the bridge reads as a chat.
      */
@@ -14972,7 +14973,7 @@ public struct LaneWelcome: Equatable, Hashable {
         /**
          * `project.names`: smart project names (`name_auto`, `platform`,
          * `project_icons`' `names`, `smart_name`).
-         */projectNames: Bool = false, recheck: Bool = false, departed: Bool = false, looks: Bool = false, reads: Bool = false, decorations: WelcomeDecorations? = nil, extensions: WelcomeExtensions? = nil, promptIndex: Bool = false, 
+         */projectNames: Bool = false, recheck: Bool = false, departed: Bool = false, looks: Bool = false, reads: Bool = false, decorations: WelcomeDecorations? = nil, extensions: WelcomeExtensions? = nil, promptIndex: Bool = false, shellBlocks: Bool = false, 
         /**
          * `chat`: the agents whose panes the bridge reads as a chat.
          */chat: WelcomeChat? = nil, 
@@ -15044,6 +15045,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.decorations = decorations
         self.extensions = extensions
         self.promptIndex = promptIndex
+        self.shellBlocks = shellBlocks
         self.chat = chat
         self.control = control
         self.changes = changes
@@ -15130,6 +15132,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 decorations: FfiConverterOptionTypeWelcomeDecorations.read(from: &buf), 
                 extensions: FfiConverterOptionTypeWelcomeExtensions.read(from: &buf), 
                 promptIndex: FfiConverterBool.read(from: &buf), 
+                shellBlocks: FfiConverterBool.read(from: &buf), 
                 chat: FfiConverterOptionTypeWelcomeChat.read(from: &buf), 
                 control: FfiConverterOptionTypeWelcomeControl.read(from: &buf), 
                 changes: FfiConverterBool.read(from: &buf), 
@@ -15202,6 +15205,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeDecorations.write(value.decorations, into: &buf)
         FfiConverterOptionTypeWelcomeExtensions.write(value.extensions, into: &buf)
         FfiConverterBool.write(value.promptIndex, into: &buf)
+        FfiConverterBool.write(value.shellBlocks, into: &buf)
         FfiConverterOptionTypeWelcomeChat.write(value.chat, into: &buf)
         FfiConverterOptionTypeWelcomeControl.write(value.control, into: &buf)
         FfiConverterBool.write(value.changes, into: &buf)
