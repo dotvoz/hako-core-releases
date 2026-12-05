@@ -17,7 +17,7 @@ let package = Package(
         .binaryTarget(
             name: "HakoCoreFFI",
             url: "https://github.com/dotvoz/hako-core-releases/releases/download/v0.53.0/HakoCoreFFI.xcframework.zip",
-            checksum: "042124dc53d17df6eee05d618b14777bfb58216f7464521ed7f54c84d3de20da"
+            checksum: "52dcfa168f5d7cd5ff0095ef1ac8153ebd26cf82a3d1ae7337d70bf12995a1cf"
         ),
         .target(name: "HakoCore", dependencies: ["HakoCoreFFI"]),
     ]
