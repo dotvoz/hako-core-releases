@@ -4934,15 +4934,15 @@ public func FfiConverterTypeKeyEncoder_lift(_ handle: UInt64) throws -> KeyEncod
 
 
 /**
- * A computer's snapshot as the core keeps it: its record, the rail that
- * record reads as, and where the two say different read facts.
+ * A computer's snapshot as the core keeps it: its rail, and where the
+ * record it came from said different read facts or statuses.
  */
 public protocol MacSnapshotProtocol: AnyObject, Sendable {
     
 }
 /**
- * A computer's snapshot as the core keeps it: its record, the rail that
- * record reads as, and where the two say different read facts.
+ * A computer's snapshot as the core keeps it: its rail, and where the
+ * record it came from said different read facts or statuses.
  */
 open class MacSnapshot: MacSnapshotProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -6388,61 +6388,272 @@ public func FfiConverterTypeSidebarRows_lift(_ handle: UInt64) throws -> Sidebar
  * An agent's session, off its own transcript.
  */
 public struct AgentSession: Equatable, Hashable {
+    private final class Storage {
+        var id: String?
+        var model: String?
+        var permissionMode: String?
+        var contextTokens: Count?
+        var contextWindow: Count?
+        var startedAt: Timestamp?
+        var prompt: String?
+        var promptAt: Timestamp?
+        var error: String?
+        var errorAt: Timestamp?
+        var resumeOffer: Bool
+        var resumeCommand: String?
+        var pulls: [PullRequest]
+        var effort: String?
+        var context1m: Bool
+        var cacheHit: Double?
+        var cacheCold: Bool
+        var cacheWarmUntil: Timestamp?
+        var cacheTtl: Count?
+        var resumeAt: Timestamp?
+        var resumeCancelled: Bool
+        var pullLinks: [PullLink]
+        var resumeText: String
+        var contextShare: Double?
+
+        init(id: String?, model: String?, permissionMode: String?, contextTokens: Count?, contextWindow: Count?, startedAt: Timestamp?, prompt: String?, promptAt: Timestamp?, error: String?, errorAt: Timestamp?, resumeOffer: Bool, resumeCommand: String?, pulls: [PullRequest], effort: String?, context1m: Bool, cacheHit: Double?, cacheCold: Bool, cacheWarmUntil: Timestamp?, cacheTtl: Count?, resumeAt: Timestamp?, resumeCancelled: Bool, pullLinks: [PullLink], resumeText: String, contextShare: Double?) {
+            self.id = id
+            self.model = model
+            self.permissionMode = permissionMode
+            self.contextTokens = contextTokens
+            self.contextWindow = contextWindow
+            self.startedAt = startedAt
+            self.prompt = prompt
+            self.promptAt = promptAt
+            self.error = error
+            self.errorAt = errorAt
+            self.resumeOffer = resumeOffer
+            self.resumeCommand = resumeCommand
+            self.pulls = pulls
+            self.effort = effort
+            self.context1m = context1m
+            self.cacheHit = cacheHit
+            self.cacheCold = cacheCold
+            self.cacheWarmUntil = cacheWarmUntil
+            self.cacheTtl = cacheTtl
+            self.resumeAt = resumeAt
+            self.resumeCancelled = resumeCancelled
+            self.pullLinks = pullLinks
+            self.resumeText = resumeText
+            self.contextShare = contextShare
+        }
+
+        func copy() -> Storage {
+            Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
     /**
      * The agent's own session id.
      */
-    public var id: String?
-    public var model: String?
-    public var permissionMode: String?
-    public var contextTokens: Count?
-    public var contextWindow: Count?
-    public var startedAt: Timestamp?
-    public var prompt: String?
-    public var promptAt: Timestamp?
-    public var error: String?
-    public var errorAt: Timestamp?
+    public var id: String? {
+        get { storage.id }
+        set {
+            ensureUnique()
+            storage.id = newValue
+        }
+    }
+    public var model: String? {
+        get { storage.model }
+        set {
+            ensureUnique()
+            storage.model = newValue
+        }
+    }
+    public var permissionMode: String? {
+        get { storage.permissionMode }
+        set {
+            ensureUnique()
+            storage.permissionMode = newValue
+        }
+    }
+    public var contextTokens: Count? {
+        get { storage.contextTokens }
+        set {
+            ensureUnique()
+            storage.contextTokens = newValue
+        }
+    }
+    public var contextWindow: Count? {
+        get { storage.contextWindow }
+        set {
+            ensureUnique()
+            storage.contextWindow = newValue
+        }
+    }
+    public var startedAt: Timestamp? {
+        get { storage.startedAt }
+        set {
+            ensureUnique()
+            storage.startedAt = newValue
+        }
+    }
+    public var prompt: String? {
+        get { storage.prompt }
+        set {
+            ensureUnique()
+            storage.prompt = newValue
+        }
+    }
+    public var promptAt: Timestamp? {
+        get { storage.promptAt }
+        set {
+            ensureUnique()
+            storage.promptAt = newValue
+        }
+    }
+    public var error: String? {
+        get { storage.error }
+        set {
+            ensureUnique()
+            storage.error = newValue
+        }
+    }
+    public var errorAt: Timestamp? {
+        get { storage.errorAt }
+        set {
+            ensureUnique()
+            storage.errorAt = newValue
+        }
+    }
     /**
      * `error` is transient and the computer's auto-resume is off.
      */
-    public var resumeOffer: Bool
-    public var resumeCommand: String?
+    public var resumeOffer: Bool {
+        get { storage.resumeOffer }
+        set {
+            ensureUnique()
+            storage.resumeOffer = newValue
+        }
+    }
+    public var resumeCommand: String? {
+        get { storage.resumeCommand }
+        set {
+            ensureUnique()
+            storage.resumeCommand = newValue
+        }
+    }
     /**
      * The PRs the session opened, oldest first.
      */
-    public var pulls: [PullRequest]
-    public var effort: String?
-    public var context1m: Bool
+    public var pulls: [PullRequest] {
+        get { storage.pulls }
+        set {
+            ensureUnique()
+            storage.pulls = newValue
+        }
+    }
+    public var effort: String? {
+        get { storage.effort }
+        set {
+            ensureUnique()
+            storage.effort = newValue
+        }
+    }
+    public var context1m: Bool {
+        get { storage.context1m }
+        set {
+            ensureUnique()
+            storage.context1m = newValue
+        }
+    }
     /**
      * The share of the last turn's input read from the prompt cache, 0…1.
      */
-    public var cacheHit: Double?
-    public var cacheCold: Bool
-    public var cacheWarmUntil: Timestamp?
+    public var cacheHit: Double? {
+        get { storage.cacheHit }
+        set {
+            ensureUnique()
+            storage.cacheHit = newValue
+        }
+    }
+    public var cacheCold: Bool {
+        get { storage.cacheCold }
+        set {
+            ensureUnique()
+            storage.cacheCold = newValue
+        }
+    }
+    public var cacheWarmUntil: Timestamp? {
+        get { storage.cacheWarmUntil }
+        set {
+            ensureUnique()
+            storage.cacheWarmUntil = newValue
+        }
+    }
     /**
      * How long the cache lives from each request, in seconds.
      */
-    public var cacheTtl: Count?
+    public var cacheTtl: Count? {
+        get { storage.cacheTtl }
+        set {
+            ensureUnique()
+            storage.cacheTtl = newValue
+        }
+    }
     /**
      * When the computer's auto-resume next types `resume` at `error`.
      */
-    public var resumeAt: Timestamp?
+    public var resumeAt: Timestamp? {
+        get { storage.resumeAt }
+        set {
+            ensureUnique()
+            storage.resumeAt = newValue
+        }
+    }
     /**
      * A device cancelled the computer's retries of `error`.
      */
-    public var resumeCancelled: Bool
+    public var resumeCancelled: Bool {
+        get { storage.resumeCancelled }
+        set {
+            ensureUnique()
+            storage.resumeCancelled = newValue
+        }
+    }
     /**
      * PR links it printed that GitHub hasn't stated, none in `pulls`.
      */
-    public var pullLinks: [PullLink]
+    public var pullLinks: [PullLink] {
+        get { storage.pullLinks }
+        set {
+            ensureUnique()
+            storage.pullLinks = newValue
+        }
+    }
     /**
      * What a resume types: the bridge's command, else `resume`.
      */
-    public var resumeText: String
+    public var resumeText: String {
+        get { storage.resumeText }
+        set {
+            ensureUnique()
+            storage.resumeText = newValue
+        }
+    }
     /**
      * How much of its window the last turn carried, unclamped; none
      * unless both numbers came.
      */
-    public var contextShare: Double?
+    public var contextShare: Double? {
+        get { storage.contextShare }
+        set {
+            ensureUnique()
+            storage.contextShare = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -6478,39 +6689,67 @@ public struct AgentSession: Equatable, Hashable {
          * How much of its window the last turn carried, unclamped; none
          * unless both numbers came.
          */contextShare: Double? = nil) {
-        self.id = id
-        self.model = model
-        self.permissionMode = permissionMode
-        self.contextTokens = contextTokens
-        self.contextWindow = contextWindow
-        self.startedAt = startedAt
-        self.prompt = prompt
-        self.promptAt = promptAt
-        self.error = error
-        self.errorAt = errorAt
-        self.resumeOffer = resumeOffer
-        self.resumeCommand = resumeCommand
-        self.pulls = pulls
-        self.effort = effort
-        self.context1m = context1m
-        self.cacheHit = cacheHit
-        self.cacheCold = cacheCold
-        self.cacheWarmUntil = cacheWarmUntil
-        self.cacheTtl = cacheTtl
-        self.resumeAt = resumeAt
-        self.resumeCancelled = resumeCancelled
-        self.pullLinks = pullLinks
-        self.resumeText = resumeText
-        self.contextShare = contextShare
+        self.storage = Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare)
     }
 
-    
+    public static func == (lhs: AgentSession, rhs: AgentSession) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.id == rhs.storage.id
+            && lhs.storage.model == rhs.storage.model
+            && lhs.storage.permissionMode == rhs.storage.permissionMode
+            && lhs.storage.contextTokens == rhs.storage.contextTokens
+            && lhs.storage.contextWindow == rhs.storage.contextWindow
+            && lhs.storage.startedAt == rhs.storage.startedAt
+            && lhs.storage.prompt == rhs.storage.prompt
+            && lhs.storage.promptAt == rhs.storage.promptAt
+            && lhs.storage.error == rhs.storage.error
+            && lhs.storage.errorAt == rhs.storage.errorAt
+            && lhs.storage.resumeOffer == rhs.storage.resumeOffer
+            && lhs.storage.resumeCommand == rhs.storage.resumeCommand
+            && lhs.storage.pulls == rhs.storage.pulls
+            && lhs.storage.effort == rhs.storage.effort
+            && lhs.storage.context1m == rhs.storage.context1m
+            && lhs.storage.cacheHit == rhs.storage.cacheHit
+            && lhs.storage.cacheCold == rhs.storage.cacheCold
+            && lhs.storage.cacheWarmUntil == rhs.storage.cacheWarmUntil
+            && lhs.storage.cacheTtl == rhs.storage.cacheTtl
+            && lhs.storage.resumeAt == rhs.storage.resumeAt
+            && lhs.storage.resumeCancelled == rhs.storage.resumeCancelled
+            && lhs.storage.pullLinks == rhs.storage.pullLinks
+            && lhs.storage.resumeText == rhs.storage.resumeText
+            && lhs.storage.contextShare == rhs.storage.contextShare
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.id)
+        hasher.combine(storage.model)
+        hasher.combine(storage.permissionMode)
+        hasher.combine(storage.contextTokens)
+        hasher.combine(storage.contextWindow)
+        hasher.combine(storage.startedAt)
+        hasher.combine(storage.prompt)
+        hasher.combine(storage.promptAt)
+        hasher.combine(storage.error)
+        hasher.combine(storage.errorAt)
+        hasher.combine(storage.resumeOffer)
+        hasher.combine(storage.resumeCommand)
+        hasher.combine(storage.pulls)
+        hasher.combine(storage.effort)
+        hasher.combine(storage.context1m)
+        hasher.combine(storage.cacheHit)
+        hasher.combine(storage.cacheCold)
+        hasher.combine(storage.cacheWarmUntil)
+        hasher.combine(storage.cacheTtl)
+        hasher.combine(storage.resumeAt)
+        hasher.combine(storage.resumeCancelled)
+        hasher.combine(storage.pullLinks)
+        hasher.combine(storage.resumeText)
+        hasher.combine(storage.contextShare)
+    }
 }
 
 #if compiler(>=6)
-extension AgentSession: Sendable {}
+extension AgentSession: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -15377,108 +15616,447 @@ public func FfiConverterTypeLinkHost_lift(_ buf: RustBuffer) throws -> LinkHost 
  * One pane, with every fact the computer knows about it.
  */
 public struct MacPane: Equatable, Hashable {
-    public var id: String
-    public var tabId: String
-    public var workspaceId: String
-    public var status: PaneStatus
+    private final class Storage {
+        var id: String
+        var tabId: String
+        var workspaceId: String
+        var status: PaneStatus
+        var agent: String?
+        var label: String?
+        var title: String?
+        var cwd: String?
+        var openedBy: String?
+        var titleLock: TitleLock?
+        var git: PaneGit?
+        var session: AgentSession?
+        var statusSince: Timestamp?
+        var holdsPlace: Bool
+        var heardStatus: PaneStatus?
+        var heardSince: Timestamp?
+        var readAt: Timestamp?
+        var shells: [PaneShell]
+        var outage: ProviderOutage?
+        var closing: PendingClose?
+        var question: PaneQuestion?
+        var lookedAt: Timestamp?
+        var unread: Bool
+        var backend: PaneBackend?
+        var listening: [Count]
+        var listeningRemote: [Count]
+        var foreground: String?
+        var foregroundModel: String?
+        var atPrompt: Bool
+        var control: PaneControl?
+        var decorations: PaneDecorations?
+        var isShell: Bool
+        var isResting: Bool
+        var leftRunning: [PaneShell]
+        var wedgedShells: [PaneShell]
+        var folder: String?
+        var task: String?
+        var givenName: String?
+        var name: String
+        var backendDown: Bool
+
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+            self.id = id
+            self.tabId = tabId
+            self.workspaceId = workspaceId
+            self.status = status
+            self.agent = agent
+            self.label = label
+            self.title = title
+            self.cwd = cwd
+            self.openedBy = openedBy
+            self.titleLock = titleLock
+            self.git = git
+            self.session = session
+            self.statusSince = statusSince
+            self.holdsPlace = holdsPlace
+            self.heardStatus = heardStatus
+            self.heardSince = heardSince
+            self.readAt = readAt
+            self.shells = shells
+            self.outage = outage
+            self.closing = closing
+            self.question = question
+            self.lookedAt = lookedAt
+            self.unread = unread
+            self.backend = backend
+            self.listening = listening
+            self.listeningRemote = listeningRemote
+            self.foreground = foreground
+            self.foregroundModel = foregroundModel
+            self.atPrompt = atPrompt
+            self.control = control
+            self.decorations = decorations
+            self.isShell = isShell
+            self.isResting = isResting
+            self.leftRunning = leftRunning
+            self.wedgedShells = wedgedShells
+            self.folder = folder
+            self.task = task
+            self.givenName = givenName
+            self.name = name
+            self.backendDown = backendDown
+        }
+
+        func copy() -> Storage {
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var id: String {
+        get { storage.id }
+        set {
+            ensureUnique()
+            storage.id = newValue
+        }
+    }
+    public var tabId: String {
+        get { storage.tabId }
+        set {
+            ensureUnique()
+            storage.tabId = newValue
+        }
+    }
+    public var workspaceId: String {
+        get { storage.workspaceId }
+        set {
+            ensureUnique()
+            storage.workspaceId = newValue
+        }
+    }
+    public var status: PaneStatus {
+        get { storage.status }
+        set {
+            ensureUnique()
+            storage.status = newValue
+        }
+    }
     /**
      * The agent in the pane, or none for a shell.
      */
-    public var agent: String?
+    public var agent: String? {
+        get { storage.agent }
+        set {
+            ensureUnique()
+            storage.agent = newValue
+        }
+    }
     /**
      * A name somebody gave the pane.
      */
-    public var label: String?
+    public var label: String? {
+        get { storage.label }
+        set {
+            ensureUnique()
+            storage.label = newValue
+        }
+    }
     /**
      * The display title, with an agent's activity and project removed.
      */
-    public var title: String?
-    public var cwd: String?
+    public var title: String? {
+        get { storage.title }
+        set {
+            ensureUnique()
+            storage.title = newValue
+        }
+    }
+    public var cwd: String? {
+        get { storage.cwd }
+        set {
+            ensureUnique()
+            storage.cwd = newValue
+        }
+    }
     /**
      * The pane that opened this one, by its id on the same computer.
      */
-    public var openedBy: String?
-    public var titleLock: TitleLock?
-    public var git: PaneGit?
-    public var session: AgentSession?
-    public var statusSince: Timestamp?
+    public var openedBy: String? {
+        get { storage.openedBy }
+        set {
+            ensureUnique()
+            storage.openedBy = newValue
+        }
+    }
+    public var titleLock: TitleLock? {
+        get { storage.titleLock }
+        set {
+            ensureUnique()
+            storage.titleLock = newValue
+        }
+    }
+    public var git: PaneGit? {
+        get { storage.git }
+        set {
+            ensureUnique()
+            storage.git = newValue
+        }
+    }
+    public var session: AgentSession? {
+        get { storage.session }
+        set {
+            ensureUnique()
+            storage.session = newValue
+        }
+    }
+    public var statusSince: Timestamp? {
+        get { storage.statusSince }
+        set {
+            ensureUnique()
+            storage.statusSince = newValue
+        }
+    }
     /**
      * A `done` this device read on the showing it is still on.
      */
-    public var holdsPlace: Bool
+    public var holdsPlace: Bool {
+        get { storage.holdsPlace }
+        set {
+            ensureUnique()
+            storage.holdsPlace = newValue
+        }
+    }
     /**
      * The status its computer sent, when this device draws another.
      */
-    public var heardStatus: PaneStatus?
-    public var heardSince: Timestamp?
+    public var heardStatus: PaneStatus? {
+        get { storage.heardStatus }
+        set {
+            ensureUnique()
+            storage.heardStatus = newValue
+        }
+    }
+    public var heardSince: Timestamp? {
+        get { storage.heardSince }
+        set {
+            ensureUnique()
+            storage.heardSince = newValue
+        }
+    }
     /**
      * When this device first saw its current completion read.
      */
-    public var readAt: Timestamp?
+    public var readAt: Timestamp? {
+        get { storage.readAt }
+        set {
+            ensureUnique()
+            storage.readAt = newValue
+        }
+    }
     /**
      * The shells the computer counted under this pane's agent.
      */
-    public var shells: [PaneShell]
-    public var outage: ProviderOutage?
-    public var closing: PendingClose?
-    public var question: PaneQuestion?
-    public var lookedAt: Timestamp?
+    public var shells: [PaneShell] {
+        get { storage.shells }
+        set {
+            ensureUnique()
+            storage.shells = newValue
+        }
+    }
+    public var outage: ProviderOutage? {
+        get { storage.outage }
+        set {
+            ensureUnique()
+            storage.outage = newValue
+        }
+    }
+    public var closing: PendingClose? {
+        get { storage.closing }
+        set {
+            ensureUnique()
+            storage.closing = newValue
+        }
+    }
+    public var question: PaneQuestion? {
+        get { storage.question }
+        set {
+            ensureUnique()
+            storage.question = newValue
+        }
+    }
+    public var lookedAt: Timestamp? {
+        get { storage.lookedAt }
+        set {
+            ensureUnique()
+            storage.lookedAt = newValue
+        }
+    }
     /**
      * The bridge's resolved read state, when the snapshot carries it.
      */
-    public var unread: Bool
-    public var backend: PaneBackend?
-    public var listening: [Count]
-    public var listeningRemote: [Count]
+    public var unread: Bool {
+        get { storage.unread }
+        set {
+            ensureUnique()
+            storage.unread = newValue
+        }
+    }
+    public var backend: PaneBackend? {
+        get { storage.backend }
+        set {
+            ensureUnique()
+            storage.backend = newValue
+        }
+    }
+    public var listening: [Count] {
+        get { storage.listening }
+        set {
+            ensureUnique()
+            storage.listening = newValue
+        }
+    }
+    public var listeningRemote: [Count] {
+        get { storage.listeningRemote }
+        set {
+            ensureUnique()
+            storage.listeningRemote = newValue
+        }
+    }
     /**
      * What runs in front of its terminal, by name.
      */
-    public var foreground: String?
-    public var foregroundModel: String?
+    public var foreground: String? {
+        get { storage.foreground }
+        set {
+            ensureUnique()
+            storage.foreground = newValue
+        }
+    }
+    public var foregroundModel: String? {
+        get { storage.foregroundModel }
+        set {
+            ensureUnique()
+            storage.foregroundModel = newValue
+        }
+    }
     /**
      * Its shell sits at its prompt.
      */
-    public var atPrompt: Bool
+    public var atPrompt: Bool {
+        get { storage.atPrompt }
+        set {
+            ensureUnique()
+            storage.atPrompt = newValue
+        }
+    }
     /**
      * Its Codex app-server, while the computer has joined it: the turn it
      * runs and the approvals it waits on.
      */
-    public var control: PaneControl?
+    public var control: PaneControl? {
+        get { storage.control }
+        set {
+            ensureUnique()
+            storage.control = newValue
+        }
+    }
     /**
      * What the computer's extensions draw on it; none with nothing.
      */
-    public var decorations: PaneDecorations?
-    public var isShell: Bool
+    public var decorations: PaneDecorations? {
+        get { storage.decorations }
+        set {
+            ensureUnique()
+            storage.decorations = newValue
+        }
+    }
+    public var isShell: Bool {
+        get { storage.isShell }
+        set {
+            ensureUnique()
+            storage.isShell = newValue
+        }
+    }
     /**
      * The agent has stopped: idle, or done.
      */
-    public var isResting: Bool
+    public var isResting: Bool {
+        get { storage.isResting }
+        set {
+            ensureUnique()
+            storage.isResting = newValue
+        }
+    }
     /**
      * The shells its agent left running.
      */
-    public var leftRunning: [PaneShell]
+    public var leftRunning: [PaneShell] {
+        get { storage.leftRunning }
+        set {
+            ensureUnique()
+            storage.leftRunning = newValue
+        }
+    }
     /**
      * Those of them that are wedged: the shells to ask about.
      */
-    public var wedgedShells: [PaneShell]
+    public var wedgedShells: [PaneShell] {
+        get { storage.wedgedShells }
+        set {
+            ensureUnique()
+            storage.wedgedShells = newValue
+        }
+    }
     /**
      * Its folder, by name.
      */
-    public var folder: String?
+    public var folder: String? {
+        get { storage.folder }
+        set {
+            ensureUnique()
+            storage.folder = newValue
+        }
+    }
     /**
      * The title when it says what the pane is doing.
      */
-    public var task: String?
-    public var givenName: String?
+    public var task: String? {
+        get { storage.task }
+        set {
+            ensureUnique()
+            storage.task = newValue
+        }
+    }
+    public var givenName: String? {
+        get { storage.givenName }
+        set {
+            ensureUnique()
+            storage.givenName = newValue
+        }
+    }
     /**
      * What its row is called: the name given it, its task, its folder, or
      * its id.
      */
-    public var name: String
+    public var name: String {
+        get { storage.name }
+        set {
+            ensureUnique()
+            storage.name = newValue
+        }
+    }
     /**
      * Its own backend didn't answer this round.
      */
-    public var backendDown: Bool
+    public var backendDown: Bool {
+        get { storage.backendDown }
+        set {
+            ensureUnique()
+            storage.backendDown = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -15545,55 +16123,99 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.id = id
-        self.tabId = tabId
-        self.workspaceId = workspaceId
-        self.status = status
-        self.agent = agent
-        self.label = label
-        self.title = title
-        self.cwd = cwd
-        self.openedBy = openedBy
-        self.titleLock = titleLock
-        self.git = git
-        self.session = session
-        self.statusSince = statusSince
-        self.holdsPlace = holdsPlace
-        self.heardStatus = heardStatus
-        self.heardSince = heardSince
-        self.readAt = readAt
-        self.shells = shells
-        self.outage = outage
-        self.closing = closing
-        self.question = question
-        self.lookedAt = lookedAt
-        self.unread = unread
-        self.backend = backend
-        self.listening = listening
-        self.listeningRemote = listeningRemote
-        self.foreground = foreground
-        self.foregroundModel = foregroundModel
-        self.atPrompt = atPrompt
-        self.control = control
-        self.decorations = decorations
-        self.isShell = isShell
-        self.isResting = isResting
-        self.leftRunning = leftRunning
-        self.wedgedShells = wedgedShells
-        self.folder = folder
-        self.task = task
-        self.givenName = givenName
-        self.name = name
-        self.backendDown = backendDown
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
-    
+    public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.id == rhs.storage.id
+            && lhs.storage.tabId == rhs.storage.tabId
+            && lhs.storage.workspaceId == rhs.storage.workspaceId
+            && lhs.storage.status == rhs.storage.status
+            && lhs.storage.agent == rhs.storage.agent
+            && lhs.storage.label == rhs.storage.label
+            && lhs.storage.title == rhs.storage.title
+            && lhs.storage.cwd == rhs.storage.cwd
+            && lhs.storage.openedBy == rhs.storage.openedBy
+            && lhs.storage.titleLock == rhs.storage.titleLock
+            && lhs.storage.git == rhs.storage.git
+            && lhs.storage.session == rhs.storage.session
+            && lhs.storage.statusSince == rhs.storage.statusSince
+            && lhs.storage.holdsPlace == rhs.storage.holdsPlace
+            && lhs.storage.heardStatus == rhs.storage.heardStatus
+            && lhs.storage.heardSince == rhs.storage.heardSince
+            && lhs.storage.readAt == rhs.storage.readAt
+            && lhs.storage.shells == rhs.storage.shells
+            && lhs.storage.outage == rhs.storage.outage
+            && lhs.storage.closing == rhs.storage.closing
+            && lhs.storage.question == rhs.storage.question
+            && lhs.storage.lookedAt == rhs.storage.lookedAt
+            && lhs.storage.unread == rhs.storage.unread
+            && lhs.storage.backend == rhs.storage.backend
+            && lhs.storage.listening == rhs.storage.listening
+            && lhs.storage.listeningRemote == rhs.storage.listeningRemote
+            && lhs.storage.foreground == rhs.storage.foreground
+            && lhs.storage.foregroundModel == rhs.storage.foregroundModel
+            && lhs.storage.atPrompt == rhs.storage.atPrompt
+            && lhs.storage.control == rhs.storage.control
+            && lhs.storage.decorations == rhs.storage.decorations
+            && lhs.storage.isShell == rhs.storage.isShell
+            && lhs.storage.isResting == rhs.storage.isResting
+            && lhs.storage.leftRunning == rhs.storage.leftRunning
+            && lhs.storage.wedgedShells == rhs.storage.wedgedShells
+            && lhs.storage.folder == rhs.storage.folder
+            && lhs.storage.task == rhs.storage.task
+            && lhs.storage.givenName == rhs.storage.givenName
+            && lhs.storage.name == rhs.storage.name
+            && lhs.storage.backendDown == rhs.storage.backendDown
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.id)
+        hasher.combine(storage.tabId)
+        hasher.combine(storage.workspaceId)
+        hasher.combine(storage.status)
+        hasher.combine(storage.agent)
+        hasher.combine(storage.label)
+        hasher.combine(storage.title)
+        hasher.combine(storage.cwd)
+        hasher.combine(storage.openedBy)
+        hasher.combine(storage.titleLock)
+        hasher.combine(storage.git)
+        hasher.combine(storage.session)
+        hasher.combine(storage.statusSince)
+        hasher.combine(storage.holdsPlace)
+        hasher.combine(storage.heardStatus)
+        hasher.combine(storage.heardSince)
+        hasher.combine(storage.readAt)
+        hasher.combine(storage.shells)
+        hasher.combine(storage.outage)
+        hasher.combine(storage.closing)
+        hasher.combine(storage.question)
+        hasher.combine(storage.lookedAt)
+        hasher.combine(storage.unread)
+        hasher.combine(storage.backend)
+        hasher.combine(storage.listening)
+        hasher.combine(storage.listeningRemote)
+        hasher.combine(storage.foreground)
+        hasher.combine(storage.foregroundModel)
+        hasher.combine(storage.atPrompt)
+        hasher.combine(storage.control)
+        hasher.combine(storage.decorations)
+        hasher.combine(storage.isShell)
+        hasher.combine(storage.isResting)
+        hasher.combine(storage.leftRunning)
+        hasher.combine(storage.wedgedShells)
+        hasher.combine(storage.folder)
+        hasher.combine(storage.task)
+        hasher.combine(storage.givenName)
+        hasher.combine(storage.name)
+        hasher.combine(storage.backendDown)
+    }
 }
 
 #if compiler(>=6)
-extension MacPane: Sendable {}
+extension MacPane: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -17067,19 +17689,94 @@ public func FfiConverterTypePaneControl_lift(_ buf: RustBuffer) throws -> PaneCo
  * What the computer's extensions draw on one pane.
  */
 public struct PaneDecorations: Equatable, Hashable {
-    public var badges: [Badge]
+    private final class Storage {
+        var badges: [Badge]
+        var mark: PaneMark?
+        var marks: [PaneMark]
+        var details: [DetailSection]
+        var actions: [DecorationAction]
+        var facts: [PaneFact]
+        var notices: [PaneNotice]
+
+        init(badges: [Badge], mark: PaneMark?, marks: [PaneMark], details: [DetailSection], actions: [DecorationAction], facts: [PaneFact], notices: [PaneNotice]) {
+            self.badges = badges
+            self.mark = mark
+            self.marks = marks
+            self.details = details
+            self.actions = actions
+            self.facts = facts
+            self.notices = notices
+        }
+
+        func copy() -> Storage {
+            Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var badges: [Badge] {
+        get { storage.badges }
+        set {
+            ensureUnique()
+            storage.badges = newValue
+        }
+    }
     /**
      * The mark the pane's row leads with.
      */
-    public var mark: PaneMark?
+    public var mark: PaneMark? {
+        get { storage.mark }
+        set {
+            ensureUnique()
+            storage.mark = newValue
+        }
+    }
     /**
      * The marks behind it, newest first.
      */
-    public var marks: [PaneMark]
-    public var details: [DetailSection]
-    public var actions: [DecorationAction]
-    public var facts: [PaneFact]
-    public var notices: [PaneNotice]
+    public var marks: [PaneMark] {
+        get { storage.marks }
+        set {
+            ensureUnique()
+            storage.marks = newValue
+        }
+    }
+    public var details: [DetailSection] {
+        get { storage.details }
+        set {
+            ensureUnique()
+            storage.details = newValue
+        }
+    }
+    public var actions: [DecorationAction] {
+        get { storage.actions }
+        set {
+            ensureUnique()
+            storage.actions = newValue
+        }
+    }
+    public var facts: [PaneFact] {
+        get { storage.facts }
+        set {
+            ensureUnique()
+            storage.facts = newValue
+        }
+    }
+    public var notices: [PaneNotice] {
+        get { storage.notices }
+        set {
+            ensureUnique()
+            storage.notices = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17090,22 +17787,33 @@ public struct PaneDecorations: Equatable, Hashable {
         /**
          * The marks behind it, newest first.
          */marks: [PaneMark] = [], details: [DetailSection] = [], actions: [DecorationAction] = [], facts: [PaneFact] = [], notices: [PaneNotice] = []) {
-        self.badges = badges
-        self.mark = mark
-        self.marks = marks
-        self.details = details
-        self.actions = actions
-        self.facts = facts
-        self.notices = notices
+        self.storage = Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices)
     }
 
-    
+    public static func == (lhs: PaneDecorations, rhs: PaneDecorations) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.badges == rhs.storage.badges
+            && lhs.storage.mark == rhs.storage.mark
+            && lhs.storage.marks == rhs.storage.marks
+            && lhs.storage.details == rhs.storage.details
+            && lhs.storage.actions == rhs.storage.actions
+            && lhs.storage.facts == rhs.storage.facts
+            && lhs.storage.notices == rhs.storage.notices
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.badges)
+        hasher.combine(storage.mark)
+        hasher.combine(storage.marks)
+        hasher.combine(storage.details)
+        hasher.combine(storage.actions)
+        hasher.combine(storage.facts)
+        hasher.combine(storage.notices)
+    }
 }
 
 #if compiler(>=6)
-extension PaneDecorations: Sendable {}
+extension PaneDecorations: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -17338,26 +18046,125 @@ public func FfiConverterTypePaneFact_lift(_ buf: RustBuffer) throws -> PaneFact 
  * The git state of a pane's folder. An omitted count is zero.
  */
 public struct PaneGit: Equatable, Hashable {
+    private final class Storage {
+        var branch: String?
+        var detached: Bool
+        var dirty: Count
+        var ahead: Count
+        var behind: Count
+        var added: Count
+        var removed: Count
+        var head: GitCommit?
+        var pr: PullRequest?
+        var commonDirectory: String?
+
+        init(branch: String?, detached: Bool, dirty: Count, ahead: Count, behind: Count, added: Count, removed: Count, head: GitCommit?, pr: PullRequest?, commonDirectory: String?) {
+            self.branch = branch
+            self.detached = detached
+            self.dirty = dirty
+            self.ahead = ahead
+            self.behind = behind
+            self.added = added
+            self.removed = removed
+            self.head = head
+            self.pr = pr
+            self.commonDirectory = commonDirectory
+        }
+
+        func copy() -> Storage {
+            Storage(branch: branch, detached: detached, dirty: dirty, ahead: ahead, behind: behind, added: added, removed: removed, head: head, pr: pr, commonDirectory: commonDirectory)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
     /**
      * `None` for a detached HEAD.
      */
-    public var branch: String?
-    public var detached: Bool
+    public var branch: String? {
+        get { storage.branch }
+        set {
+            ensureUnique()
+            storage.branch = newValue
+        }
+    }
+    public var detached: Bool {
+        get { storage.detached }
+        set {
+            ensureUnique()
+            storage.detached = newValue
+        }
+    }
     /**
      * Paths that differ from HEAD; 0 is a clean tree.
      */
-    public var dirty: Count
-    public var ahead: Count
-    public var behind: Count
-    public var added: Count
-    public var removed: Count
-    public var head: GitCommit?
-    public var pr: PullRequest?
+    public var dirty: Count {
+        get { storage.dirty }
+        set {
+            ensureUnique()
+            storage.dirty = newValue
+        }
+    }
+    public var ahead: Count {
+        get { storage.ahead }
+        set {
+            ensureUnique()
+            storage.ahead = newValue
+        }
+    }
+    public var behind: Count {
+        get { storage.behind }
+        set {
+            ensureUnique()
+            storage.behind = newValue
+        }
+    }
+    public var added: Count {
+        get { storage.added }
+        set {
+            ensureUnique()
+            storage.added = newValue
+        }
+    }
+    public var removed: Count {
+        get { storage.removed }
+        set {
+            ensureUnique()
+            storage.removed = newValue
+        }
+    }
+    public var head: GitCommit? {
+        get { storage.head }
+        set {
+            ensureUnique()
+            storage.head = newValue
+        }
+    }
+    public var pr: PullRequest? {
+        get { storage.pr }
+        set {
+            ensureUnique()
+            storage.pr = newValue
+        }
+    }
     /**
      * Absolute git common directory on the computer, shared by linked
      * worktrees.
      */
-    public var commonDirectory: String?
+    public var commonDirectory: String? {
+        get { storage.commonDirectory }
+        set {
+            ensureUnique()
+            storage.commonDirectory = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17372,25 +18179,39 @@ public struct PaneGit: Equatable, Hashable {
          * Absolute git common directory on the computer, shared by linked
          * worktrees.
          */commonDirectory: String? = nil) {
-        self.branch = branch
-        self.detached = detached
-        self.dirty = dirty
-        self.ahead = ahead
-        self.behind = behind
-        self.added = added
-        self.removed = removed
-        self.head = head
-        self.pr = pr
-        self.commonDirectory = commonDirectory
+        self.storage = Storage(branch: branch, detached: detached, dirty: dirty, ahead: ahead, behind: behind, added: added, removed: removed, head: head, pr: pr, commonDirectory: commonDirectory)
     }
 
-    
+    public static func == (lhs: PaneGit, rhs: PaneGit) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.branch == rhs.storage.branch
+            && lhs.storage.detached == rhs.storage.detached
+            && lhs.storage.dirty == rhs.storage.dirty
+            && lhs.storage.ahead == rhs.storage.ahead
+            && lhs.storage.behind == rhs.storage.behind
+            && lhs.storage.added == rhs.storage.added
+            && lhs.storage.removed == rhs.storage.removed
+            && lhs.storage.head == rhs.storage.head
+            && lhs.storage.pr == rhs.storage.pr
+            && lhs.storage.commonDirectory == rhs.storage.commonDirectory
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.branch)
+        hasher.combine(storage.detached)
+        hasher.combine(storage.dirty)
+        hasher.combine(storage.ahead)
+        hasher.combine(storage.behind)
+        hasher.combine(storage.added)
+        hasher.combine(storage.removed)
+        hasher.combine(storage.head)
+        hasher.combine(storage.pr)
+        hasher.combine(storage.commonDirectory)
+    }
 }
 
 #if compiler(>=6)
-extension PaneGit: Sendable {}
+extension PaneGit: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -17780,58 +18601,237 @@ public func FfiConverterTypePaneHitQuery_lift(_ buf: RustBuffer) throws -> PaneH
  * A pane's mark, and what it draws everywhere it shows.
  */
 public struct PaneMark: Equatable, Hashable {
-    public var extensionId: String?
-    public var glyph: Glyph?
-    public var label: String?
-    public var counter: Counter?
-    public var tone: Tone?
-    public var words: String
-    public var link: MarkLink?
-    public var rowLabel: MarkRowLabel
-    public var heavy: Bool
+    private final class Storage {
+        var extensionId: String?
+        var glyph: Glyph?
+        var label: String?
+        var counter: Counter?
+        var tone: Tone?
+        var words: String
+        var link: MarkLink?
+        var rowLabel: MarkRowLabel
+        var heavy: Bool
+        var readWhenDone: Bool
+        var headsName: Bool
+        var personBeside: Bool
+        var rowCompact: String?
+        var rowDesktop: String?
+        var headingBar: String?
+        var headingWindow: String?
+        var drawnGlyph: Glyph?
+        var spoken: String
+        var menu: MarkLink?
+        var dot: Tone?
+
+        init(extensionId: String?, glyph: Glyph?, label: String?, counter: Counter?, tone: Tone?, words: String, link: MarkLink?, rowLabel: MarkRowLabel, heavy: Bool, readWhenDone: Bool, headsName: Bool, personBeside: Bool, rowCompact: String?, rowDesktop: String?, headingBar: String?, headingWindow: String?, drawnGlyph: Glyph?, spoken: String, menu: MarkLink?, dot: Tone?) {
+            self.extensionId = extensionId
+            self.glyph = glyph
+            self.label = label
+            self.counter = counter
+            self.tone = tone
+            self.words = words
+            self.link = link
+            self.rowLabel = rowLabel
+            self.heavy = heavy
+            self.readWhenDone = readWhenDone
+            self.headsName = headsName
+            self.personBeside = personBeside
+            self.rowCompact = rowCompact
+            self.rowDesktop = rowDesktop
+            self.headingBar = headingBar
+            self.headingWindow = headingWindow
+            self.drawnGlyph = drawnGlyph
+            self.spoken = spoken
+            self.menu = menu
+            self.dot = dot
+        }
+
+        func copy() -> Storage {
+            Storage(extensionId: extensionId, glyph: glyph, label: label, counter: counter, tone: tone, words: words, link: link, rowLabel: rowLabel, heavy: heavy, readWhenDone: readWhenDone, headsName: headsName, personBeside: personBeside, rowCompact: rowCompact, rowDesktop: rowDesktop, headingBar: headingBar, headingWindow: headingWindow, drawnGlyph: drawnGlyph, spoken: spoken, menu: menu, dot: dot)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var extensionId: String? {
+        get { storage.extensionId }
+        set {
+            ensureUnique()
+            storage.extensionId = newValue
+        }
+    }
+    public var glyph: Glyph? {
+        get { storage.glyph }
+        set {
+            ensureUnique()
+            storage.glyph = newValue
+        }
+    }
+    public var label: String? {
+        get { storage.label }
+        set {
+            ensureUnique()
+            storage.label = newValue
+        }
+    }
+    public var counter: Counter? {
+        get { storage.counter }
+        set {
+            ensureUnique()
+            storage.counter = newValue
+        }
+    }
+    public var tone: Tone? {
+        get { storage.tone }
+        set {
+            ensureUnique()
+            storage.tone = newValue
+        }
+    }
+    public var words: String {
+        get { storage.words }
+        set {
+            ensureUnique()
+            storage.words = newValue
+        }
+    }
+    public var link: MarkLink? {
+        get { storage.link }
+        set {
+            ensureUnique()
+            storage.link = newValue
+        }
+    }
+    public var rowLabel: MarkRowLabel {
+        get { storage.rowLabel }
+        set {
+            ensureUnique()
+            storage.rowLabel = newValue
+        }
+    }
+    public var heavy: Bool {
+        get { storage.heavy }
+        set {
+            ensureUnique()
+            storage.heavy = newValue
+        }
+    }
     /**
      * Reading the pane clears it once the pane is done.
      */
-    public var readWhenDone: Bool
+    public var readWhenDone: Bool {
+        get { storage.readWhenDone }
+        set {
+            ensureUnique()
+            storage.readWhenDone = newValue
+        }
+    }
     /**
      * The extension's own words head the pane's name.
      */
-    public var headsName: Bool
+    public var headsName: Bool {
+        get { storage.headsName }
+        set {
+            ensureUnique()
+            storage.headsName = newValue
+        }
+    }
     /**
      * You prompted the agent this mark is for: a person shows beside it.
      */
-    public var personBeside: Bool
+    public var personBeside: Bool {
+        get { storage.personBeside }
+        set {
+            ensureUnique()
+            storage.personBeside = newValue
+        }
+    }
     /**
      * Its text on a phone's narrow row.
      */
-    public var rowCompact: String?
+    public var rowCompact: String? {
+        get { storage.rowCompact }
+        set {
+            ensureUnique()
+            storage.rowCompact = newValue
+        }
+    }
     /**
      * Its text on a desktop's row.
      */
-    public var rowDesktop: String?
+    public var rowDesktop: String? {
+        get { storage.rowDesktop }
+        set {
+            ensureUnique()
+            storage.rowDesktop = newValue
+        }
+    }
     /**
      * Its text in a pane's bar.
      */
-    public var headingBar: String?
+    public var headingBar: String? {
+        get { storage.headingBar }
+        set {
+            ensureUnique()
+            storage.headingBar = newValue
+        }
+    }
     /**
      * Its text in a window's heading.
      */
-    public var headingWindow: String?
+    public var headingWindow: String? {
+        get { storage.headingWindow }
+        set {
+            ensureUnique()
+            storage.headingWindow = newValue
+        }
+    }
     /**
      * The glyph it draws: its own, or a dot when it has nothing else.
      */
-    public var drawnGlyph: Glyph?
-    public var spoken: String
+    public var drawnGlyph: Glyph? {
+        get { storage.drawnGlyph }
+        set {
+            ensureUnique()
+            storage.drawnGlyph = newValue
+        }
+    }
+    public var spoken: String {
+        get { storage.spoken }
+        set {
+            ensureUnique()
+            storage.spoken = newValue
+        }
+    }
     /**
      * The menu item that opens its page; none for an Agency link.
      */
-    public var menu: MarkLink?
+    public var menu: MarkLink? {
+        get { storage.menu }
+        set {
+            ensureUnique()
+            storage.menu = newValue
+        }
+    }
     /**
      * A small dot on the glyph's lower trailing corner, in this tone: a
      * pull request's while auto-merge is armed (its checks running, or
      * failed). Never an extension's.
      */
-    public var dot: Tone?
+    public var dot: Tone? {
+        get { storage.dot }
+        set {
+            ensureUnique()
+            storage.dot = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17868,35 +18868,59 @@ public struct PaneMark: Equatable, Hashable {
          * pull request's while auto-merge is armed (its checks running, or
          * failed). Never an extension's.
          */dot: Tone? = nil) {
-        self.extensionId = extensionId
-        self.glyph = glyph
-        self.label = label
-        self.counter = counter
-        self.tone = tone
-        self.words = words
-        self.link = link
-        self.rowLabel = rowLabel
-        self.heavy = heavy
-        self.readWhenDone = readWhenDone
-        self.headsName = headsName
-        self.personBeside = personBeside
-        self.rowCompact = rowCompact
-        self.rowDesktop = rowDesktop
-        self.headingBar = headingBar
-        self.headingWindow = headingWindow
-        self.drawnGlyph = drawnGlyph
-        self.spoken = spoken
-        self.menu = menu
-        self.dot = dot
+        self.storage = Storage(extensionId: extensionId, glyph: glyph, label: label, counter: counter, tone: tone, words: words, link: link, rowLabel: rowLabel, heavy: heavy, readWhenDone: readWhenDone, headsName: headsName, personBeside: personBeside, rowCompact: rowCompact, rowDesktop: rowDesktop, headingBar: headingBar, headingWindow: headingWindow, drawnGlyph: drawnGlyph, spoken: spoken, menu: menu, dot: dot)
     }
 
-    
+    public static func == (lhs: PaneMark, rhs: PaneMark) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.extensionId == rhs.storage.extensionId
+            && lhs.storage.glyph == rhs.storage.glyph
+            && lhs.storage.label == rhs.storage.label
+            && lhs.storage.counter == rhs.storage.counter
+            && lhs.storage.tone == rhs.storage.tone
+            && lhs.storage.words == rhs.storage.words
+            && lhs.storage.link == rhs.storage.link
+            && lhs.storage.rowLabel == rhs.storage.rowLabel
+            && lhs.storage.heavy == rhs.storage.heavy
+            && lhs.storage.readWhenDone == rhs.storage.readWhenDone
+            && lhs.storage.headsName == rhs.storage.headsName
+            && lhs.storage.personBeside == rhs.storage.personBeside
+            && lhs.storage.rowCompact == rhs.storage.rowCompact
+            && lhs.storage.rowDesktop == rhs.storage.rowDesktop
+            && lhs.storage.headingBar == rhs.storage.headingBar
+            && lhs.storage.headingWindow == rhs.storage.headingWindow
+            && lhs.storage.drawnGlyph == rhs.storage.drawnGlyph
+            && lhs.storage.spoken == rhs.storage.spoken
+            && lhs.storage.menu == rhs.storage.menu
+            && lhs.storage.dot == rhs.storage.dot
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.extensionId)
+        hasher.combine(storage.glyph)
+        hasher.combine(storage.label)
+        hasher.combine(storage.counter)
+        hasher.combine(storage.tone)
+        hasher.combine(storage.words)
+        hasher.combine(storage.link)
+        hasher.combine(storage.rowLabel)
+        hasher.combine(storage.heavy)
+        hasher.combine(storage.readWhenDone)
+        hasher.combine(storage.headsName)
+        hasher.combine(storage.personBeside)
+        hasher.combine(storage.rowCompact)
+        hasher.combine(storage.rowDesktop)
+        hasher.combine(storage.headingBar)
+        hasher.combine(storage.headingWindow)
+        hasher.combine(storage.drawnGlyph)
+        hasher.combine(storage.spoken)
+        hasher.combine(storage.menu)
+        hasher.combine(storage.dot)
+    }
 }
 
 #if compiler(>=6)
-extension PaneMark: Sendable {}
+extension PaneMark: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -18146,27 +19170,110 @@ public func FfiConverterTypePaneNotice_lift(_ buf: RustBuffer) throws -> PaneNot
  * blocked but unparseable: nothing to tap, answered in the terminal.
  */
 public struct PaneQuestion: Equatable, Hashable {
-    public var paneId: String
-    public var digest: String?
+    private final class Storage {
+        var paneId: String
+        var digest: String?
+        var text: String?
+        var options: [QuestionOption]
+        var selected: Count
+        var submit: QuestionSubmit?
+        var occurrence: QuestionOccurrence?
+        var takesTyping: Bool
+
+        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
+            self.paneId = paneId
+            self.digest = digest
+            self.text = text
+            self.options = options
+            self.selected = selected
+            self.submit = submit
+            self.occurrence = occurrence
+            self.takesTyping = takesTyping
+        }
+
+        func copy() -> Storage {
+            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, occurrence: occurrence, takesTyping: takesTyping)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var paneId: String {
+        get { storage.paneId }
+        set {
+            ensureUnique()
+            storage.paneId = newValue
+        }
+    }
+    public var digest: String? {
+        get { storage.digest }
+        set {
+            ensureUnique()
+            storage.digest = newValue
+        }
+    }
     /**
      * The dialog's own words, lines joined by newlines.
      */
-    public var text: String?
-    public var options: [QuestionOption]
+    public var text: String? {
+        get { storage.text }
+        set {
+            ensureUnique()
+            storage.text = newValue
+        }
+    }
+    public var options: [QuestionOption] {
+        get { storage.options }
+        set {
+            ensureUnique()
+            storage.options = newValue
+        }
+    }
     /**
      * The cursor's option, 1 when the menu draws none.
      */
-    public var selected: Count
+    public var selected: Count {
+        get { storage.selected }
+        set {
+            ensureUnique()
+            storage.selected = newValue
+        }
+    }
     /**
      * Present exactly on a multi-select.
      */
-    public var submit: QuestionSubmit?
-    public var occurrence: QuestionOccurrence?
+    public var submit: QuestionSubmit? {
+        get { storage.submit }
+        set {
+            ensureUnique()
+            storage.submit = newValue
+        }
+    }
+    public var occurrence: QuestionOccurrence? {
+        get { storage.occurrence }
+        set {
+            ensureUnique()
+            storage.occurrence = newValue
+        }
+    }
     /**
      * A field under the cursor takes words: a free-text prompt, or the
      * menu's "Type something." row selected.
      */
-    public var takesTyping: Bool
+    public var takesTyping: Bool {
+        get { storage.takesTyping }
+        set {
+            ensureUnique()
+            storage.takesTyping = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -18184,23 +19291,35 @@ public struct PaneQuestion: Equatable, Hashable {
          * A field under the cursor takes words: a free-text prompt, or the
          * menu's "Type something." row selected.
          */takesTyping: Bool = false) {
-        self.paneId = paneId
-        self.digest = digest
-        self.text = text
-        self.options = options
-        self.selected = selected
-        self.submit = submit
-        self.occurrence = occurrence
-        self.takesTyping = takesTyping
+        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, occurrence: occurrence, takesTyping: takesTyping)
     }
 
-    
+    public static func == (lhs: PaneQuestion, rhs: PaneQuestion) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.paneId == rhs.storage.paneId
+            && lhs.storage.digest == rhs.storage.digest
+            && lhs.storage.text == rhs.storage.text
+            && lhs.storage.options == rhs.storage.options
+            && lhs.storage.selected == rhs.storage.selected
+            && lhs.storage.submit == rhs.storage.submit
+            && lhs.storage.occurrence == rhs.storage.occurrence
+            && lhs.storage.takesTyping == rhs.storage.takesTyping
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.paneId)
+        hasher.combine(storage.digest)
+        hasher.combine(storage.text)
+        hasher.combine(storage.options)
+        hasher.combine(storage.selected)
+        hasher.combine(storage.submit)
+        hasher.combine(storage.occurrence)
+        hasher.combine(storage.takesTyping)
+    }
 }
 
 #if compiler(>=6)
-extension PaneQuestion: Sendable {}
+extension PaneQuestion: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -18921,48 +20040,163 @@ public func FfiConverterTypePullLink_lift(_ buf: RustBuffer) throws -> PullLink 
  * an `https` link, is no PR rather than a guess.
  */
 public struct PullRequest: Equatable, Hashable {
-    public var number: Count
-    public var state: PullState
-    public var url: Url
+    private final class Storage {
+        var number: Count
+        var state: PullState
+        var url: Url
+        var repo: String?
+        var named: String?
+        var slug: String?
+        var gitlab: Bool
+        var autoMerge: Bool
+        var checks: PullChecks?
+        var reference: String
+        var noun: String
+        var mergeDot: PullVerdict?
+
+        init(number: Count, state: PullState, url: Url, repo: String?, named: String?, slug: String?, gitlab: Bool, autoMerge: Bool, checks: PullChecks?, reference: String, noun: String, mergeDot: PullVerdict?) {
+            self.number = number
+            self.state = state
+            self.url = url
+            self.repo = repo
+            self.named = named
+            self.slug = slug
+            self.gitlab = gitlab
+            self.autoMerge = autoMerge
+            self.checks = checks
+            self.reference = reference
+            self.noun = noun
+            self.mergeDot = mergeDot
+        }
+
+        func copy() -> Storage {
+            Storage(number: number, state: state, url: url, repo: repo, named: named, slug: slug, gitlab: gitlab, autoMerge: autoMerge, checks: checks, reference: reference, noun: noun, mergeDot: mergeDot)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var number: Count {
+        get { storage.number }
+        set {
+            ensureUnique()
+            storage.number = newValue
+        }
+    }
+    public var state: PullState {
+        get { storage.state }
+        set {
+            ensureUnique()
+            storage.state = newValue
+        }
+    }
+    public var url: Url {
+        get { storage.url }
+        set {
+            ensureUnique()
+            storage.url = newValue
+        }
+    }
     /**
      * The repository's name, without its owner.
      */
-    public var repo: String?
+    public var repo: String? {
+        get { storage.repo }
+        set {
+            ensureUnique()
+            storage.repo = newValue
+        }
+    }
     /**
      * `owner/name` as the computer names the repo.
      */
-    public var named: String?
+    public var named: String? {
+        get { storage.named }
+        set {
+            ensureUnique()
+            storage.named = newValue
+        }
+    }
     /**
      * `owner/name`: as the computer names it, else off the page's path;
      * none for a GitLab merge request.
      */
-    public var slug: String?
+    public var slug: String? {
+        get { storage.slug }
+        set {
+            ensureUnique()
+            storage.slug = newValue
+        }
+    }
     /**
      * A GitLab merge request, drawn as a PR in its own words.
      */
-    public var gitlab: Bool
+    public var gitlab: Bool {
+        get { storage.gitlab }
+        set {
+            ensureUnique()
+            storage.gitlab = newValue
+        }
+    }
     /**
      * The forge's auto-merge is armed; only an open PR's.
      */
-    public var autoMerge: Bool
+    public var autoMerge: Bool {
+        get { storage.autoMerge }
+        set {
+            ensureUnique()
+            storage.autoMerge = newValue
+        }
+    }
     /**
      * Its head commit's checks; none for none, or a bridge that doesn't
      * say. Only an open PR's.
      */
-    public var checks: PullChecks?
+    public var checks: PullChecks? {
+        get { storage.checks }
+        set {
+            ensureUnique()
+            storage.checks = newValue
+        }
+    }
     /**
      * "#12", or GitLab's "!12".
      */
-    public var reference: String
+    public var reference: String {
+        get { storage.reference }
+        set {
+            ensureUnique()
+            storage.reference = newValue
+        }
+    }
     /**
      * "Pull request", or GitLab's "Merge request".
      */
-    public var noun: String
+    public var noun: String {
+        get { storage.noun }
+        set {
+            ensureUnique()
+            storage.noun = newValue
+        }
+    }
     /**
      * The dot on its square while auto-merge is armed: pending while the
      * checks it waits on run, failing when one failed; none otherwise.
      */
-    public var mergeDot: PullVerdict?
+    public var mergeDot: PullVerdict? {
+        get { storage.mergeDot }
+        set {
+            ensureUnique()
+            storage.mergeDot = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -18997,27 +20231,43 @@ public struct PullRequest: Equatable, Hashable {
          * The dot on its square while auto-merge is armed: pending while the
          * checks it waits on run, failing when one failed; none otherwise.
          */mergeDot: PullVerdict? = nil) {
-        self.number = number
-        self.state = state
-        self.url = url
-        self.repo = repo
-        self.named = named
-        self.slug = slug
-        self.gitlab = gitlab
-        self.autoMerge = autoMerge
-        self.checks = checks
-        self.reference = reference
-        self.noun = noun
-        self.mergeDot = mergeDot
+        self.storage = Storage(number: number, state: state, url: url, repo: repo, named: named, slug: slug, gitlab: gitlab, autoMerge: autoMerge, checks: checks, reference: reference, noun: noun, mergeDot: mergeDot)
     }
 
-    
+    public static func == (lhs: PullRequest, rhs: PullRequest) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.number == rhs.storage.number
+            && lhs.storage.state == rhs.storage.state
+            && lhs.storage.url == rhs.storage.url
+            && lhs.storage.repo == rhs.storage.repo
+            && lhs.storage.named == rhs.storage.named
+            && lhs.storage.slug == rhs.storage.slug
+            && lhs.storage.gitlab == rhs.storage.gitlab
+            && lhs.storage.autoMerge == rhs.storage.autoMerge
+            && lhs.storage.checks == rhs.storage.checks
+            && lhs.storage.reference == rhs.storage.reference
+            && lhs.storage.noun == rhs.storage.noun
+            && lhs.storage.mergeDot == rhs.storage.mergeDot
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.number)
+        hasher.combine(storage.state)
+        hasher.combine(storage.url)
+        hasher.combine(storage.repo)
+        hasher.combine(storage.named)
+        hasher.combine(storage.slug)
+        hasher.combine(storage.gitlab)
+        hasher.combine(storage.autoMerge)
+        hasher.combine(storage.checks)
+        hasher.combine(storage.reference)
+        hasher.combine(storage.noun)
+        hasher.combine(storage.mergeDot)
+    }
 }
 
 #if compiler(>=6)
-extension PullRequest: Sendable {}
+extension PullRequest: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -20751,45 +22001,184 @@ public func FfiConverterTypeSidebarInlineTabs_lift(_ buf: RustBuffer) throws -> 
  * A computer's head.
  */
 public struct SidebarMacRow: Equatable, Hashable {
-    public var host: String
-    public var state: SidebarMacState
+    private final class Storage {
+        var host: String
+        var state: SidebarMacState
+        var reason: String?
+        var here: String?
+        var quiet: Bool
+        var fix: HeadFix?
+        var hereHelp: String?
+        var machineModel: String?
+        var decorations: HeadDecorations?
+        var stateWord: String
+        var stateLine: String
+        var stale: Bool
+        var shown: String
+        var line: String
+        var explained: SidebarCause?
+
+        init(host: String, state: SidebarMacState, reason: String?, here: String?, quiet: Bool, fix: HeadFix?, hereHelp: String?, machineModel: String?, decorations: HeadDecorations?, stateWord: String, stateLine: String, stale: Bool, shown: String, line: String, explained: SidebarCause?) {
+            self.host = host
+            self.state = state
+            self.reason = reason
+            self.here = here
+            self.quiet = quiet
+            self.fix = fix
+            self.hereHelp = hereHelp
+            self.machineModel = machineModel
+            self.decorations = decorations
+            self.stateWord = stateWord
+            self.stateLine = stateLine
+            self.stale = stale
+            self.shown = shown
+            self.line = line
+            self.explained = explained
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, state: state, reason: reason, here: here, quiet: quiet, fix: fix, hereHelp: hereHelp, machineModel: machineModel, decorations: decorations, stateWord: stateWord, stateLine: stateLine, stale: stale, shown: shown, line: line, explained: explained)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
+    public var state: SidebarMacState {
+        get { storage.state }
+        set {
+            ensureUnique()
+            storage.state = newValue
+        }
+    }
     /**
      * Why its lane is down, in its own words.
      */
-    public var reason: String?
+    public var reason: String? {
+        get { storage.reason }
+        set {
+            ensureUnique()
+            storage.reason = newValue
+        }
+    }
     /**
      * What this device's own trouble says about it.
      */
-    public var here: String?
+    public var here: String? {
+        get { storage.here }
+        set {
+            ensureUnique()
+            storage.here = newValue
+        }
+    }
     /**
      * Every computer is cut off: the trouble is said once, above them.
      */
-    public var quiet: Bool
-    public var fix: HeadFix?
-    public var hereHelp: String?
-    public var machineModel: String?
+    public var quiet: Bool {
+        get { storage.quiet }
+        set {
+            ensureUnique()
+            storage.quiet = newValue
+        }
+    }
+    public var fix: HeadFix? {
+        get { storage.fix }
+        set {
+            ensureUnique()
+            storage.fix = newValue
+        }
+    }
+    public var hereHelp: String? {
+        get { storage.hereHelp }
+        set {
+            ensureUnique()
+            storage.hereHelp = newValue
+        }
+    }
+    public var machineModel: String? {
+        get { storage.machineModel }
+        set {
+            ensureUnique()
+            storage.machineModel = newValue
+        }
+    }
     /**
      * What its extensions draw on its head, while they are current.
      */
-    public var decorations: HeadDecorations?
-    public var stateWord: String
-    public var stateLine: String
+    public var decorations: HeadDecorations? {
+        get { storage.decorations }
+        set {
+            ensureUnique()
+            storage.decorations = newValue
+        }
+    }
+    public var stateWord: String {
+        get { storage.stateWord }
+        set {
+            ensureUnique()
+            storage.stateWord = newValue
+        }
+    }
+    public var stateLine: String {
+        get { storage.stateLine }
+        set {
+            ensureUnique()
+            storage.stateLine = newValue
+        }
+    }
     /**
      * What it draws is old.
      */
-    public var stale: Bool
+    public var stale: Bool {
+        get { storage.stale }
+        set {
+            ensureUnique()
+            storage.stale = newValue
+        }
+    }
     /**
      * What its row shows under its name.
      */
-    public var shown: String
+    public var shown: String {
+        get { storage.shown }
+        set {
+            ensureUnique()
+            storage.shown = newValue
+        }
+    }
     /**
      * Its line under a quiet trouble: `Last panes`.
      */
-    public var line: String
+    public var line: String {
+        get { storage.line }
+        set {
+            ensureUnique()
+            storage.line = newValue
+        }
+    }
     /**
      * What its line's popover says, when it says anything.
      */
-    public var explained: SidebarCause?
+    public var explained: SidebarCause? {
+        get { storage.explained }
+        set {
+            ensureUnique()
+            storage.explained = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -20818,30 +22207,49 @@ public struct SidebarMacRow: Equatable, Hashable {
         /**
          * What its line's popover says, when it says anything.
          */explained: SidebarCause? = nil) {
-        self.host = host
-        self.state = state
-        self.reason = reason
-        self.here = here
-        self.quiet = quiet
-        self.fix = fix
-        self.hereHelp = hereHelp
-        self.machineModel = machineModel
-        self.decorations = decorations
-        self.stateWord = stateWord
-        self.stateLine = stateLine
-        self.stale = stale
-        self.shown = shown
-        self.line = line
-        self.explained = explained
+        self.storage = Storage(host: host, state: state, reason: reason, here: here, quiet: quiet, fix: fix, hereHelp: hereHelp, machineModel: machineModel, decorations: decorations, stateWord: stateWord, stateLine: stateLine, stale: stale, shown: shown, line: line, explained: explained)
     }
 
-    
+    public static func == (lhs: SidebarMacRow, rhs: SidebarMacRow) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.state == rhs.storage.state
+            && lhs.storage.reason == rhs.storage.reason
+            && lhs.storage.here == rhs.storage.here
+            && lhs.storage.quiet == rhs.storage.quiet
+            && lhs.storage.fix == rhs.storage.fix
+            && lhs.storage.hereHelp == rhs.storage.hereHelp
+            && lhs.storage.machineModel == rhs.storage.machineModel
+            && lhs.storage.decorations == rhs.storage.decorations
+            && lhs.storage.stateWord == rhs.storage.stateWord
+            && lhs.storage.stateLine == rhs.storage.stateLine
+            && lhs.storage.stale == rhs.storage.stale
+            && lhs.storage.shown == rhs.storage.shown
+            && lhs.storage.line == rhs.storage.line
+            && lhs.storage.explained == rhs.storage.explained
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.state)
+        hasher.combine(storage.reason)
+        hasher.combine(storage.here)
+        hasher.combine(storage.quiet)
+        hasher.combine(storage.fix)
+        hasher.combine(storage.hereHelp)
+        hasher.combine(storage.machineModel)
+        hasher.combine(storage.decorations)
+        hasher.combine(storage.stateWord)
+        hasher.combine(storage.stateLine)
+        hasher.combine(storage.stale)
+        hasher.combine(storage.shown)
+        hasher.combine(storage.line)
+        hasher.combine(storage.explained)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarMacRow: Sendable {}
+extension SidebarMacRow: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -20973,121 +22381,676 @@ public func FfiConverterTypeSidebarMacStateWords_lift(_ buf: RustBuffer) throws 
  * A pane's row, every word it draws worked out.
  */
 public struct SidebarPane: Equatable, Hashable {
-    public var host: String
-    public var id: String
-    public var name: String
-    public var status: PaneStatus
-    public var agent: String?
-    public var modelMark: ModelMark?
-    public var openedBy: String?
+    private final class Storage {
+        var host: String
+        var id: String
+        var name: String
+        var status: PaneStatus
+        var agent: String?
+        var modelMark: ModelMark?
+        var openedBy: String?
+        var stale: Bool
+        var folder: String?
+        var branch: String?
+        var worktree: String?
+        var context: String?
+        var shells: String?
+        var shellsQuestion: Bool
+        var outage: String?
+        var alert: String?
+        var closing: String?
+        var closeId: String?
+        var closeFireAt: Timestamp?
+        var closeAskedAt: Timestamp?
+        var workspaceId: String
+        var workspaceName: String?
+        var groupedWorkspaceId: String?
+        var tabId: String
+        var label: String?
+        var question: String?
+        var questionUnparseable: Bool
+        var sidebarName: String?
+        var sidebarSubtitle: String?
+        var statusSince: Timestamp?
+        var atPrompt: Bool
+        var lookedAt: Timestamp?
+        var holdsPlace: Bool
+        var heardStatus: PaneStatus?
+        var heardSince: Timestamp?
+        var handedOff: Bool
+        var queuedMessages: Count
+        var mark: PaneMark?
+        var inlineRun: SidebarRunRow?
+        var pull: PaneMark?
+        var pulls: [PullRequest]
+        var titleLock: TitleLock?
+        var server: SidebarServerRow?
+        var exitedServers: [SidebarServerRow]
+        var badges: [Badge]
+        var actions: [DecorationAction]
+        var commands: [PaneCommand]
+        var openingRequestId: String?
+        var ghost: Bool
+        var readAt: Timestamp?
+        var inlineArchive: Bool
+        var archiveAt: Timestamp?
+        var workspaceIcon: String?
+        var projectGivenName: String?
+        var key: String
+        var identifier: String
+        var openerKey: String?
+        var headingWorkspaceId: String
+        var transient: Bool
+        var struck: Bool
+        var titleMark: String?
+        var showsArchiveMark: Bool
+        var showsArchiveCountdown: Bool
+        var queueDescription: String?
+        var facts: String?
+        var marks: String?
+        var detail: String
+
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+            self.host = host
+            self.id = id
+            self.name = name
+            self.status = status
+            self.agent = agent
+            self.modelMark = modelMark
+            self.openedBy = openedBy
+            self.stale = stale
+            self.folder = folder
+            self.branch = branch
+            self.worktree = worktree
+            self.context = context
+            self.shells = shells
+            self.shellsQuestion = shellsQuestion
+            self.outage = outage
+            self.alert = alert
+            self.closing = closing
+            self.closeId = closeId
+            self.closeFireAt = closeFireAt
+            self.closeAskedAt = closeAskedAt
+            self.workspaceId = workspaceId
+            self.workspaceName = workspaceName
+            self.groupedWorkspaceId = groupedWorkspaceId
+            self.tabId = tabId
+            self.label = label
+            self.question = question
+            self.questionUnparseable = questionUnparseable
+            self.sidebarName = sidebarName
+            self.sidebarSubtitle = sidebarSubtitle
+            self.statusSince = statusSince
+            self.atPrompt = atPrompt
+            self.lookedAt = lookedAt
+            self.holdsPlace = holdsPlace
+            self.heardStatus = heardStatus
+            self.heardSince = heardSince
+            self.handedOff = handedOff
+            self.queuedMessages = queuedMessages
+            self.mark = mark
+            self.inlineRun = inlineRun
+            self.pull = pull
+            self.pulls = pulls
+            self.titleLock = titleLock
+            self.server = server
+            self.exitedServers = exitedServers
+            self.badges = badges
+            self.actions = actions
+            self.commands = commands
+            self.openingRequestId = openingRequestId
+            self.ghost = ghost
+            self.readAt = readAt
+            self.inlineArchive = inlineArchive
+            self.archiveAt = archiveAt
+            self.workspaceIcon = workspaceIcon
+            self.projectGivenName = projectGivenName
+            self.key = key
+            self.identifier = identifier
+            self.openerKey = openerKey
+            self.headingWorkspaceId = headingWorkspaceId
+            self.transient = transient
+            self.struck = struck
+            self.titleMark = titleMark
+            self.showsArchiveMark = showsArchiveMark
+            self.showsArchiveCountdown = showsArchiveCountdown
+            self.queueDescription = queueDescription
+            self.facts = facts
+            self.marks = marks
+            self.detail = detail
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
+    public var id: String {
+        get { storage.id }
+        set {
+            ensureUnique()
+            storage.id = newValue
+        }
+    }
+    public var name: String {
+        get { storage.name }
+        set {
+            ensureUnique()
+            storage.name = newValue
+        }
+    }
+    public var status: PaneStatus {
+        get { storage.status }
+        set {
+            ensureUnique()
+            storage.status = newValue
+        }
+    }
+    public var agent: String? {
+        get { storage.agent }
+        set {
+            ensureUnique()
+            storage.agent = newValue
+        }
+    }
+    public var modelMark: ModelMark? {
+        get { storage.modelMark }
+        set {
+            ensureUnique()
+            storage.modelMark = newValue
+        }
+    }
+    public var openedBy: String? {
+        get { storage.openedBy }
+        set {
+            ensureUnique()
+            storage.openedBy = newValue
+        }
+    }
     /**
      * Drawn with a hollow mark: its computer isn't vouching for it now.
      */
-    public var stale: Bool
-    public var folder: String?
-    public var branch: String?
-    public var worktree: String?
-    public var context: String?
-    public var shells: String?
-    public var shellsQuestion: Bool
-    public var outage: String?
-    public var alert: String?
+    public var stale: Bool {
+        get { storage.stale }
+        set {
+            ensureUnique()
+            storage.stale = newValue
+        }
+    }
+    public var folder: String? {
+        get { storage.folder }
+        set {
+            ensureUnique()
+            storage.folder = newValue
+        }
+    }
+    public var branch: String? {
+        get { storage.branch }
+        set {
+            ensureUnique()
+            storage.branch = newValue
+        }
+    }
+    public var worktree: String? {
+        get { storage.worktree }
+        set {
+            ensureUnique()
+            storage.worktree = newValue
+        }
+    }
+    public var context: String? {
+        get { storage.context }
+        set {
+            ensureUnique()
+            storage.context = newValue
+        }
+    }
+    public var shells: String? {
+        get { storage.shells }
+        set {
+            ensureUnique()
+            storage.shells = newValue
+        }
+    }
+    public var shellsQuestion: Bool {
+        get { storage.shellsQuestion }
+        set {
+            ensureUnique()
+            storage.shellsQuestion = newValue
+        }
+    }
+    public var outage: String? {
+        get { storage.outage }
+        set {
+            ensureUnique()
+            storage.outage = newValue
+        }
+    }
+    public var alert: String? {
+        get { storage.alert }
+        set {
+            ensureUnique()
+            storage.alert = newValue
+        }
+    }
     /**
      * When the close it waits on fires; a row with one is struck.
      */
-    public var closing: String?
-    public var closeId: String?
-    public var closeFireAt: Timestamp?
-    public var closeAskedAt: Timestamp?
-    public var workspaceId: String
-    public var workspaceName: String?
+    public var closing: String? {
+        get { storage.closing }
+        set {
+            ensureUnique()
+            storage.closing = newValue
+        }
+    }
+    public var closeId: String? {
+        get { storage.closeId }
+        set {
+            ensureUnique()
+            storage.closeId = newValue
+        }
+    }
+    public var closeFireAt: Timestamp? {
+        get { storage.closeFireAt }
+        set {
+            ensureUnique()
+            storage.closeFireAt = newValue
+        }
+    }
+    public var closeAskedAt: Timestamp? {
+        get { storage.closeAskedAt }
+        set {
+            ensureUnique()
+            storage.closeAskedAt = newValue
+        }
+    }
+    public var workspaceId: String {
+        get { storage.workspaceId }
+        set {
+            ensureUnique()
+            storage.workspaceId = newValue
+        }
+    }
+    public var workspaceName: String? {
+        get { storage.workspaceName }
+        set {
+            ensureUnique()
+            storage.workspaceName = newValue
+        }
+    }
     /**
      * The shared heading it is drawn under, when not its own workspace's.
      */
-    public var groupedWorkspaceId: String?
-    public var tabId: String
-    public var label: String?
-    public var question: String?
-    public var questionUnparseable: Bool
+    public var groupedWorkspaceId: String? {
+        get { storage.groupedWorkspaceId }
+        set {
+            ensureUnique()
+            storage.groupedWorkspaceId = newValue
+        }
+    }
+    public var tabId: String {
+        get { storage.tabId }
+        set {
+            ensureUnique()
+            storage.tabId = newValue
+        }
+    }
+    public var label: String? {
+        get { storage.label }
+        set {
+            ensureUnique()
+            storage.label = newValue
+        }
+    }
+    public var question: String? {
+        get { storage.question }
+        set {
+            ensureUnique()
+            storage.question = newValue
+        }
+    }
+    public var questionUnparseable: Bool {
+        get { storage.questionUnparseable }
+        set {
+            ensureUnique()
+            storage.questionUnparseable = newValue
+        }
+    }
     /**
      * The row's two lines.
      */
-    public var sidebarName: String?
-    public var sidebarSubtitle: String?
-    public var statusSince: Timestamp?
-    public var atPrompt: Bool
-    public var lookedAt: Timestamp?
-    public var holdsPlace: Bool
-    public var heardStatus: PaneStatus?
-    public var heardSince: Timestamp?
-    public var handedOff: Bool
-    public var queuedMessages: Count
-    public var mark: PaneMark?
+    public var sidebarName: String? {
+        get { storage.sidebarName }
+        set {
+            ensureUnique()
+            storage.sidebarName = newValue
+        }
+    }
+    public var sidebarSubtitle: String? {
+        get { storage.sidebarSubtitle }
+        set {
+            ensureUnique()
+            storage.sidebarSubtitle = newValue
+        }
+    }
+    public var statusSince: Timestamp? {
+        get { storage.statusSince }
+        set {
+            ensureUnique()
+            storage.statusSince = newValue
+        }
+    }
+    public var atPrompt: Bool {
+        get { storage.atPrompt }
+        set {
+            ensureUnique()
+            storage.atPrompt = newValue
+        }
+    }
+    public var lookedAt: Timestamp? {
+        get { storage.lookedAt }
+        set {
+            ensureUnique()
+            storage.lookedAt = newValue
+        }
+    }
+    public var holdsPlace: Bool {
+        get { storage.holdsPlace }
+        set {
+            ensureUnique()
+            storage.holdsPlace = newValue
+        }
+    }
+    public var heardStatus: PaneStatus? {
+        get { storage.heardStatus }
+        set {
+            ensureUnique()
+            storage.heardStatus = newValue
+        }
+    }
+    public var heardSince: Timestamp? {
+        get { storage.heardSince }
+        set {
+            ensureUnique()
+            storage.heardSince = newValue
+        }
+    }
+    public var handedOff: Bool {
+        get { storage.handedOff }
+        set {
+            ensureUnique()
+            storage.handedOff = newValue
+        }
+    }
+    public var queuedMessages: Count {
+        get { storage.queuedMessages }
+        set {
+            ensureUnique()
+            storage.queuedMessages = newValue
+        }
+    }
+    public var mark: PaneMark? {
+        get { storage.mark }
+        set {
+            ensureUnique()
+            storage.mark = newValue
+        }
+    }
     /**
      * A lone agent carries its run's progress beside its name.
      */
-    public var inlineRun: SidebarRunRow?
+    public var inlineRun: SidebarRunRow? {
+        get { storage.inlineRun }
+        set {
+            ensureUnique()
+            storage.inlineRun = newValue
+        }
+    }
     /**
      * Its newest PR, drawn at the row's end.
      */
-    public var pull: PaneMark?
-    public var pulls: [PullRequest]
-    public var titleLock: TitleLock?
-    public var server: SidebarServerRow?
-    public var exitedServers: [SidebarServerRow]
-    public var badges: [Badge]
-    public var actions: [DecorationAction]
+    public var pull: PaneMark? {
+        get { storage.pull }
+        set {
+            ensureUnique()
+            storage.pull = newValue
+        }
+    }
+    public var pulls: [PullRequest] {
+        get { storage.pulls }
+        set {
+            ensureUnique()
+            storage.pulls = newValue
+        }
+    }
+    public var titleLock: TitleLock? {
+        get { storage.titleLock }
+        set {
+            ensureUnique()
+            storage.titleLock = newValue
+        }
+    }
+    public var server: SidebarServerRow? {
+        get { storage.server }
+        set {
+            ensureUnique()
+            storage.server = newValue
+        }
+    }
+    public var exitedServers: [SidebarServerRow] {
+        get { storage.exitedServers }
+        set {
+            ensureUnique()
+            storage.exitedServers = newValue
+        }
+    }
+    public var badges: [Badge] {
+        get { storage.badges }
+        set {
+            ensureUnique()
+            storage.badges = newValue
+        }
+    }
+    public var actions: [DecorationAction] {
+        get { storage.actions }
+        set {
+            ensureUnique()
+            storage.actions = newValue
+        }
+    }
     /**
      * What its computer's extensions run from its menu.
      */
-    public var commands: [PaneCommand]
+    public var commands: [PaneCommand] {
+        get { storage.commands }
+        set {
+            ensureUnique()
+            storage.commands = newValue
+        }
+    }
     /**
      * A pane this device asked a computer to open, not in a snapshot yet.
      */
-    public var openingRequestId: String?
+    public var openingRequestId: String? {
+        get { storage.openingRequestId }
+        set {
+            ensureUnique()
+            storage.openingRequestId = newValue
+        }
+    }
     /**
      * Just gone, drawn struck until the next snapshot.
      */
-    public var ghost: Bool
-    public var readAt: Timestamp?
+    public var ghost: Bool {
+        get { storage.ghost }
+        set {
+            ensureUnique()
+            storage.ghost = newValue
+        }
+    }
+    public var readAt: Timestamp? {
+        get { storage.readAt }
+        set {
+            ensureUnique()
+            storage.readAt = newValue
+        }
+    }
     /**
      * Past the archive age, kept inline as its family's lone quiet pane.
      */
-    public var inlineArchive: Bool
+    public var inlineArchive: Bool {
+        get { storage.inlineArchive }
+        set {
+            ensureUnique()
+            storage.inlineArchive = newValue
+        }
+    }
     /**
      * When this read completion's grace ends.
      */
-    public var archiveAt: Timestamp?
-    public var workspaceIcon: String?
-    public var projectGivenName: String?
+    public var archiveAt: Timestamp? {
+        get { storage.archiveAt }
+        set {
+            ensureUnique()
+            storage.archiveAt = newValue
+        }
+    }
+    public var workspaceIcon: String? {
+        get { storage.workspaceIcon }
+        set {
+            ensureUnique()
+            storage.workspaceIcon = newValue
+        }
+    }
+    public var projectGivenName: String? {
+        get { storage.projectGivenName }
+        set {
+            ensureUnique()
+            storage.projectGivenName = newValue
+        }
+    }
     /**
      * `host/id`: the pane on a sidebar of several computers.
      */
-    public var key: String
-    public var identifier: String
-    public var openerKey: String?
-    public var headingWorkspaceId: String
-    public var transient: Bool
-    public var struck: Bool
+    public var key: String {
+        get { storage.key }
+        set {
+            ensureUnique()
+            storage.key = newValue
+        }
+    }
+    public var identifier: String {
+        get { storage.identifier }
+        set {
+            ensureUnique()
+            storage.identifier = newValue
+        }
+    }
+    public var openerKey: String? {
+        get { storage.openerKey }
+        set {
+            ensureUnique()
+            storage.openerKey = newValue
+        }
+    }
+    public var headingWorkspaceId: String {
+        get { storage.headingWorkspaceId }
+        set {
+            ensureUnique()
+            storage.headingWorkspaceId = newValue
+        }
+    }
+    public var transient: Bool {
+        get { storage.transient }
+        set {
+            ensureUnique()
+            storage.transient = newValue
+        }
+    }
+    public var struck: Bool {
+        get { storage.struck }
+        set {
+            ensureUnique()
+            storage.struck = newValue
+        }
+    }
     /**
      * The agent's or model's mark in front of its title.
      */
-    public var titleMark: String?
-    public var showsArchiveMark: Bool
-    public var showsArchiveCountdown: Bool
-    public var queueDescription: String?
+    public var titleMark: String? {
+        get { storage.titleMark }
+        set {
+            ensureUnique()
+            storage.titleMark = newValue
+        }
+    }
+    public var showsArchiveMark: Bool {
+        get { storage.showsArchiveMark }
+        set {
+            ensureUnique()
+            storage.showsArchiveMark = newValue
+        }
+    }
+    public var showsArchiveCountdown: Bool {
+        get { storage.showsArchiveCountdown }
+        set {
+            ensureUnique()
+            storage.showsArchiveCountdown = newValue
+        }
+    }
+    public var queueDescription: String? {
+        get { storage.queueDescription }
+        set {
+            ensureUnique()
+            storage.queueDescription = newValue
+        }
+    }
     /**
      * Its folder, branch and context, as one phrase.
      */
-    public var facts: String?
+    public var facts: String? {
+        get { storage.facts }
+        set {
+            ensureUnique()
+            storage.facts = newValue
+        }
+    }
     /**
      * Its marks, as one phrase.
      */
-    public var marks: String?
+    public var marks: String? {
+        get { storage.marks }
+        set {
+            ensureUnique()
+            storage.marks = newValue
+        }
+    }
     /**
      * The line under its name: `claude · working`, or `shell`.
      */
-    public var detail: String
+    public var detail: String {
+        get { storage.detail }
+        set {
+            ensureUnique()
+            storage.detail = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21140,82 +23103,153 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.host = host
-        self.id = id
-        self.name = name
-        self.status = status
-        self.agent = agent
-        self.modelMark = modelMark
-        self.openedBy = openedBy
-        self.stale = stale
-        self.folder = folder
-        self.branch = branch
-        self.worktree = worktree
-        self.context = context
-        self.shells = shells
-        self.shellsQuestion = shellsQuestion
-        self.outage = outage
-        self.alert = alert
-        self.closing = closing
-        self.closeId = closeId
-        self.closeFireAt = closeFireAt
-        self.closeAskedAt = closeAskedAt
-        self.workspaceId = workspaceId
-        self.workspaceName = workspaceName
-        self.groupedWorkspaceId = groupedWorkspaceId
-        self.tabId = tabId
-        self.label = label
-        self.question = question
-        self.questionUnparseable = questionUnparseable
-        self.sidebarName = sidebarName
-        self.sidebarSubtitle = sidebarSubtitle
-        self.statusSince = statusSince
-        self.atPrompt = atPrompt
-        self.lookedAt = lookedAt
-        self.holdsPlace = holdsPlace
-        self.heardStatus = heardStatus
-        self.heardSince = heardSince
-        self.handedOff = handedOff
-        self.queuedMessages = queuedMessages
-        self.mark = mark
-        self.inlineRun = inlineRun
-        self.pull = pull
-        self.pulls = pulls
-        self.titleLock = titleLock
-        self.server = server
-        self.exitedServers = exitedServers
-        self.badges = badges
-        self.actions = actions
-        self.commands = commands
-        self.openingRequestId = openingRequestId
-        self.ghost = ghost
-        self.readAt = readAt
-        self.inlineArchive = inlineArchive
-        self.archiveAt = archiveAt
-        self.workspaceIcon = workspaceIcon
-        self.projectGivenName = projectGivenName
-        self.key = key
-        self.identifier = identifier
-        self.openerKey = openerKey
-        self.headingWorkspaceId = headingWorkspaceId
-        self.transient = transient
-        self.struck = struck
-        self.titleMark = titleMark
-        self.showsArchiveMark = showsArchiveMark
-        self.showsArchiveCountdown = showsArchiveCountdown
-        self.queueDescription = queueDescription
-        self.facts = facts
-        self.marks = marks
-        self.detail = detail
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
-    
+    public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.id == rhs.storage.id
+            && lhs.storage.name == rhs.storage.name
+            && lhs.storage.status == rhs.storage.status
+            && lhs.storage.agent == rhs.storage.agent
+            && lhs.storage.modelMark == rhs.storage.modelMark
+            && lhs.storage.openedBy == rhs.storage.openedBy
+            && lhs.storage.stale == rhs.storage.stale
+            && lhs.storage.folder == rhs.storage.folder
+            && lhs.storage.branch == rhs.storage.branch
+            && lhs.storage.worktree == rhs.storage.worktree
+            && lhs.storage.context == rhs.storage.context
+            && lhs.storage.shells == rhs.storage.shells
+            && lhs.storage.shellsQuestion == rhs.storage.shellsQuestion
+            && lhs.storage.outage == rhs.storage.outage
+            && lhs.storage.alert == rhs.storage.alert
+            && lhs.storage.closing == rhs.storage.closing
+            && lhs.storage.closeId == rhs.storage.closeId
+            && lhs.storage.closeFireAt == rhs.storage.closeFireAt
+            && lhs.storage.closeAskedAt == rhs.storage.closeAskedAt
+            && lhs.storage.workspaceId == rhs.storage.workspaceId
+            && lhs.storage.workspaceName == rhs.storage.workspaceName
+            && lhs.storage.groupedWorkspaceId == rhs.storage.groupedWorkspaceId
+            && lhs.storage.tabId == rhs.storage.tabId
+            && lhs.storage.label == rhs.storage.label
+            && lhs.storage.question == rhs.storage.question
+            && lhs.storage.questionUnparseable == rhs.storage.questionUnparseable
+            && lhs.storage.sidebarName == rhs.storage.sidebarName
+            && lhs.storage.sidebarSubtitle == rhs.storage.sidebarSubtitle
+            && lhs.storage.statusSince == rhs.storage.statusSince
+            && lhs.storage.atPrompt == rhs.storage.atPrompt
+            && lhs.storage.lookedAt == rhs.storage.lookedAt
+            && lhs.storage.holdsPlace == rhs.storage.holdsPlace
+            && lhs.storage.heardStatus == rhs.storage.heardStatus
+            && lhs.storage.heardSince == rhs.storage.heardSince
+            && lhs.storage.handedOff == rhs.storage.handedOff
+            && lhs.storage.queuedMessages == rhs.storage.queuedMessages
+            && lhs.storage.mark == rhs.storage.mark
+            && lhs.storage.inlineRun == rhs.storage.inlineRun
+            && lhs.storage.pull == rhs.storage.pull
+            && lhs.storage.pulls == rhs.storage.pulls
+            && lhs.storage.titleLock == rhs.storage.titleLock
+            && lhs.storage.server == rhs.storage.server
+            && lhs.storage.exitedServers == rhs.storage.exitedServers
+            && lhs.storage.badges == rhs.storage.badges
+            && lhs.storage.actions == rhs.storage.actions
+            && lhs.storage.commands == rhs.storage.commands
+            && lhs.storage.openingRequestId == rhs.storage.openingRequestId
+            && lhs.storage.ghost == rhs.storage.ghost
+            && lhs.storage.readAt == rhs.storage.readAt
+            && lhs.storage.inlineArchive == rhs.storage.inlineArchive
+            && lhs.storage.archiveAt == rhs.storage.archiveAt
+            && lhs.storage.workspaceIcon == rhs.storage.workspaceIcon
+            && lhs.storage.projectGivenName == rhs.storage.projectGivenName
+            && lhs.storage.key == rhs.storage.key
+            && lhs.storage.identifier == rhs.storage.identifier
+            && lhs.storage.openerKey == rhs.storage.openerKey
+            && lhs.storage.headingWorkspaceId == rhs.storage.headingWorkspaceId
+            && lhs.storage.transient == rhs.storage.transient
+            && lhs.storage.struck == rhs.storage.struck
+            && lhs.storage.titleMark == rhs.storage.titleMark
+            && lhs.storage.showsArchiveMark == rhs.storage.showsArchiveMark
+            && lhs.storage.showsArchiveCountdown == rhs.storage.showsArchiveCountdown
+            && lhs.storage.queueDescription == rhs.storage.queueDescription
+            && lhs.storage.facts == rhs.storage.facts
+            && lhs.storage.marks == rhs.storage.marks
+            && lhs.storage.detail == rhs.storage.detail
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.id)
+        hasher.combine(storage.name)
+        hasher.combine(storage.status)
+        hasher.combine(storage.agent)
+        hasher.combine(storage.modelMark)
+        hasher.combine(storage.openedBy)
+        hasher.combine(storage.stale)
+        hasher.combine(storage.folder)
+        hasher.combine(storage.branch)
+        hasher.combine(storage.worktree)
+        hasher.combine(storage.context)
+        hasher.combine(storage.shells)
+        hasher.combine(storage.shellsQuestion)
+        hasher.combine(storage.outage)
+        hasher.combine(storage.alert)
+        hasher.combine(storage.closing)
+        hasher.combine(storage.closeId)
+        hasher.combine(storage.closeFireAt)
+        hasher.combine(storage.closeAskedAt)
+        hasher.combine(storage.workspaceId)
+        hasher.combine(storage.workspaceName)
+        hasher.combine(storage.groupedWorkspaceId)
+        hasher.combine(storage.tabId)
+        hasher.combine(storage.label)
+        hasher.combine(storage.question)
+        hasher.combine(storage.questionUnparseable)
+        hasher.combine(storage.sidebarName)
+        hasher.combine(storage.sidebarSubtitle)
+        hasher.combine(storage.statusSince)
+        hasher.combine(storage.atPrompt)
+        hasher.combine(storage.lookedAt)
+        hasher.combine(storage.holdsPlace)
+        hasher.combine(storage.heardStatus)
+        hasher.combine(storage.heardSince)
+        hasher.combine(storage.handedOff)
+        hasher.combine(storage.queuedMessages)
+        hasher.combine(storage.mark)
+        hasher.combine(storage.inlineRun)
+        hasher.combine(storage.pull)
+        hasher.combine(storage.pulls)
+        hasher.combine(storage.titleLock)
+        hasher.combine(storage.server)
+        hasher.combine(storage.exitedServers)
+        hasher.combine(storage.badges)
+        hasher.combine(storage.actions)
+        hasher.combine(storage.commands)
+        hasher.combine(storage.openingRequestId)
+        hasher.combine(storage.ghost)
+        hasher.combine(storage.readAt)
+        hasher.combine(storage.inlineArchive)
+        hasher.combine(storage.archiveAt)
+        hasher.combine(storage.workspaceIcon)
+        hasher.combine(storage.projectGivenName)
+        hasher.combine(storage.key)
+        hasher.combine(storage.identifier)
+        hasher.combine(storage.openerKey)
+        hasher.combine(storage.headingWorkspaceId)
+        hasher.combine(storage.transient)
+        hasher.combine(storage.struck)
+        hasher.combine(storage.titleMark)
+        hasher.combine(storage.showsArchiveMark)
+        hasher.combine(storage.showsArchiveCountdown)
+        hasher.combine(storage.queueDescription)
+        hasher.combine(storage.facts)
+        hasher.combine(storage.marks)
+        hasher.combine(storage.detail)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarPane: Sendable {}
+extension SidebarPane: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -21539,20 +23573,103 @@ public func FfiConverterTypeSidebarRowRefs_lift(_ buf: RustBuffer) throws -> Sid
  * A run's head: an extension's group over the panes it holds.
  */
 public struct SidebarRunRow: Equatable, Hashable {
-    public var host: String
+    private final class Storage {
+        var host: String
+        var group: String
+        var workspaceId: String
+        var head: GroupHead
+        var mark: String?
+        var name: String?
+        var words: String
+        var identifier: String
+
+        init(host: String, group: String, workspaceId: String, head: GroupHead, mark: String?, name: String?, words: String, identifier: String) {
+            self.host = host
+            self.group = group
+            self.workspaceId = workspaceId
+            self.head = head
+            self.mark = mark
+            self.name = name
+            self.words = words
+            self.identifier = identifier
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, group: group, workspaceId: workspaceId, head: head, mark: mark, name: name, words: words, identifier: identifier)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
     /**
      * The group's key: `<extension id>/<group id>`.
      */
-    public var group: String
-    public var workspaceId: String
-    public var head: GroupHead
+    public var group: String {
+        get { storage.group }
+        set {
+            ensureUnique()
+            storage.group = newValue
+        }
+    }
+    public var workspaceId: String {
+        get { storage.workspaceId }
+        set {
+            ensureUnique()
+            storage.workspaceId = newValue
+        }
+    }
+    public var head: GroupHead {
+        get { storage.head }
+        set {
+            ensureUnique()
+            storage.head = newValue
+        }
+    }
     /**
      * `3/7`, drawn in front of the name.
      */
-    public var mark: String?
-    public var name: String?
-    public var words: String
-    public var identifier: String
+    public var mark: String? {
+        get { storage.mark }
+        set {
+            ensureUnique()
+            storage.mark = newValue
+        }
+    }
+    public var name: String? {
+        get { storage.name }
+        set {
+            ensureUnique()
+            storage.name = newValue
+        }
+    }
+    public var words: String {
+        get { storage.words }
+        set {
+            ensureUnique()
+            storage.words = newValue
+        }
+    }
+    public var identifier: String {
+        get { storage.identifier }
+        set {
+            ensureUnique()
+            storage.identifier = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21563,23 +23680,35 @@ public struct SidebarRunRow: Equatable, Hashable {
         /**
          * `3/7`, drawn in front of the name.
          */mark: String? = nil, name: String? = nil, words: String = "", identifier: String = "") {
-        self.host = host
-        self.group = group
-        self.workspaceId = workspaceId
-        self.head = head
-        self.mark = mark
-        self.name = name
-        self.words = words
-        self.identifier = identifier
+        self.storage = Storage(host: host, group: group, workspaceId: workspaceId, head: head, mark: mark, name: name, words: words, identifier: identifier)
     }
 
-    
+    public static func == (lhs: SidebarRunRow, rhs: SidebarRunRow) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.group == rhs.storage.group
+            && lhs.storage.workspaceId == rhs.storage.workspaceId
+            && lhs.storage.head == rhs.storage.head
+            && lhs.storage.mark == rhs.storage.mark
+            && lhs.storage.name == rhs.storage.name
+            && lhs.storage.words == rhs.storage.words
+            && lhs.storage.identifier == rhs.storage.identifier
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.group)
+        hasher.combine(storage.workspaceId)
+        hasher.combine(storage.head)
+        hasher.combine(storage.mark)
+        hasher.combine(storage.name)
+        hasher.combine(storage.words)
+        hasher.combine(storage.identifier)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarRunRow: Sendable {}
+extension SidebarRunRow: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -21710,32 +23839,187 @@ public func FfiConverterTypeSidebarSeatedPane_lift(_ buf: RustBuffer) throws -> 
  * One server's row.
  */
 public struct SidebarServerRow: Equatable, Hashable {
-    public var host: String
-    public var workspaceId: String
+    private final class Storage {
+        var host: String
+        var workspaceId: String
+        var name: String
+        var session: String
+        var state: ServerState
+        var ports: [Count]
+        var remotePorts: [Count]
+        var portPane: String?
+        var paneId: String
+        var foreground: String?
+        var worker: Bool
+        var dimmed: Bool
+        var standsOut: Bool
+        var id: String
+        var port: Count?
+        var trail: String
+        var words: String
+
+        init(host: String, workspaceId: String, name: String, session: String, state: ServerState, ports: [Count], remotePorts: [Count], portPane: String?, paneId: String, foreground: String?, worker: Bool, dimmed: Bool, standsOut: Bool, id: String, port: Count?, trail: String, words: String) {
+            self.host = host
+            self.workspaceId = workspaceId
+            self.name = name
+            self.session = session
+            self.state = state
+            self.ports = ports
+            self.remotePorts = remotePorts
+            self.portPane = portPane
+            self.paneId = paneId
+            self.foreground = foreground
+            self.worker = worker
+            self.dimmed = dimmed
+            self.standsOut = standsOut
+            self.id = id
+            self.port = port
+            self.trail = trail
+            self.words = words
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, workspaceId: workspaceId, name: name, session: session, state: state, ports: ports, remotePorts: remotePorts, portPane: portPane, paneId: paneId, foreground: foreground, worker: worker, dimmed: dimmed, standsOut: standsOut, id: id, port: port, trail: trail, words: words)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
+    public var workspaceId: String {
+        get { storage.workspaceId }
+        set {
+            ensureUnique()
+            storage.workspaceId = newValue
+        }
+    }
     /**
      * Its session's name, its project's prefix off.
      */
-    public var name: String
-    public var session: String
-    public var state: ServerState
-    public var ports: [Count]
-    public var remotePorts: [Count]
-    public var portPane: String?
-    public var paneId: String
-    public var foreground: String?
-    public var worker: Bool
-    public var dimmed: Bool
-    public var standsOut: Bool
+    public var name: String {
+        get { storage.name }
+        set {
+            ensureUnique()
+            storage.name = newValue
+        }
+    }
+    public var session: String {
+        get { storage.session }
+        set {
+            ensureUnique()
+            storage.session = newValue
+        }
+    }
+    public var state: ServerState {
+        get { storage.state }
+        set {
+            ensureUnique()
+            storage.state = newValue
+        }
+    }
+    public var ports: [Count] {
+        get { storage.ports }
+        set {
+            ensureUnique()
+            storage.ports = newValue
+        }
+    }
+    public var remotePorts: [Count] {
+        get { storage.remotePorts }
+        set {
+            ensureUnique()
+            storage.remotePorts = newValue
+        }
+    }
+    public var portPane: String? {
+        get { storage.portPane }
+        set {
+            ensureUnique()
+            storage.portPane = newValue
+        }
+    }
+    public var paneId: String {
+        get { storage.paneId }
+        set {
+            ensureUnique()
+            storage.paneId = newValue
+        }
+    }
+    public var foreground: String? {
+        get { storage.foreground }
+        set {
+            ensureUnique()
+            storage.foreground = newValue
+        }
+    }
+    public var worker: Bool {
+        get { storage.worker }
+        set {
+            ensureUnique()
+            storage.worker = newValue
+        }
+    }
+    public var dimmed: Bool {
+        get { storage.dimmed }
+        set {
+            ensureUnique()
+            storage.dimmed = newValue
+        }
+    }
+    public var standsOut: Bool {
+        get { storage.standsOut }
+        set {
+            ensureUnique()
+            storage.standsOut = newValue
+        }
+    }
     /**
      * `host/workspace`.
      */
-    public var id: String
-    public var port: Count?
+    public var id: String {
+        get { storage.id }
+        set {
+            ensureUnique()
+            storage.id = newValue
+        }
+    }
+    public var port: Count? {
+        get { storage.port }
+        set {
+            ensureUnique()
+            storage.port = newValue
+        }
+    }
     /**
      * What its row ends with: `:3000`, `starting`, `exited`.
      */
-    public var trail: String
-    public var words: String
+    public var trail: String {
+        get { storage.trail }
+        set {
+            ensureUnique()
+            storage.trail = newValue
+        }
+    }
+    public var words: String {
+        get { storage.words }
+        set {
+            ensureUnique()
+            storage.words = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21749,32 +24033,53 @@ public struct SidebarServerRow: Equatable, Hashable {
         /**
          * What its row ends with: `:3000`, `starting`, `exited`.
          */trail: String = "", words: String = "") {
-        self.host = host
-        self.workspaceId = workspaceId
-        self.name = name
-        self.session = session
-        self.state = state
-        self.ports = ports
-        self.remotePorts = remotePorts
-        self.portPane = portPane
-        self.paneId = paneId
-        self.foreground = foreground
-        self.worker = worker
-        self.dimmed = dimmed
-        self.standsOut = standsOut
-        self.id = id
-        self.port = port
-        self.trail = trail
-        self.words = words
+        self.storage = Storage(host: host, workspaceId: workspaceId, name: name, session: session, state: state, ports: ports, remotePorts: remotePorts, portPane: portPane, paneId: paneId, foreground: foreground, worker: worker, dimmed: dimmed, standsOut: standsOut, id: id, port: port, trail: trail, words: words)
     }
 
-    
+    public static func == (lhs: SidebarServerRow, rhs: SidebarServerRow) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.workspaceId == rhs.storage.workspaceId
+            && lhs.storage.name == rhs.storage.name
+            && lhs.storage.session == rhs.storage.session
+            && lhs.storage.state == rhs.storage.state
+            && lhs.storage.ports == rhs.storage.ports
+            && lhs.storage.remotePorts == rhs.storage.remotePorts
+            && lhs.storage.portPane == rhs.storage.portPane
+            && lhs.storage.paneId == rhs.storage.paneId
+            && lhs.storage.foreground == rhs.storage.foreground
+            && lhs.storage.worker == rhs.storage.worker
+            && lhs.storage.dimmed == rhs.storage.dimmed
+            && lhs.storage.standsOut == rhs.storage.standsOut
+            && lhs.storage.id == rhs.storage.id
+            && lhs.storage.port == rhs.storage.port
+            && lhs.storage.trail == rhs.storage.trail
+            && lhs.storage.words == rhs.storage.words
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.workspaceId)
+        hasher.combine(storage.name)
+        hasher.combine(storage.session)
+        hasher.combine(storage.state)
+        hasher.combine(storage.ports)
+        hasher.combine(storage.remotePorts)
+        hasher.combine(storage.portPane)
+        hasher.combine(storage.paneId)
+        hasher.combine(storage.foreground)
+        hasher.combine(storage.worker)
+        hasher.combine(storage.dimmed)
+        hasher.combine(storage.standsOut)
+        hasher.combine(storage.id)
+        hasher.combine(storage.port)
+        hasher.combine(storage.trail)
+        hasher.combine(storage.words)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarServerRow: Sendable {}
+extension SidebarServerRow: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -21845,18 +24150,109 @@ public func FfiConverterTypeSidebarServerRow_lift(_ buf: RustBuffer) throws -> S
  * A project's servers, or a computer's, behind a fold.
  */
 public struct SidebarServersRow: Equatable, Hashable {
-    public var host: String
-    public var family: String?
-    public var project: String?
-    public var entries: [SidebarServerRow]
-    public var hidden: Bool
-    public var loose: [SidebarServerRow]
-    public var holding: Bool
+    private final class Storage {
+        var host: String
+        var family: String?
+        var project: String?
+        var entries: [SidebarServerRow]
+        var hidden: Bool
+        var loose: [SidebarServerRow]
+        var holding: Bool
+        var fold: String
+        var shut: String
+
+        init(host: String, family: String?, project: String?, entries: [SidebarServerRow], hidden: Bool, loose: [SidebarServerRow], holding: Bool, fold: String, shut: String) {
+            self.host = host
+            self.family = family
+            self.project = project
+            self.entries = entries
+            self.hidden = hidden
+            self.loose = loose
+            self.holding = holding
+            self.fold = fold
+            self.shut = shut
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, family: family, project: project, entries: entries, hidden: hidden, loose: loose, holding: holding, fold: fold, shut: shut)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
+    public var family: String? {
+        get { storage.family }
+        set {
+            ensureUnique()
+            storage.family = newValue
+        }
+    }
+    public var project: String? {
+        get { storage.project }
+        set {
+            ensureUnique()
+            storage.project = newValue
+        }
+    }
+    public var entries: [SidebarServerRow] {
+        get { storage.entries }
+        set {
+            ensureUnique()
+            storage.entries = newValue
+        }
+    }
+    public var hidden: Bool {
+        get { storage.hidden }
+        set {
+            ensureUnique()
+            storage.hidden = newValue
+        }
+    }
+    public var loose: [SidebarServerRow] {
+        get { storage.loose }
+        set {
+            ensureUnique()
+            storage.loose = newValue
+        }
+    }
+    public var holding: Bool {
+        get { storage.holding }
+        set {
+            ensureUnique()
+            storage.holding = newValue
+        }
+    }
     /**
      * Its fold's key, and the key that keeps it shut while it holds.
      */
-    public var fold: String
-    public var shut: String
+    public var fold: String {
+        get { storage.fold }
+        set {
+            ensureUnique()
+            storage.fold = newValue
+        }
+    }
+    public var shut: String {
+        get { storage.shut }
+        set {
+            ensureUnique()
+            storage.shut = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21864,24 +24260,37 @@ public struct SidebarServersRow: Equatable, Hashable {
         /**
          * Its fold's key, and the key that keeps it shut while it holds.
          */fold: String = "", shut: String = "") {
-        self.host = host
-        self.family = family
-        self.project = project
-        self.entries = entries
-        self.hidden = hidden
-        self.loose = loose
-        self.holding = holding
-        self.fold = fold
-        self.shut = shut
+        self.storage = Storage(host: host, family: family, project: project, entries: entries, hidden: hidden, loose: loose, holding: holding, fold: fold, shut: shut)
     }
 
-    
+    public static func == (lhs: SidebarServersRow, rhs: SidebarServersRow) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.family == rhs.storage.family
+            && lhs.storage.project == rhs.storage.project
+            && lhs.storage.entries == rhs.storage.entries
+            && lhs.storage.hidden == rhs.storage.hidden
+            && lhs.storage.loose == rhs.storage.loose
+            && lhs.storage.holding == rhs.storage.holding
+            && lhs.storage.fold == rhs.storage.fold
+            && lhs.storage.shut == rhs.storage.shut
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.family)
+        hasher.combine(storage.project)
+        hasher.combine(storage.entries)
+        hasher.combine(storage.hidden)
+        hasher.combine(storage.loose)
+        hasher.combine(storage.holding)
+        hasher.combine(storage.fold)
+        hasher.combine(storage.shut)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarServersRow: Sendable {}
+extension SidebarServersRow: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -22007,35 +24416,130 @@ public func FfiConverterTypeSidebarShowing_lift(_ buf: RustBuffer) throws -> Sid
  * A tab's head, over a split tab's panes.
  */
 public struct SidebarTabRow: Equatable, Hashable {
-    public var host: String
-    public var id: String
-    public var name: String
-    public var handedOff: Bool
-    public var layout: TabLayout?
-    public var split: Bool
-    public var zoomed: Bool
-    public var words: String
+    private final class Storage {
+        var host: String
+        var id: String
+        var name: String
+        var handedOff: Bool
+        var layout: TabLayout?
+        var split: Bool
+        var zoomed: Bool
+        var words: String
+
+        init(host: String, id: String, name: String, handedOff: Bool, layout: TabLayout?, split: Bool, zoomed: Bool, words: String) {
+            self.host = host
+            self.id = id
+            self.name = name
+            self.handedOff = handedOff
+            self.layout = layout
+            self.split = split
+            self.zoomed = zoomed
+            self.words = words
+        }
+
+        func copy() -> Storage {
+            Storage(host: host, id: id, name: name, handedOff: handedOff, layout: layout, split: split, zoomed: zoomed, words: words)
+        }
+    }
+
+    private var storage: Storage
+
+    @inline(__always)
+    private mutating func ensureUnique() {
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = storage.copy()
+        }
+    }
+
+    public var host: String {
+        get { storage.host }
+        set {
+            ensureUnique()
+            storage.host = newValue
+        }
+    }
+    public var id: String {
+        get { storage.id }
+        set {
+            ensureUnique()
+            storage.id = newValue
+        }
+    }
+    public var name: String {
+        get { storage.name }
+        set {
+            ensureUnique()
+            storage.name = newValue
+        }
+    }
+    public var handedOff: Bool {
+        get { storage.handedOff }
+        set {
+            ensureUnique()
+            storage.handedOff = newValue
+        }
+    }
+    public var layout: TabLayout? {
+        get { storage.layout }
+        set {
+            ensureUnique()
+            storage.layout = newValue
+        }
+    }
+    public var split: Bool {
+        get { storage.split }
+        set {
+            ensureUnique()
+            storage.split = newValue
+        }
+    }
+    public var zoomed: Bool {
+        get { storage.zoomed }
+        set {
+            ensureUnique()
+            storage.zoomed = newValue
+        }
+    }
+    public var words: String {
+        get { storage.words }
+        set {
+            ensureUnique()
+            storage.words = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(host: String, id: String, name: String, handedOff: Bool = false, layout: TabLayout? = nil, split: Bool = false, zoomed: Bool = false, words: String = "") {
-        self.host = host
-        self.id = id
-        self.name = name
-        self.handedOff = handedOff
-        self.layout = layout
-        self.split = split
-        self.zoomed = zoomed
-        self.words = words
+        self.storage = Storage(host: host, id: id, name: name, handedOff: handedOff, layout: layout, split: split, zoomed: zoomed, words: words)
     }
 
-    
+    public static func == (lhs: SidebarTabRow, rhs: SidebarTabRow) -> Bool {
+        if lhs.storage === rhs.storage { return true }
+        return lhs.storage.host == rhs.storage.host
+            && lhs.storage.id == rhs.storage.id
+            && lhs.storage.name == rhs.storage.name
+            && lhs.storage.handedOff == rhs.storage.handedOff
+            && lhs.storage.layout == rhs.storage.layout
+            && lhs.storage.split == rhs.storage.split
+            && lhs.storage.zoomed == rhs.storage.zoomed
+            && lhs.storage.words == rhs.storage.words
+    }
 
-    
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(storage.host)
+        hasher.combine(storage.id)
+        hasher.combine(storage.name)
+        hasher.combine(storage.handedOff)
+        hasher.combine(storage.layout)
+        hasher.combine(storage.split)
+        hasher.combine(storage.zoomed)
+        hasher.combine(storage.words)
+    }
 }
 
 #if compiler(>=6)
-extension SidebarTabRow: Sendable {}
+extension SidebarTabRow: @unchecked Sendable {}
 #endif
 
 #if swift(>=5.8)
@@ -40258,7 +42762,7 @@ public func sidebarTabRowRefreshed(tab: SidebarTabRow) -> SidebarTabRow  {
 })
 }
 /**
- * `decode_mac_sidebar`, the record also kept in the core.
+ * `decode_mac_sidebar`, the rail also kept in the core.
  */
 public func decodeMacSnapshot(line: Data, welcome: LaneWelcome?) -> DecodedMac?  {
     return try!  FfiConverterOptionTypeDecodedMac.lift(try! rustCall() {
@@ -41003,7 +43507,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_sidebar_tab_row_refreshed() != 22879) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_decode_mac_snapshot() != 63628) {
+    if (uniffi_hako_core_checksum_func_decode_mac_snapshot() != 62713) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_mac_snapshot() != 27310) {
