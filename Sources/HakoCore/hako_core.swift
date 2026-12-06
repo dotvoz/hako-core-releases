@@ -16021,6 +16021,10 @@ public struct MacWorkspace: Equatable, Hashable {
      * The digest of its project's icon.
      */
     public var icon: String?
+    /**
+     * The digest of that icon's round variant, when the project has one.
+     */
+    public var iconCircle: String?
     public var project: WorkspaceProject?
     /**
      * What the computer's extensions draw on its project's head.
@@ -16036,7 +16040,10 @@ public struct MacWorkspace: Equatable, Hashable {
     public init(id: String, label: String? = nil, number: Count? = nil, status: PaneStatus, tabs: [MacTab] = [], 
         /**
          * The digest of its project's icon.
-         */icon: String? = nil, project: WorkspaceProject? = nil, 
+         */icon: String? = nil, 
+        /**
+         * The digest of that icon's round variant, when the project has one.
+         */iconCircle: String? = nil, project: WorkspaceProject? = nil, 
         /**
          * What the computer's extensions draw on its project's head.
          */decorations: HeadDecorations? = nil, 
@@ -16049,6 +16056,7 @@ public struct MacWorkspace: Equatable, Hashable {
         self.status = status
         self.tabs = tabs
         self.icon = icon
+        self.iconCircle = iconCircle
         self.project = project
         self.decorations = decorations
         self.name = name
@@ -16076,6 +16084,7 @@ public struct FfiConverterTypeMacWorkspace: FfiConverterRustBuffer {
                 status: FfiConverterTypePaneStatus.read(from: &buf), 
                 tabs: FfiConverterSequenceTypeMacTab.read(from: &buf), 
                 icon: FfiConverterOptionString.read(from: &buf), 
+                iconCircle: FfiConverterOptionString.read(from: &buf), 
                 project: FfiConverterOptionTypeWorkspaceProject.read(from: &buf), 
                 decorations: FfiConverterOptionTypeHeadDecorations.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf)
@@ -16089,6 +16098,7 @@ public struct FfiConverterTypeMacWorkspace: FfiConverterRustBuffer {
         FfiConverterTypePaneStatus.write(value.status, into: &buf)
         FfiConverterSequenceTypeMacTab.write(value.tabs, into: &buf)
         FfiConverterOptionString.write(value.icon, into: &buf)
+        FfiConverterOptionString.write(value.iconCircle, into: &buf)
         FfiConverterOptionTypeWorkspaceProject.write(value.project, into: &buf)
         FfiConverterOptionTypeHeadDecorations.write(value.decorations, into: &buf)
         FfiConverterString.write(value.name, into: &buf)
@@ -24486,6 +24496,11 @@ public struct WorkspaceHead: Equatable, Hashable {
      * The digest of its project's icon.
      */
     public var icon: String?
+    /**
+     * The digest of that icon's round variant, for the notification's
+     * circular sender avatar; `None` when the project has none.
+     */
+    public var iconCircle: String?
     public var project: WorkspaceProject?
     /**
      * Each pane's git in the family, by `host/pane`.
@@ -24514,7 +24529,11 @@ public struct WorkspaceHead: Equatable, Hashable {
     public init(host: String, workspaceId: String, 
         /**
          * The digest of its project's icon.
-         */icon: String? = nil, project: WorkspaceProject? = nil, 
+         */icon: String? = nil, 
+        /**
+         * The digest of that icon's round variant, for the notification's
+         * circular sender avatar; `None` when the project has none.
+         */iconCircle: String? = nil, project: WorkspaceProject? = nil, 
         /**
          * Each pane's git in the family, by `host/pane`.
          */gits: [String: PaneGit], 
@@ -24534,6 +24553,7 @@ public struct WorkspaceHead: Equatable, Hashable {
         self.host = host
         self.workspaceId = workspaceId
         self.icon = icon
+        self.iconCircle = iconCircle
         self.project = project
         self.gits = gits
         self.decorations = decorations
@@ -24561,6 +24581,7 @@ public struct FfiConverterTypeWorkspaceHead: FfiConverterRustBuffer {
                 host: FfiConverterString.read(from: &buf), 
                 workspaceId: FfiConverterString.read(from: &buf), 
                 icon: FfiConverterOptionString.read(from: &buf), 
+                iconCircle: FfiConverterOptionString.read(from: &buf), 
                 project: FfiConverterOptionTypeWorkspaceProject.read(from: &buf), 
                 gits: FfiConverterDictionaryStringTypePaneGit.read(from: &buf), 
                 decorations: FfiConverterOptionTypeHeadDecorations.read(from: &buf), 
@@ -24574,6 +24595,7 @@ public struct FfiConverterTypeWorkspaceHead: FfiConverterRustBuffer {
         FfiConverterString.write(value.host, into: &buf)
         FfiConverterString.write(value.workspaceId, into: &buf)
         FfiConverterOptionString.write(value.icon, into: &buf)
+        FfiConverterOptionString.write(value.iconCircle, into: &buf)
         FfiConverterOptionTypeWorkspaceProject.write(value.project, into: &buf)
         FfiConverterDictionaryStringTypePaneGit.write(value.gits, into: &buf)
         FfiConverterOptionTypeHeadDecorations.write(value.decorations, into: &buf)
