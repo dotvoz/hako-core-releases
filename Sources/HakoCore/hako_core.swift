@@ -6019,6 +6019,15 @@ public protocol SidebarRowsProtocol: AnyObject, Sendable {
     func refsWithoutTabs()  -> SidebarRowRefs
     
     /**
+     * The rows with each of `panes` seated in order at its captured place
+     * (closed rows kept while the sidebar is open, or openings): missing
+     * computer or project headings return at their captured places, a
+     * surviving grouped or same-named project adopts the pane, and any note
+     * row on the pane's computer is dropped.
+     */
+    func seated(panes: [SidebarSeatedPane])  -> SidebarRows
+    
+    /**
      * The keys of its struck panes: closing, or closed and kept while the
      * viewer looks.
      */
@@ -6030,6 +6039,14 @@ public protocol SidebarRowsProtocol: AnyObject, Sendable {
      * while the sidebar's filter narrows nothing, in one call.
      */
     func visible(options: ArchiveOptions, pinOrder: [String], focus: FocusHold?, showing: SidebarShowing)  -> SidebarVisible
+    
+    /**
+     * The project heading identifier (`workspace-<host>/<id>`) a pane in
+     * `(host, workspace_id)` draws under in these rows, or none while
+     * `host`'s computer head is absent: for unfolding an opening or landing
+     * without lifting the list.
+     */
+    func workspaceHeading(host: String, workspaceId: String)  -> String?
     
 }
 /**
@@ -6255,6 +6272,23 @@ open func refsWithoutTabs() -> SidebarRowRefs  {
 }
     
     /**
+     * The rows with each of `panes` seated in order at its captured place
+     * (closed rows kept while the sidebar is open, or openings): missing
+     * computer or project headings return at their captured places, a
+     * surviving grouped or same-named project adopts the pane, and any note
+     * row on the pane's computer is dropped.
+     */
+open func seated(panes: [SidebarSeatedPane]) -> SidebarRows  {
+    return try!  FfiConverterTypeSidebarRows_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_sidebarrows_seated(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeSidebarSeatedPane.lower(panes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The keys of its struck panes: closing, or closed and kept while the
      * viewer looks.
      */
@@ -6281,6 +6315,23 @@ open func visible(options: ArchiveOptions, pinOrder: [String], focus: FocusHold?
         FfiConverterSequenceString.lower(pinOrder),
         FfiConverterOptionTypeFocusHold.lower(focus),
         FfiConverterTypeSidebarShowing_lower(showing),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The project heading identifier (`workspace-<host>/<id>`) a pane in
+     * `(host, workspace_id)` draws under in these rows, or none while
+     * `host`'s computer head is absent: for unfolding an opening or landing
+     * without lifting the list.
+     */
+open func workspaceHeading(host: String, workspaceId: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_sidebarrows_workspace_heading(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),
+        FfiConverterString.lower(workspaceId),uniffiCallStatus
     )
 })
 }
@@ -21578,6 +21629,84 @@ public func FfiConverterTypeSidebarRunRow_lift(_ buf: RustBuffer) throws -> Side
 
 
 /**
+ * A pane seated into kept rows (a closed row kept while the sidebar is open,
+ * or a pending open), with the seat captured when it left or started opening.
+ */
+public struct SidebarSeatedPane: Equatable, Hashable {
+    public var pane: SidebarPane
+    public var mac: SidebarRow
+    public var macIndex: Count
+    public var workspace: SidebarRow
+    public var workspaceIndex: Count
+    public var paneIndex: Count
+    public var memberWorkspaceIds: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(pane: SidebarPane, mac: SidebarRow, macIndex: Count, workspace: SidebarRow, workspaceIndex: Count, paneIndex: Count, memberWorkspaceIds: [String] = []) {
+        self.pane = pane
+        self.mac = mac
+        self.macIndex = macIndex
+        self.workspace = workspace
+        self.workspaceIndex = workspaceIndex
+        self.paneIndex = paneIndex
+        self.memberWorkspaceIds = memberWorkspaceIds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SidebarSeatedPane: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSidebarSeatedPane: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SidebarSeatedPane {
+        return
+            try SidebarSeatedPane(
+                pane: FfiConverterTypeSidebarPane.read(from: &buf), 
+                mac: FfiConverterTypeSidebarRow.read(from: &buf), 
+                macIndex: FfiConverterTypeCount.read(from: &buf), 
+                workspace: FfiConverterTypeSidebarRow.read(from: &buf), 
+                workspaceIndex: FfiConverterTypeCount.read(from: &buf), 
+                paneIndex: FfiConverterTypeCount.read(from: &buf), 
+                memberWorkspaceIds: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SidebarSeatedPane, into buf: inout [UInt8]) {
+        FfiConverterTypeSidebarPane.write(value.pane, into: &buf)
+        FfiConverterTypeSidebarRow.write(value.mac, into: &buf)
+        FfiConverterTypeCount.write(value.macIndex, into: &buf)
+        FfiConverterTypeSidebarRow.write(value.workspace, into: &buf)
+        FfiConverterTypeCount.write(value.workspaceIndex, into: &buf)
+        FfiConverterTypeCount.write(value.paneIndex, into: &buf)
+        FfiConverterSequenceString.write(value.memberWorkspaceIds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSidebarSeatedPane_lift(_ buf: RustBuffer) throws -> SidebarSeatedPane {
+    return try FfiConverterTypeSidebarSeatedPane.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSidebarSeatedPane_lower(_ value: SidebarSeatedPane) -> RustBuffer {
+    return FfiConverterTypeSidebarSeatedPane.lower(value)
+}
+
+
+/**
  * One server's row.
  */
 public struct SidebarServerRow: Equatable, Hashable {
@@ -36341,6 +36470,31 @@ fileprivate struct FfiConverterSequenceTypeSidebarPanePatch: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSidebarSeatedPane: FfiConverterRustBuffer {
+    typealias SwiftType = [SidebarSeatedPane]
+
+    public static func write(_ value: [SidebarSeatedPane], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSidebarSeatedPane.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SidebarSeatedPane] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SidebarSeatedPane]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSidebarSeatedPane.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSidebarServerRow: FfiConverterRustBuffer {
     typealias SwiftType = [SidebarServerRow]
 
@@ -41230,10 +41384,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_sidebarrows_refs_without_tabs() != 29337) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_sidebarrows_seated() != 40102) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_sidebarrows_struck_keys() != 51265) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_sidebarrows_visible() != 52379) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_sidebarrows_workspace_heading() != 280) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_focushold_archived() != 25953) {
