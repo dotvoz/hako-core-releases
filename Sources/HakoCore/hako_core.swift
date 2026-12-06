@@ -1371,6 +1371,251 @@ public func FfiConverterTypeDictationLiteralTable_lift(_ handle: UInt64) throws 
 
 
 /**
+ * A polish server whose settings pass. No `Debug`: it holds the key.
+ */
+public protocol DictationPolishServerProtocol: AnyObject, Sendable {
+    
+    /**
+     * `<base>/v1/chat/completions`.
+     */
+    func endpoint()  -> String
+    
+    func engine()  -> DictationPolishEngine
+    
+    func model()  -> String
+    
+    /**
+     * `Groq`, or the custom server's host.
+     */
+    func name()  -> String
+    
+    /**
+     * What an answer means, from its HTTP status and body.
+     */
+    func reply(status: UInt16, body: Data)  -> DictationPolishReply
+    
+    /**
+     * The request for one transcript; `glossary` is the take's ranked
+     * prompt terms.
+     */
+    func request(transcript: String, glossary: [String], userAgent: String)  -> DictationPolishRequest
+    
+    /**
+     * The transport got no answer, or the pass ran out of time.
+     */
+    func transportFailure()  -> DictationPolishReply
+    
+    /**
+     * The base URL, normalised. Its `endpoint` is the transcription's; the
+     * chat endpoint is [`Self::endpoint`].
+     */
+    func url()  -> DictationServerUrl
+    
+}
+/**
+ * A polish server whose settings pass. No `Debug`: it holds the key.
+ */
+open class DictationPolishServer: DictationPolishServerProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_dictationpolishserver(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_dictationpolishserver(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * `<base>/v1/chat/completions`.
+     */
+open func endpoint() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_endpoint(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func engine() -> DictationPolishEngine  {
+    return try!  FfiConverterTypeDictationPolishEngine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_engine(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func model() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `Groq`, or the custom server's host.
+     */
+open func name() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_name(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What an answer means, from its HTTP status and body.
+     */
+open func reply(status: UInt16, body: Data) -> DictationPolishReply  {
+    return try!  FfiConverterTypeDictationPolishReply_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_reply(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt16.lower(status),
+        FfiConverterData.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The request for one transcript; `glossary` is the take's ranked
+     * prompt terms.
+     */
+open func request(transcript: String, glossary: [String], userAgent: String) -> DictationPolishRequest  {
+    return try!  FfiConverterTypeDictationPolishRequest_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_request(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(transcript),
+        FfiConverterSequenceString.lower(glossary),
+        FfiConverterString.lower(userAgent),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The transport got no answer, or the pass ran out of time.
+     */
+open func transportFailure() -> DictationPolishReply  {
+    return try!  FfiConverterTypeDictationPolishReply_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_transport_failure(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The base URL, normalised. Its `endpoint` is the transcription's; the
+     * chat endpoint is [`Self::endpoint`].
+     */
+open func url() -> DictationServerUrl  {
+    return try!  FfiConverterTypeDictationServerUrl_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_dictationpolishserver_url(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishServer: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = DictationPolishServer
+
+    public static func lift(_ handle: UInt64) throws -> DictationPolishServer {
+        return DictationPolishServer(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: DictationPolishServer) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishServer {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: DictationPolishServer, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishServer_lift(_ handle: UInt64) throws -> DictationPolishServer {
+    return try FfiConverterTypeDictationPolishServer.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishServer_lower(_ value: DictationPolishServer) -> UInt64 {
+    return FfiConverterTypeDictationPolishServer.lower(value)
+}
+
+
+
+
+
+
+/**
  * A server engine whose settings pass: Groq or a custom server.
  * No `Debug`: it holds the key.
  */
@@ -10064,6 +10309,390 @@ public func FfiConverterTypeDictationPaneFacts_lift(_ buf: RustBuffer) throws ->
 #endif
 @Sendable public func FfiConverterTypeDictationPaneFacts_lower(_ value: DictationPaneFacts) -> RustBuffer {
     return FfiConverterTypeDictationPaneFacts.lower(value)
+}
+
+
+/**
+ * One problem, with its field (`server_url`, `key`, `model`) and the
+ * sentence Settings shows.
+ */
+public struct DictationPolishIssue: Equatable, Hashable {
+    public var problem: DictationPolishProblem
+    public var field: String
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(problem: DictationPolishProblem, field: String, words: String) {
+        self.problem = problem
+        self.field = field
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationPolishIssue: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishIssue: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishIssue {
+        return
+            try DictationPolishIssue(
+                problem: FfiConverterTypeDictationPolishProblem.read(from: &buf), 
+                field: FfiConverterString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationPolishIssue, into buf: inout [UInt8]) {
+        FfiConverterTypeDictationPolishProblem.write(value.problem, into: &buf)
+        FfiConverterString.write(value.field, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishIssue_lift(_ buf: RustBuffer) throws -> DictationPolishIssue {
+    return try FfiConverterTypeDictationPolishIssue.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishIssue_lower(_ value: DictationPolishIssue) -> RustBuffer {
+    return FfiConverterTypeDictationPolishIssue.lower(value)
+}
+
+
+/**
+ * The pass's fixed numbers.
+ */
+public struct DictationPolishNumbers: Equatable, Hashable {
+    /**
+     * Groq's chat endpoint and model.
+     */
+    public var groqEndpoint: String
+    public var groqModel: String
+    public var maxTokens: UInt32
+    public var glossaryTerms: UInt32
+    /**
+     * How long the pass gets before the take goes on without it.
+     */
+    public var timeoutMs: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Groq's chat endpoint and model.
+         */groqEndpoint: String, groqModel: String, maxTokens: UInt32, glossaryTerms: UInt32, 
+        /**
+         * How long the pass gets before the take goes on without it.
+         */timeoutMs: UInt32) {
+        self.groqEndpoint = groqEndpoint
+        self.groqModel = groqModel
+        self.maxTokens = maxTokens
+        self.glossaryTerms = glossaryTerms
+        self.timeoutMs = timeoutMs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationPolishNumbers: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishNumbers: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishNumbers {
+        return
+            try DictationPolishNumbers(
+                groqEndpoint: FfiConverterString.read(from: &buf), 
+                groqModel: FfiConverterString.read(from: &buf), 
+                maxTokens: FfiConverterUInt32.read(from: &buf), 
+                glossaryTerms: FfiConverterUInt32.read(from: &buf), 
+                timeoutMs: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationPolishNumbers, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.groqEndpoint, into: &buf)
+        FfiConverterString.write(value.groqModel, into: &buf)
+        FfiConverterUInt32.write(value.maxTokens, into: &buf)
+        FfiConverterUInt32.write(value.glossaryTerms, into: &buf)
+        FfiConverterUInt32.write(value.timeoutMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishNumbers_lift(_ buf: RustBuffer) throws -> DictationPolishNumbers {
+    return try FfiConverterTypeDictationPolishNumbers.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishNumbers_lower(_ value: DictationPolishNumbers) -> RustBuffer {
+    return FfiConverterTypeDictationPolishNumbers.lower(value)
+}
+
+
+/**
+ * A polish server's fields, filled in one tap.
+ */
+public struct DictationPolishPreset: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var engine: DictationPolishEngine
+    /**
+     * The base URL; the endpoint is `<base>/v1/chat/completions`.
+     */
+    public var baseUrl: String
+    public var model: String
+    public var needsKey: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, engine: DictationPolishEngine, 
+        /**
+         * The base URL; the endpoint is `<base>/v1/chat/completions`.
+         */baseUrl: String, model: String, needsKey: Bool) {
+        self.id = id
+        self.name = name
+        self.engine = engine
+        self.baseUrl = baseUrl
+        self.model = model
+        self.needsKey = needsKey
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationPolishPreset: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishPreset: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishPreset {
+        return
+            try DictationPolishPreset(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                engine: FfiConverterTypeDictationPolishEngine.read(from: &buf), 
+                baseUrl: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                needsKey: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationPolishPreset, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeDictationPolishEngine.write(value.engine, into: &buf)
+        FfiConverterString.write(value.baseUrl, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.needsKey, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishPreset_lift(_ buf: RustBuffer) throws -> DictationPolishPreset {
+    return try FfiConverterTypeDictationPolishPreset.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishPreset_lower(_ value: DictationPolishPreset) -> RustBuffer {
+    return FfiConverterTypeDictationPolishPreset.lower(value)
+}
+
+
+/**
+ * One pass's request: `POST` `body` (JSON) to `url`.
+ */
+public struct DictationPolishRequest: Equatable, Hashable {
+    public var url: String
+    /**
+     * `Authorization` only when a key is set, `Content-Type` and
+     * `User-Agent`.
+     */
+    public var headers: [DictationPair]
+    public var body: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, 
+        /**
+         * `Authorization` only when a key is set, `Content-Type` and
+         * `User-Agent`.
+         */headers: [DictationPair], body: String) {
+        self.url = url
+        self.headers = headers
+        self.body = body
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationPolishRequest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishRequest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishRequest {
+        return
+            try DictationPolishRequest(
+                url: FfiConverterString.read(from: &buf), 
+                headers: FfiConverterSequenceTypeDictationPair.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationPolishRequest, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterSequenceTypeDictationPair.write(value.headers, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishRequest_lift(_ buf: RustBuffer) throws -> DictationPolishRequest {
+    return try FfiConverterTypeDictationPolishRequest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishRequest_lower(_ value: DictationPolishRequest) -> RustBuffer {
+    return FfiConverterTypeDictationPolishRequest.lower(value)
+}
+
+
+/**
+ * What Settings holds for polish, as typed.
+ */
+public struct DictationPolishSettings: Equatable, Hashable {
+    /**
+     * The Polish switch.
+     */
+    public var on: Bool
+    public var engine: DictationPolishEngine
+    /**
+     * Custom server's base URL; Groq's is fixed.
+     */
+    public var serverUrl: String
+    /**
+     * On Groq, the Groq key the transcription uses.
+     */
+    public var key: String?
+    /**
+     * Empty on Groq means its default.
+     */
+    public var model: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The Polish switch.
+         */on: Bool, engine: DictationPolishEngine, 
+        /**
+         * Custom server's base URL; Groq's is fixed.
+         */serverUrl: String, 
+        /**
+         * On Groq, the Groq key the transcription uses.
+         */key: String?, 
+        /**
+         * Empty on Groq means its default.
+         */model: String) {
+        self.on = on
+        self.engine = engine
+        self.serverUrl = serverUrl
+        self.key = key
+        self.model = model
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationPolishSettings: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishSettings: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishSettings {
+        return
+            try DictationPolishSettings(
+                on: FfiConverterBool.read(from: &buf), 
+                engine: FfiConverterTypeDictationPolishEngine.read(from: &buf), 
+                serverUrl: FfiConverterString.read(from: &buf), 
+                key: FfiConverterOptionString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationPolishSettings, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.on, into: &buf)
+        FfiConverterTypeDictationPolishEngine.write(value.engine, into: &buf)
+        FfiConverterString.write(value.serverUrl, into: &buf)
+        FfiConverterOptionString.write(value.key, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishSettings_lift(_ buf: RustBuffer) throws -> DictationPolishSettings {
+    return try FfiConverterTypeDictationPolishSettings.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishSettings_lower(_ value: DictationPolishSettings) -> RustBuffer {
+    return FfiConverterTypeDictationPolishSettings.lower(value)
 }
 
 
@@ -28782,6 +29411,242 @@ public func FfiConverterTypeDictationLocalHost_lift(_ buf: RustBuffer) throws ->
 
 
 /**
+ * Which server polishes.
+ */
+
+public enum DictationPolishEngine: Equatable, Hashable {
+    
+    /**
+     * Groq's chat API, with the Groq key.
+     */
+    case groq
+    /**
+     * Any OpenAI-compatible chat server.
+     */
+    case customServer
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DictationPolishEngine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishEngine: FfiConverterRustBuffer {
+    typealias SwiftType = DictationPolishEngine
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishEngine {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .groq
+        
+        case 2: return .customServer
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DictationPolishEngine, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .groq:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .customServer:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishEngine_lift(_ buf: RustBuffer) throws -> DictationPolishEngine {
+    return try FfiConverterTypeDictationPolishEngine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishEngine_lower(_ value: DictationPolishEngine) -> RustBuffer {
+    return FfiConverterTypeDictationPolishEngine.lower(value)
+}
+
+
+
+/**
+ * Why polish can't run on the settings.
+ */
+
+public enum DictationPolishProblem: Equatable, Hashable {
+    
+    case url(problem: DictationUrlProblem
+    )
+    case noKey
+    case noModel
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DictationPolishProblem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishProblem: FfiConverterRustBuffer {
+    typealias SwiftType = DictationPolishProblem
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishProblem {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .url(problem: try FfiConverterTypeDictationUrlProblem.read(from: &buf)
+        )
+        
+        case 2: return .noKey
+        
+        case 3: return .noModel
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DictationPolishProblem, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .url(problem):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeDictationUrlProblem.write(problem, into: &buf)
+            
+        
+        case .noKey:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .noModel:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishProblem_lift(_ buf: RustBuffer) throws -> DictationPolishProblem {
+    return try FfiConverterTypeDictationPolishProblem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishProblem_lower(_ value: DictationPolishProblem) -> RustBuffer {
+    return FfiConverterTypeDictationPolishProblem.lower(value)
+}
+
+
+
+/**
+ * What a pass's answer means.
+ */
+
+public enum DictationPolishReply: Equatable, Hashable {
+    
+    /**
+     * The polished text, trimmed.
+     */
+    case text(text: String
+    )
+    /**
+     * Keep the transcript as it came. `words` is for Settings' Test.
+     */
+    case unpolished(failure: DictationFailure, words: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DictationPolishReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationPolishReply: FfiConverterRustBuffer {
+    typealias SwiftType = DictationPolishReply
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationPolishReply {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .text(text: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .unpolished(failure: try FfiConverterTypeDictationFailure.read(from: &buf), words: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DictationPolishReply, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .text(text):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(text, into: &buf)
+            
+        
+        case let .unpolished(failure,words):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeDictationFailure.write(failure, into: &buf)
+            FfiConverterString.write(words, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationPolishReply_lift(_ buf: RustBuffer) throws -> DictationPolishReply {
+    return try FfiConverterTypeDictationPolishReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationPolishReply_lower(_ value: DictationPolishReply) -> RustBuffer {
+    return FfiConverterTypeDictationPolishReply.lower(value)
+}
+
+
+
+/**
  * What one probe's answer says.
  */
 
@@ -34959,6 +35824,30 @@ fileprivate struct FfiConverterOptionData: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeDictationPolishServer: FfiConverterRustBuffer {
+    typealias SwiftType = DictationPolishServer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeDictationPolishServer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeDictationPolishServer.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeDictationServer: FfiConverterRustBuffer {
     typealias SwiftType = DictationServer?
 
@@ -37239,6 +38128,30 @@ fileprivate struct FfiConverterOptionTypeDictationLocalHost: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeDictationPolishEngine: FfiConverterRustBuffer {
+    typealias SwiftType = DictationPolishEngine?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeDictationPolishEngine.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeDictationPolishEngine.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeExtensionMode: FfiConverterRustBuffer {
     typealias SwiftType = ExtensionMode?
 
@@ -38432,6 +39345,56 @@ fileprivate struct FfiConverterSequenceTypeDictationPair: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeDictationPair.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeDictationPolishIssue: FfiConverterRustBuffer {
+    typealias SwiftType = [DictationPolishIssue]
+
+    public static func write(_ value: [DictationPolishIssue], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDictationPolishIssue.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DictationPolishIssue] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DictationPolishIssue]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDictationPolishIssue.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeDictationPolishPreset: FfiConverterRustBuffer {
+    typealias SwiftType = [DictationPolishPreset]
+
+    public static func write(_ value: [DictationPolishPreset], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDictationPolishPreset.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DictationPolishPreset] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DictationPolishPreset]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDictationPolishPreset.read(from: &buf))
         }
         return seq
     }
@@ -41633,6 +42596,103 @@ public func dictationWhisperLanguage(deviceLanguage: String) -> String?  {
 })
 }
 /**
+ * The polish engine an id names, or `None` for one this build doesn't know.
+ */
+public func dictationPolishEngineFromId(id: String) -> DictationPolishEngine?  {
+    return try!  FfiConverterOptionTypeDictationPolishEngine.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_engine_from_id(
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+/**
+ * The polish engine's stable id: `groq` or `custom-server`.
+ */
+public func dictationPolishEngineId(engine: DictationPolishEngine) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_engine_id(
+        FfiConverterTypeDictationPolishEngine_lower(engine),uniffiCallStatus
+    )
+})
+}
+/**
+ * The polish engine's name in the UI.
+ */
+public func dictationPolishEngineName(engine: DictationPolishEngine) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_engine_name(
+        FfiConverterTypeDictationPolishEngine_lower(engine),uniffiCallStatus
+    )
+})
+}
+/**
+ * The system instruction, naming the take's first glossary terms.
+ */
+public func dictationPolishInstruction(glossary: [String]) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_instruction(
+        FfiConverterSequenceString.lower(glossary),uniffiCallStatus
+    )
+})
+}
+public func dictationPolishNumbers() -> DictationPolishNumbers  {
+    return try!  FfiConverterTypeDictationPolishNumbers_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_numbers(uniffiCallStatus
+    )
+})
+}
+/**
+ * Groq, OpenAI and Ollama, in menu order.
+ */
+public func dictationPolishPresets() -> [DictationPolishPreset]  {
+    return try!  FfiConverterSequenceTypeDictationPolishPreset.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_presets(uniffiCallStatus
+    )
+})
+}
+/**
+ * The server the fields name, switch on or off (Settings' Test); `None`
+ * while [`dictation_polish_settings_issues`] names a problem.
+ */
+public func dictationPolishServer(settings: DictationPolishSettings) -> DictationPolishServer?  {
+    return try!  FfiConverterOptionTypeDictationPolishServer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_server(
+        FfiConverterTypeDictationPolishSettings_lower(settings),uniffiCallStatus
+    )
+})
+}
+/**
+ * Where a take on `take` polishes: `None` when the switch is off, the take
+ * ran on device, or the fields have a problem. Then the table alone runs.
+ */
+public func dictationPolishServerFor(settings: DictationPolishSettings, take: DictationEngine) -> DictationPolishServer?  {
+    return try!  FfiConverterOptionTypeDictationPolishServer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_server_for(
+        FfiConverterTypeDictationPolishSettings_lower(settings),
+        FfiConverterTypeDictationEngine_lower(take),uniffiCallStatus
+    )
+})
+}
+/**
+ * Every problem with the polish server's fields, in field order.
+ */
+public func dictationPolishSettingsIssues(settings: DictationPolishSettings) -> [DictationPolishIssue]  {
+    return try!  FfiConverterSequenceTypeDictationPolishIssue.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_polish_settings_issues(
+        FfiConverterTypeDictationPolishSettings_lower(settings),uniffiCallStatus
+    )
+})
+}
+/**
  * One envelope's JSON: a lane frame's body, a replay entry, herdr's own
  * CLI line. `None` when it isn't one.
  */
@@ -43856,6 +44916,33 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_dictation_whisper_language() != 1034) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_dictation_polish_engine_from_id() != 59116) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_engine_id() != 21350) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_engine_name() != 47721) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_instruction() != 14989) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_numbers() != 59043) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_presets() != 55369) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_server() != 10630) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_server_for() != 1013) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_polish_settings_issues() != 22507) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_frame_envelope() != 43292) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -44427,6 +45514,30 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_dictationserver_words() != 9898) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_endpoint() != 63739) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_engine() != 7796) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_model() != 29117) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_name() != 40606) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_reply() != 39113) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_request() != 8447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_transport_failure() != 62870) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_dictationpolishserver_url() != 46464) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_frameenvelope_encode() != 59134) {
