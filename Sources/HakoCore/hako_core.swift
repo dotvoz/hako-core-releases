@@ -5693,6 +5693,316 @@ public func FfiConverterTypePaneSkillCatalog_lift(_ handle: UInt64) throws -> Pa
 
 
 /**
+ * One pane's quick launch.
+ */
+public protocol QuickLaunchProtocol: AnyObject, Sendable {
+    
+    /**
+     * A snapshot's `at_prompt` for the pane; `false` once it goes absent,
+     * and only from a bridge whose welcome carries it.
+     */
+    func atPrompt(atPrompt: Bool)  -> QuickLaunchShown
+    
+    /**
+     * Put away for this pane: a swipe down, or ✕.
+     */
+    func dismiss()  -> QuickLaunchShown
+    
+    /**
+     * Return was sent from this device with `line`.
+     */
+    func entered(line: String)  -> QuickLaunchShown
+    
+    /**
+     * The software keyboard showed or hid.
+     */
+    func keyboard(shown: Bool)  -> QuickLaunchShown
+    
+    /**
+     * Each folder's chip, in the list's order: its name, or its name and
+     * parent where another folder shares the name (`api — code`).
+     */
+    func labels()  -> [String]
+    
+    /**
+     * What `pick` types into the pane, whole: Ctrl-U, the command, Return.
+     * `None`, and nothing changed, when the pane isn't offering it or its
+     * command can't be typed. Read `shown` after it.
+     */
+    func launch(pick: QuickLaunchPick)  -> String?
+    
+    /**
+     * The pane printed what this device's typing didn't echo.
+     */
+    func output()  -> QuickLaunchShown
+    
+    /**
+     * A new list from the bridge; what is typed searches it at once. Read
+     * `labels` again after it.
+     */
+    func setFolders(folders: [QuickLaunchFolder])  -> QuickLaunchShown
+    
+    /**
+     * What the pane shows now.
+     */
+    func shown()  -> QuickLaunchShown
+    
+    /**
+     * The typed line changed.
+     */
+    func typed(line: String)  -> QuickLaunchShown
+    
+}
+/**
+ * One pane's quick launch.
+ */
+open class QuickLaunch: QuickLaunchProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_quicklaunch(self.handle, $0) }
+    }
+    /**
+     * A fresh pane's offer over the bridge's `folders`, its keyboard up.
+     */
+public convenience init(folders: [QuickLaunchFolder]) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_quicklaunch_new(
+        FfiConverterSequenceTypeQuickLaunchFolder.lower(folders),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_quicklaunch(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * A snapshot's `at_prompt` for the pane; `false` once it goes absent,
+     * and only from a bridge whose welcome carries it.
+     */
+open func atPrompt(atPrompt: Bool) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_at_prompt(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(atPrompt),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Put away for this pane: a swipe down, or ✕.
+     */
+open func dismiss() -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_dismiss(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Return was sent from this device with `line`.
+     */
+open func entered(line: String) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_entered(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The software keyboard showed or hid.
+     */
+open func keyboard(shown: Bool) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_keyboard(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(shown),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Each folder's chip, in the list's order: its name, or its name and
+     * parent where another folder shares the name (`api — code`).
+     */
+open func labels() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_labels(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What `pick` types into the pane, whole: Ctrl-U, the command, Return.
+     * `None`, and nothing changed, when the pane isn't offering it or its
+     * command can't be typed. Read `shown` after it.
+     */
+open func launch(pick: QuickLaunchPick) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_launch(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeQuickLaunchPick_lower(pick),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The pane printed what this device's typing didn't echo.
+     */
+open func output() -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_output(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A new list from the bridge; what is typed searches it at once. Read
+     * `labels` again after it.
+     */
+open func setFolders(folders: [QuickLaunchFolder]) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_set_folders(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeQuickLaunchFolder.lower(folders),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the pane shows now.
+     */
+open func shown() -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_shown(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The typed line changed.
+     */
+open func typed(line: String) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_typed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunch: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = QuickLaunch
+
+    public static func lift(_ handle: UInt64) throws -> QuickLaunch {
+        return QuickLaunch(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: QuickLaunch) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunch {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: QuickLaunch, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunch_lift(_ handle: UInt64) throws -> QuickLaunch {
+    return try FfiConverterTypeQuickLaunch.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunch_lower(_ value: QuickLaunch) -> UInt64 {
+    return FfiConverterTypeQuickLaunch.lower(value)
+}
+
+
+
+
+
+
+/**
  * A screen's sidebar between snapshots: the rows it last built, and the
  * closing policy's folds. Each snapshot's sidebar goes in whole and comes
  * back as rows and the rows that changed; the closing policy runs once
@@ -20783,6 +21093,284 @@ public func FfiConverterTypeQueuedMessage_lift(_ buf: RustBuffer) throws -> Queu
 
 
 /**
+ * A folder an agent worked in, as the bridge's `agent_folders` lists it.
+ */
+public struct QuickLaunchFolder: Equatable, Hashable {
+    /**
+     * `~/…` under home, absolute elsewhere.
+     */
+    public var path: String
+    /**
+     * Its last path element.
+     */
+    public var name: String
+    /**
+     * When an agent last ran there, in unix seconds.
+     */
+    public var lastUsed: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `~/…` under home, absolute elsewhere.
+         */path: String, 
+        /**
+         * Its last path element.
+         */name: String, 
+        /**
+         * When an agent last ran there, in unix seconds.
+         */lastUsed: Int64) {
+        self.path = path
+        self.name = name
+        self.lastUsed = lastUsed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuickLaunchFolder: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchFolder: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchFolder {
+        return
+            try QuickLaunchFolder(
+                path: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                lastUsed: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuickLaunchFolder, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterInt64.write(value.lastUsed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchFolder_lift(_ buf: RustBuffer) throws -> QuickLaunchFolder {
+    return try FfiConverterTypeQuickLaunchFolder.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchFolder_lower(_ value: QuickLaunchFolder) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchFolder.lower(value)
+}
+
+
+/**
+ * Character offsets, `start` up to `end`, into a folder's label.
+ */
+public struct QuickLaunchRange: Equatable, Hashable {
+    public var start: UInt32
+    public var end: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(start: UInt32, end: UInt32) {
+        self.start = start
+        self.end = end
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuickLaunchRange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchRange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchRange {
+        return
+            try QuickLaunchRange(
+                start: FfiConverterUInt32.read(from: &buf), 
+                end: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuickLaunchRange, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.start, into: &buf)
+        FfiConverterUInt32.write(value.end, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchRange_lift(_ buf: RustBuffer) throws -> QuickLaunchRange {
+    return try FfiConverterTypeQuickLaunchRange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchRange_lower(_ value: QuickLaunchRange) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchRange.lower(value)
+}
+
+
+/**
+ * A folder on offer.
+ */
+public struct QuickLaunchRow: Equatable, Hashable {
+    /**
+     * Its place in the list, and in [`QuickLaunch::labels`].
+     */
+    public var folder: UInt32
+    /**
+     * What the typed line lit in its label; empty before anything is typed.
+     */
+    public var lit: [QuickLaunchRange]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its place in the list, and in [`QuickLaunch::labels`].
+         */folder: UInt32, 
+        /**
+         * What the typed line lit in its label; empty before anything is typed.
+         */lit: [QuickLaunchRange]) {
+        self.folder = folder
+        self.lit = lit
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuickLaunchRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchRow {
+        return
+            try QuickLaunchRow(
+                folder: FfiConverterUInt32.read(from: &buf), 
+                lit: FfiConverterSequenceTypeQuickLaunchRange.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuickLaunchRow, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.folder, into: &buf)
+        FfiConverterSequenceTypeQuickLaunchRange.write(value.lit, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchRow_lift(_ buf: RustBuffer) throws -> QuickLaunchRow {
+    return try FfiConverterTypeQuickLaunchRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchRow_lower(_ value: QuickLaunchRow) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchRow.lower(value)
+}
+
+
+/**
+ * What a pane shows after an event.
+ */
+public struct QuickLaunchShown: Equatable, Hashable {
+    public var state: QuickLaunchState
+    /**
+     * The folders on offer, best first; empty unless `state` is `Offer`.
+     */
+    public var rows: [QuickLaunchRow]
+    /**
+     * In `Here`, the folder the jump landed in, when the list knows it.
+     */
+    public var here: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(state: QuickLaunchState, 
+        /**
+         * The folders on offer, best first; empty unless `state` is `Offer`.
+         */rows: [QuickLaunchRow], 
+        /**
+         * In `Here`, the folder the jump landed in, when the list knows it.
+         */here: UInt32?) {
+        self.state = state
+        self.rows = rows
+        self.here = here
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuickLaunchShown: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchShown: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchShown {
+        return
+            try QuickLaunchShown(
+                state: FfiConverterTypeQuickLaunchState.read(from: &buf), 
+                rows: FfiConverterSequenceTypeQuickLaunchRow.read(from: &buf), 
+                here: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuickLaunchShown, into buf: inout [UInt8]) {
+        FfiConverterTypeQuickLaunchState.write(value.state, into: &buf)
+        FfiConverterSequenceTypeQuickLaunchRow.write(value.rows, into: &buf)
+        FfiConverterOptionUInt32.write(value.here, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchShown_lift(_ buf: RustBuffer) throws -> QuickLaunchShown {
+    return try FfiConverterTypeQuickLaunchShown.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchShown_lower(_ value: QuickLaunchShown) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchShown.lower(value)
+}
+
+
+/**
  * One `apply_snapshots`: what this device's reads change on each record,
  * and the completions it read on the bridge's behalf.
  */
@@ -33097,6 +33685,184 @@ public func FfiConverterTypeQueueTrigger_lift(_ buf: RustBuffer) throws -> Queue
 
 
 /**
+ * What a person picked from the offer.
+ */
+
+public enum QuickLaunchPick: Equatable, Hashable {
+    
+    /**
+     * A folder's chip, or its menu's *Start …*: `agent` (its bare command)
+     * in that folder.
+     */
+    case agent(folder: UInt32, agent: String
+    )
+    /**
+     * *Start … here*, after a jump.
+     */
+    case here(agent: String
+    )
+    /**
+     * A folder's *Open in shell*.
+     */
+    case shell(folder: UInt32
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension QuickLaunchPick: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchPick: FfiConverterRustBuffer {
+    typealias SwiftType = QuickLaunchPick
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchPick {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .agent(folder: try FfiConverterUInt32.read(from: &buf), agent: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .here(agent: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 3: return .shell(folder: try FfiConverterUInt32.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: QuickLaunchPick, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .agent(folder,agent):
+            writeInt(&buf, Int32(1))
+            FfiConverterUInt32.write(folder, into: &buf)
+            FfiConverterString.write(agent, into: &buf)
+            
+        
+        case let .here(agent):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(agent, into: &buf)
+            
+        
+        case let .shell(folder):
+            writeInt(&buf, Int32(3))
+            FfiConverterUInt32.write(folder, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchPick_lift(_ buf: RustBuffer) throws -> QuickLaunchPick {
+    return try FfiConverterTypeQuickLaunchPick.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchPick_lower(_ value: QuickLaunchPick) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchPick.lower(value)
+}
+
+
+
+/**
+ * What a pane shows.
+ */
+
+public enum QuickLaunchState: Equatable, Hashable {
+    
+    /**
+     * The agents, and the folders in `rows`.
+     */
+    case offer
+    /**
+     * A jump landed in a folder: *Start … here*.
+     */
+    case here
+    case hidden
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension QuickLaunchState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchState: FfiConverterRustBuffer {
+    typealias SwiftType = QuickLaunchState
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchState {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .offer
+        
+        case 2: return .here
+        
+        case 3: return .hidden
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: QuickLaunchState, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .offer:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .here:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .hidden:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchState_lift(_ buf: RustBuffer) throws -> QuickLaunchState {
+    return try FfiConverterTypeQuickLaunchState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchState_lower(_ value: QuickLaunchState) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchState.lower(value)
+}
+
+
+
+/**
  * What the sidebar does with servers.
  */
 
@@ -38774,6 +39540,81 @@ fileprivate struct FfiConverterSequenceTypeQueuedMessage: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeQuickLaunchFolder: FfiConverterRustBuffer {
+    typealias SwiftType = [QuickLaunchFolder]
+
+    public static func write(_ value: [QuickLaunchFolder], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuickLaunchFolder.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuickLaunchFolder] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuickLaunchFolder]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuickLaunchFolder.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeQuickLaunchRange: FfiConverterRustBuffer {
+    typealias SwiftType = [QuickLaunchRange]
+
+    public static func write(_ value: [QuickLaunchRange], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuickLaunchRange.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuickLaunchRange] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuickLaunchRange]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuickLaunchRange.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeQuickLaunchRow: FfiConverterRustBuffer {
+    typealias SwiftType = [QuickLaunchRow]
+
+    public static func write(_ value: [QuickLaunchRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuickLaunchRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuickLaunchRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuickLaunchRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuickLaunchRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSeenMac: FfiConverterRustBuffer {
     typealias SwiftType = [SeenMac]
 
@@ -43849,6 +44690,36 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_paneskillcatalog_row_named() != 2266) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_quicklaunch_at_prompt() != 42763) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_dismiss() != 7420) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_entered() != 39772) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_keyboard() != 56419) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_labels() != 7227) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_launch() != 44243) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_output() != 21282) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_set_folders() != 38690) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_shown() != 15326) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_typed() != 24044) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_sidebarrows_archive_closing() != 24231) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -44048,6 +44919,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_paneskillcatalog_new() != 11116) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_quicklaunch_new() != 39639) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_focushold_new() != 62097) {
