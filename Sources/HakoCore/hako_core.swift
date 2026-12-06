@@ -39785,7 +39785,7 @@ public func agentUsageRefreshed(usage: AgentUsage) -> AgentUsage  {
  * `foreground_model`, `setup`, `backends`, decorations). A key beside the
  * snapshot (the device's `notification_preferences`) is someone else's.
  * None for a line without a snapshot, one that doesn't decode, and one
- * that isn't whole (`is_whole`) — the client's own ask among them.
+ * that isn't whole (`hako_protocol::is_whole_snapshot`) — the client's own ask among them.
  */
 public func decodeMacSidebar(line: Data, welcome: LaneWelcome?) -> MacSidebar?  {
     return try!  FfiConverterOptionTypeMacSidebar.lift(try! rustCall() {
@@ -40768,7 +40768,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_agent_usage_refreshed() != 33564) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_decode_mac_sidebar() != 37823) {
+    if (uniffi_hako_core_checksum_func_decode_mac_sidebar() != 63158) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_queued_message() != 37502) {
