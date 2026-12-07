@@ -21350,6 +21350,11 @@ public struct QuestionOption: Equatable, Hashable {
      * The line the agent wrote under the option, where it gave one.
      */
     public var description: String?
+    /**
+     * Claude's "Type something." row as the bridge marks it: an answer's
+     * `text` is typed into it.
+     */
+    public var freeText: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21365,13 +21370,18 @@ public struct QuestionOption: Equatable, Hashable {
          */nav: Count, 
         /**
          * The line the agent wrote under the option, where it gave one.
-         */description: String? = nil) {
+         */description: String? = nil, 
+        /**
+         * Claude's "Type something." row as the bridge marks it: an answer's
+         * `text` is typed into it.
+         */freeText: Bool = false) {
         self.index = index
         self.label = label
         self.selected = selected
         self.checked = checked
         self.nav = nav
         self.description = description
+        self.freeText = freeText
     }
 
     
@@ -21395,7 +21405,8 @@ public struct FfiConverterTypeQuestionOption: FfiConverterRustBuffer {
                 selected: FfiConverterBool.read(from: &buf), 
                 checked: FfiConverterOptionBool.read(from: &buf), 
                 nav: FfiConverterTypeCount.read(from: &buf), 
-                description: FfiConverterOptionString.read(from: &buf)
+                description: FfiConverterOptionString.read(from: &buf), 
+                freeText: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -21406,6 +21417,7 @@ public struct FfiConverterTypeQuestionOption: FfiConverterRustBuffer {
         FfiConverterOptionBool.write(value.checked, into: &buf)
         FfiConverterTypeCount.write(value.nav, into: &buf)
         FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterBool.write(value.freeText, into: &buf)
     }
 }
 
@@ -26648,13 +26660,15 @@ public struct WelcomeAnswer: Equatable, Hashable {
     public var optionsCap: Int64?
     public var version: Int64?
     public var select: Bool
+    public var textCap: Int64?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(optionsCap: Int64? = nil, version: Int64? = nil, select: Bool = false) {
+    public init(optionsCap: Int64? = nil, version: Int64? = nil, select: Bool = false, textCap: Int64? = nil) {
         self.optionsCap = optionsCap
         self.version = version
         self.select = select
+        self.textCap = textCap
     }
 
     
@@ -26675,7 +26689,8 @@ public struct FfiConverterTypeWelcomeAnswer: FfiConverterRustBuffer {
             try WelcomeAnswer(
                 optionsCap: FfiConverterOptionInt64.read(from: &buf), 
                 version: FfiConverterOptionInt64.read(from: &buf), 
-                select: FfiConverterBool.read(from: &buf)
+                select: FfiConverterBool.read(from: &buf), 
+                textCap: FfiConverterOptionInt64.read(from: &buf)
         )
     }
 
@@ -26683,6 +26698,7 @@ public struct FfiConverterTypeWelcomeAnswer: FfiConverterRustBuffer {
         FfiConverterOptionInt64.write(value.optionsCap, into: &buf)
         FfiConverterOptionInt64.write(value.version, into: &buf)
         FfiConverterBool.write(value.select, into: &buf)
+        FfiConverterOptionInt64.write(value.textCap, into: &buf)
     }
 }
 
