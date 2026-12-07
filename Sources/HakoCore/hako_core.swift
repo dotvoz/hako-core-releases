@@ -757,11 +757,32 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func cursor()  -> String
     
     /**
-     * Takes the welcome's `chat.kinds`: a `plan`, `usage` or `thinking`
-     * event of a kind not in it is dropped from now on, and any held goes.
+     * A picture's bytes by its `thumb` or `reference`, once every page of
+     * it has arrived; `None` before.
+     */
+    func picture(reference: String)  -> Data?
+    
+    /**
+     * Takes the welcome's `chat.kinds`: an event of a kind the core gates
+     * (`plan`, `usage`, `thinking`, `pr`, `background`, `image`) not in it
+     * is dropped from now on, and any held goes; a `<kind>.<field>` entry
+     * (`diff.bash`, `tool.folder`, …) not in it is left out of the rows.
      * `None` takes every kind. Call it with each fresh welcome.
      */
     func setKinds(kinds: [String]?)  -> ChatUpdate
+    
+    /**
+     * The pull requests the Mac's snapshot states for the pane's session
+     * (`session.prs`): a card for one shows its state. Call it with each
+     * snapshot that changes them.
+     */
+    func setPulls(pulls: [ChatPull])  -> ChatUpdate
+    
+    /**
+     * The hosts whose `/inbox/<id>` and `/shares/<id>` links in the
+     * agent's words are shares, drawn as chips; none draws them as links.
+     */
+    func setShareHosts(hosts: [String])  -> ChatUpdate
     
     /**
      * Whether the pane works now, as the Mac's snapshot says: while it
@@ -914,8 +935,24 @@ open func cursor() -> String  {
 }
     
     /**
-     * Takes the welcome's `chat.kinds`: a `plan`, `usage` or `thinking`
-     * event of a kind not in it is dropped from now on, and any held goes.
+     * A picture's bytes by its `thumb` or `reference`, once every page of
+     * it has arrived; `None` before.
+     */
+open func picture(reference: String) -> Data?  {
+    return try!  FfiConverterOptionData.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_picture(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(reference),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes the welcome's `chat.kinds`: an event of a kind the core gates
+     * (`plan`, `usage`, `thinking`, `pr`, `background`, `image`) not in it
+     * is dropped from now on, and any held goes; a `<kind>.<field>` entry
+     * (`diff.bash`, `tool.folder`, …) not in it is left out of the rows.
      * `None` takes every kind. Call it with each fresh welcome.
      */
 open func setKinds(kinds: [String]?) -> ChatUpdate  {
@@ -924,6 +961,35 @@ open func setKinds(kinds: [String]?) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_kinds(
             self.uniffiCloneHandle(),
         FfiConverterOptionSequenceString.lower(kinds),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The pull requests the Mac's snapshot states for the pane's session
+     * (`session.prs`): a card for one shows its state. Call it with each
+     * snapshot that changes them.
+     */
+open func setPulls(pulls: [ChatPull]) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_pulls(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeChatPull.lower(pulls),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The hosts whose `/inbox/<id>` and `/shares/<id>` links in the
+     * agent's words are shares, drawn as chips; none draws them as links.
+     */
+open func setShareHosts(hosts: [String]) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_share_hosts(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceString.lower(hosts),uniffiCallStatus
     )
 })
 }
@@ -7762,6 +7828,99 @@ public func FfiConverterTypeBadge_lift(_ buf: RustBuffer) throws -> Badge {
 
 
 /**
+ * Work a call left running in the background: a chip on its line.
+ */
+public struct ChatBackground: Equatable, Hashable {
+    public var task: String
+    public var status: ChatTaskStatus
+    /**
+     * `timeout` or `user` when the call didn't ask for the background.
+     */
+    public var reason: String
+    public var exit: Int32?
+    /**
+     * Seconds it ran; 0 when unknown or running.
+     */
+    public var seconds: Int64
+    /**
+     * `Running in the background`, `Done in 1m 5s`, `Failed after 12s
+     * (exit 1)`, `Stopped`.
+     */
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(task: String, status: ChatTaskStatus, 
+        /**
+         * `timeout` or `user` when the call didn't ask for the background.
+         */reason: String, exit: Int32?, 
+        /**
+         * Seconds it ran; 0 when unknown or running.
+         */seconds: Int64, 
+        /**
+         * `Running in the background`, `Done in 1m 5s`, `Failed after 12s
+         * (exit 1)`, `Stopped`.
+         */words: String) {
+        self.task = task
+        self.status = status
+        self.reason = reason
+        self.exit = exit
+        self.seconds = seconds
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatBackground: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatBackground: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatBackground {
+        return
+            try ChatBackground(
+                task: FfiConverterString.read(from: &buf), 
+                status: FfiConverterTypeChatTaskStatus.read(from: &buf), 
+                reason: FfiConverterString.read(from: &buf), 
+                exit: FfiConverterOptionInt32.read(from: &buf), 
+                seconds: FfiConverterInt64.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatBackground, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.task, into: &buf)
+        FfiConverterTypeChatTaskStatus.write(value.status, into: &buf)
+        FfiConverterString.write(value.reason, into: &buf)
+        FfiConverterOptionInt32.write(value.exit, into: &buf)
+        FfiConverterInt64.write(value.seconds, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatBackground_lift(_ buf: RustBuffer) throws -> ChatBackground {
+    return try FfiConverterTypeChatBackground.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatBackground_lower(_ value: ChatBackground) -> RustBuffer {
+    return FfiConverterTypeChatBackground.lower(value)
+}
+
+
+/**
  * One block of a row's text.
  */
 public struct ChatBlock: Equatable, Hashable {
@@ -7877,6 +8036,194 @@ public func FfiConverterTypeChatBlock_lift(_ buf: RustBuffer) throws -> ChatBloc
 
 
 /**
+ * A test or build run's result, read out of a command's output: a chip.
+ */
+public struct ChatChecks: Equatable, Hashable {
+    /**
+     * `test` or `build`.
+     */
+    public var kind: String
+    /**
+     * `xcodebuild`, `swift-testing`, `xctest`, `minitest`, `rspec`, `go`,
+     * `cargo` or `gradle`.
+     */
+    public var runner: String
+    public var passed: Bool
+    /**
+     * Tests run (packages for `go`), failed and skipped; 0 when unsaid.
+     */
+    public var tests: UInt32
+    public var failed: UInt32
+    public var skipped: UInt32
+    /**
+     * The failing tests, first in the chip.
+     */
+    public var failures: [String]
+    /**
+     * The compiler's `file:line:col: error:` lines.
+     */
+    public var errors: [ChatCompileError]
+    /**
+     * `42 tests passed`, `2 of 42 tests failed`, `Build failed · 3 errors`.
+     */
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `test` or `build`.
+         */kind: String, 
+        /**
+         * `xcodebuild`, `swift-testing`, `xctest`, `minitest`, `rspec`, `go`,
+         * `cargo` or `gradle`.
+         */runner: String, passed: Bool, 
+        /**
+         * Tests run (packages for `go`), failed and skipped; 0 when unsaid.
+         */tests: UInt32, failed: UInt32, skipped: UInt32, 
+        /**
+         * The failing tests, first in the chip.
+         */failures: [String], 
+        /**
+         * The compiler's `file:line:col: error:` lines.
+         */errors: [ChatCompileError], 
+        /**
+         * `42 tests passed`, `2 of 42 tests failed`, `Build failed · 3 errors`.
+         */words: String) {
+        self.kind = kind
+        self.runner = runner
+        self.passed = passed
+        self.tests = tests
+        self.failed = failed
+        self.skipped = skipped
+        self.failures = failures
+        self.errors = errors
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatChecks: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatChecks: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatChecks {
+        return
+            try ChatChecks(
+                kind: FfiConverterString.read(from: &buf), 
+                runner: FfiConverterString.read(from: &buf), 
+                passed: FfiConverterBool.read(from: &buf), 
+                tests: FfiConverterUInt32.read(from: &buf), 
+                failed: FfiConverterUInt32.read(from: &buf), 
+                skipped: FfiConverterUInt32.read(from: &buf), 
+                failures: FfiConverterSequenceString.read(from: &buf), 
+                errors: FfiConverterSequenceTypeChatCompileError.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatChecks, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.runner, into: &buf)
+        FfiConverterBool.write(value.passed, into: &buf)
+        FfiConverterUInt32.write(value.tests, into: &buf)
+        FfiConverterUInt32.write(value.failed, into: &buf)
+        FfiConverterUInt32.write(value.skipped, into: &buf)
+        FfiConverterSequenceString.write(value.failures, into: &buf)
+        FfiConverterSequenceTypeChatCompileError.write(value.errors, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatChecks_lift(_ buf: RustBuffer) throws -> ChatChecks {
+    return try FfiConverterTypeChatChecks.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatChecks_lower(_ value: ChatChecks) -> RustBuffer {
+    return FfiConverterTypeChatChecks.lower(value)
+}
+
+
+/**
+ * One compiler error.
+ */
+public struct ChatCompileError: Equatable, Hashable {
+    public var path: String
+    public var line: UInt32
+    public var column: UInt32
+    public var message: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(path: String, line: UInt32, column: UInt32, message: String) {
+        self.path = path
+        self.line = line
+        self.column = column
+        self.message = message
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatCompileError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatCompileError: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatCompileError {
+        return
+            try ChatCompileError(
+                path: FfiConverterString.read(from: &buf), 
+                line: FfiConverterUInt32.read(from: &buf), 
+                column: FfiConverterUInt32.read(from: &buf), 
+                message: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatCompileError, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterUInt32.write(value.line, into: &buf)
+        FfiConverterUInt32.write(value.column, into: &buf)
+        FfiConverterString.write(value.message, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatCompileError_lift(_ buf: RustBuffer) throws -> ChatCompileError {
+    return try FfiConverterTypeChatCompileError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatCompileError_lower(_ value: ChatCompileError) -> RustBuffer {
+    return FfiConverterTypeChatCompileError.lower(value)
+}
+
+
+/**
  * A `chat_body` ask an unfolded row needs.
  */
 public struct ChatFetch: Equatable, Hashable {
@@ -7930,6 +8277,289 @@ public func FfiConverterTypeChatFetch_lift(_ buf: RustBuffer) throws -> ChatFetc
 #endif
 @Sendable public func FfiConverterTypeChatFetch_lower(_ value: ChatFetch) -> RustBuffer {
     return FfiConverterTypeChatFetch.lower(value)
+}
+
+
+/**
+ * The files a shell call changed, on its line.
+ */
+public struct ChatLineEdit: Equatable, Hashable {
+    public var files: [String]
+    public var added: UInt32
+    public var removed: UInt32
+    /**
+     * `Edited a.rs`, `Edited a.rs and b.rs`, `Edited a.rs and 2 more`:
+     * draw `+added −removed` after it.
+     */
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(files: [String], added: UInt32, removed: UInt32, 
+        /**
+         * `Edited a.rs`, `Edited a.rs and b.rs`, `Edited a.rs and 2 more`:
+         * draw `+added −removed` after it.
+         */words: String) {
+        self.files = files
+        self.added = added
+        self.removed = removed
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatLineEdit: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatLineEdit: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatLineEdit {
+        return
+            try ChatLineEdit(
+                files: FfiConverterSequenceString.read(from: &buf), 
+                added: FfiConverterUInt32.read(from: &buf), 
+                removed: FfiConverterUInt32.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatLineEdit, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.files, into: &buf)
+        FfiConverterUInt32.write(value.added, into: &buf)
+        FfiConverterUInt32.write(value.removed, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatLineEdit_lift(_ buf: RustBuffer) throws -> ChatLineEdit {
+    return try FfiConverterTypeChatLineEdit.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatLineEdit_lower(_ value: ChatLineEdit) -> RustBuffer {
+    return FfiConverterTypeChatLineEdit.lower(value)
+}
+
+
+/**
+ * A link worth more than its address: a pull request or a share.
+ */
+public struct ChatLinkChip: Equatable, Hashable {
+    /**
+     * `pr` or `share`.
+     */
+    public var kind: String
+    public var url: String
+    /**
+     * A pull request's `owner/name` and number.
+     */
+    public var repo: String
+    public var number: UInt64
+    /**
+     * A pull request's state (`open`, `draft`, `merged`, `closed`, `""`
+     * while unknown) and Octicon; `""` for a share.
+     */
+    public var state: String
+    public var icon: String
+    /**
+     * A pull request's title as a call gave it, or a share's as the
+     * link's words; `""` when unknown.
+     */
+    public var title: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `pr` or `share`.
+         */kind: String, url: String, 
+        /**
+         * A pull request's `owner/name` and number.
+         */repo: String, number: UInt64, 
+        /**
+         * A pull request's state (`open`, `draft`, `merged`, `closed`, `""`
+         * while unknown) and Octicon; `""` for a share.
+         */state: String, icon: String, 
+        /**
+         * A pull request's title as a call gave it, or a share's as the
+         * link's words; `""` when unknown.
+         */title: String) {
+        self.kind = kind
+        self.url = url
+        self.repo = repo
+        self.number = number
+        self.state = state
+        self.icon = icon
+        self.title = title
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatLinkChip: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatLinkChip: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatLinkChip {
+        return
+            try ChatLinkChip(
+                kind: FfiConverterString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                repo: FfiConverterString.read(from: &buf), 
+                number: FfiConverterUInt64.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf), 
+                icon: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatLinkChip, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.repo, into: &buf)
+        FfiConverterUInt64.write(value.number, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+        FfiConverterString.write(value.icon, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatLinkChip_lift(_ buf: RustBuffer) throws -> ChatLinkChip {
+    return try FfiConverterTypeChatLinkChip.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatLinkChip_lower(_ value: ChatLinkChip) -> RustBuffer {
+    return FfiConverterTypeChatLinkChip.lower(value)
+}
+
+
+/**
+ * A picture a call returned.
+ */
+public struct ChatPicture: Equatable, Hashable {
+    public var media: String
+    /**
+     * Pixels, 0 when unknown, and bytes.
+     */
+    public var width: UInt32
+    public var height: UInt32
+    public var size: UInt64
+    /**
+     * The `chat_body` refs of its thumbnail and of itself.
+     */
+    public var thumb: String
+    public var reference: String
+    /**
+     * [`ChatModel::picture`] with `thumb` gives the thumbnail's bytes.
+     */
+    public var thumbReady: Bool
+    /**
+     * Opened, [`ChatModel::picture`] with `reference` gives its bytes.
+     */
+    public var ready: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(media: String, 
+        /**
+         * Pixels, 0 when unknown, and bytes.
+         */width: UInt32, height: UInt32, size: UInt64, 
+        /**
+         * The `chat_body` refs of its thumbnail and of itself.
+         */thumb: String, reference: String, 
+        /**
+         * [`ChatModel::picture`] with `thumb` gives the thumbnail's bytes.
+         */thumbReady: Bool, 
+        /**
+         * Opened, [`ChatModel::picture`] with `reference` gives its bytes.
+         */ready: Bool) {
+        self.media = media
+        self.width = width
+        self.height = height
+        self.size = size
+        self.thumb = thumb
+        self.reference = reference
+        self.thumbReady = thumbReady
+        self.ready = ready
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatPicture: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatPicture: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatPicture {
+        return
+            try ChatPicture(
+                media: FfiConverterString.read(from: &buf), 
+                width: FfiConverterUInt32.read(from: &buf), 
+                height: FfiConverterUInt32.read(from: &buf), 
+                size: FfiConverterUInt64.read(from: &buf), 
+                thumb: FfiConverterString.read(from: &buf), 
+                reference: FfiConverterString.read(from: &buf), 
+                thumbReady: FfiConverterBool.read(from: &buf), 
+                ready: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatPicture, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.media, into: &buf)
+        FfiConverterUInt32.write(value.width, into: &buf)
+        FfiConverterUInt32.write(value.height, into: &buf)
+        FfiConverterUInt64.write(value.size, into: &buf)
+        FfiConverterString.write(value.thumb, into: &buf)
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterBool.write(value.thumbReady, into: &buf)
+        FfiConverterBool.write(value.ready, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatPicture_lift(_ buf: RustBuffer) throws -> ChatPicture {
+    return try FfiConverterTypeChatPicture.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatPicture_lower(_ value: ChatPicture) -> RustBuffer {
+    return FfiConverterTypeChatPicture.lower(value)
 }
 
 
@@ -8094,6 +8724,207 @@ public func FfiConverterTypeChatPlanItem_lift(_ buf: RustBuffer) throws -> ChatP
 
 
 /**
+ * A pull request the Mac's snapshot states for the pane's session
+ * (`session.prs`).
+ */
+public struct ChatPull: Equatable, Hashable {
+    /**
+     * `owner/name`; `""` when the snapshot doesn't say.
+     */
+    public var repo: String
+    public var number: UInt64
+    /**
+     * `open`, `draft`, `merged` or `closed`.
+     */
+    public var state: String
+    public var url: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `owner/name`; `""` when the snapshot doesn't say.
+         */repo: String, number: UInt64, 
+        /**
+         * `open`, `draft`, `merged` or `closed`.
+         */state: String, url: String) {
+        self.repo = repo
+        self.number = number
+        self.state = state
+        self.url = url
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatPull: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatPull: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatPull {
+        return
+            try ChatPull(
+                repo: FfiConverterString.read(from: &buf), 
+                number: FfiConverterUInt64.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatPull, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.repo, into: &buf)
+        FfiConverterUInt64.write(value.number, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatPull_lift(_ buf: RustBuffer) throws -> ChatPull {
+    return try FfiConverterTypeChatPull.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatPull_lower(_ value: ChatPull) -> RustBuffer {
+    return FfiConverterTypeChatPull.lower(value)
+}
+
+
+/**
+ * A pull request row's card.
+ */
+public struct ChatPullCard: Equatable, Hashable {
+    /**
+     * `owner/name` (`""` when unknown), its number and address.
+     */
+    public var repo: String
+    public var number: UInt64
+    public var url: String
+    /**
+     * The title the command gave it; `""` when none.
+     */
+    public var title: String
+    /**
+     * What the call did (`created`, `pushed`, `merged`, …) and in words
+     * (`Opened`, `Pushed to`, `Merged`, …; `""` for an action the core
+     * doesn't know: draw the pull request alone).
+     */
+    public var action: String
+    public var words: String
+    public var branch: String
+    /**
+     * Its state now, from the snapshot: `open`, `draft`, `merged`,
+     * `closed`, or `""` while it doesn't state it.
+     */
+    public var state: String
+    /**
+     * The Octicon: `git-pull-request`, `git-merge`,
+     * `git-pull-request-closed` or `git-pull-request-draft`.
+     */
+    public var icon: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `owner/name` (`""` when unknown), its number and address.
+         */repo: String, number: UInt64, url: String, 
+        /**
+         * The title the command gave it; `""` when none.
+         */title: String, 
+        /**
+         * What the call did (`created`, `pushed`, `merged`, …) and in words
+         * (`Opened`, `Pushed to`, `Merged`, …; `""` for an action the core
+         * doesn't know: draw the pull request alone).
+         */action: String, words: String, branch: String, 
+        /**
+         * Its state now, from the snapshot: `open`, `draft`, `merged`,
+         * `closed`, or `""` while it doesn't state it.
+         */state: String, 
+        /**
+         * The Octicon: `git-pull-request`, `git-merge`,
+         * `git-pull-request-closed` or `git-pull-request-draft`.
+         */icon: String) {
+        self.repo = repo
+        self.number = number
+        self.url = url
+        self.title = title
+        self.action = action
+        self.words = words
+        self.branch = branch
+        self.state = state
+        self.icon = icon
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatPullCard: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatPullCard: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatPullCard {
+        return
+            try ChatPullCard(
+                repo: FfiConverterString.read(from: &buf), 
+                number: FfiConverterUInt64.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                action: FfiConverterString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf), 
+                branch: FfiConverterString.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf), 
+                icon: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatPullCard, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.repo, into: &buf)
+        FfiConverterUInt64.write(value.number, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.action, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterString.write(value.branch, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+        FfiConverterString.write(value.icon, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatPullCard_lift(_ buf: RustBuffer) throws -> ChatPullCard {
+    return try FfiConverterTypeChatPullCard.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatPullCard_lower(_ value: ChatPullCard) -> RustBuffer {
+    return FfiConverterTypeChatPullCard.lower(value)
+}
+
+
+/**
  * One row to draw.
  */
 public struct ChatRow: Equatable, Hashable {
@@ -8165,6 +8996,23 @@ public struct ChatRow: Equatable, Hashable {
      * The last row drawn for a finished turn: how it ended.
      */
     public var end: ChatTurnEnd?
+    /**
+     * An output too large for Claude to keep: the whole output's bytes,
+     * and `label` says so (`output too large (229.6 KB)`); 0 otherwise.
+     */
+    public var persisted: UInt64
+    /**
+     * A pull request row's card.
+     */
+    public var pr: ChatPullCard?
+    /**
+     * An image row's picture.
+     */
+    public var picture: ChatPicture?
+    /**
+     * A shell command's output holding a test or build run: its result.
+     */
+    public var checks: ChatChecks?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8205,7 +9053,20 @@ public struct ChatRow: Equatable, Hashable {
          */duration: Int64, verbs: [ChatVerbCount], holds: [String], 
         /**
          * The last row drawn for a finished turn: how it ended.
-         */end: ChatTurnEnd?) {
+         */end: ChatTurnEnd?, 
+        /**
+         * An output too large for Claude to keep: the whole output's bytes,
+         * and `label` says so (`output too large (229.6 KB)`); 0 otherwise.
+         */persisted: UInt64, 
+        /**
+         * A pull request row's card.
+         */pr: ChatPullCard?, 
+        /**
+         * An image row's picture.
+         */picture: ChatPicture?, 
+        /**
+         * A shell command's output holding a test or build run: its result.
+         */checks: ChatChecks?) {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -8237,6 +9098,10 @@ public struct ChatRow: Equatable, Hashable {
         self.verbs = verbs
         self.holds = holds
         self.end = end
+        self.persisted = persisted
+        self.pr = pr
+        self.picture = picture
+        self.checks = checks
     }
 
     
@@ -8285,7 +9150,11 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 duration: FfiConverterInt64.read(from: &buf), 
                 verbs: FfiConverterSequenceTypeChatVerbCount.read(from: &buf), 
                 holds: FfiConverterSequenceString.read(from: &buf), 
-                end: FfiConverterOptionTypeChatTurnEnd.read(from: &buf)
+                end: FfiConverterOptionTypeChatTurnEnd.read(from: &buf), 
+                persisted: FfiConverterUInt64.read(from: &buf), 
+                pr: FfiConverterOptionTypeChatPullCard.read(from: &buf), 
+                picture: FfiConverterOptionTypeChatPicture.read(from: &buf), 
+                checks: FfiConverterOptionTypeChatChecks.read(from: &buf)
         )
     }
 
@@ -8321,6 +9190,10 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterSequenceTypeChatVerbCount.write(value.verbs, into: &buf)
         FfiConverterSequenceString.write(value.holds, into: &buf)
         FfiConverterOptionTypeChatTurnEnd.write(value.end, into: &buf)
+        FfiConverterUInt64.write(value.persisted, into: &buf)
+        FfiConverterOptionTypeChatPullCard.write(value.pr, into: &buf)
+        FfiConverterOptionTypeChatPicture.write(value.picture, into: &buf)
+        FfiConverterOptionTypeChatChecks.write(value.checks, into: &buf)
     }
 }
 
@@ -8350,16 +9223,24 @@ public struct ChatRun: Equatable, Hashable {
     public var code: Bool
     public var strike: Bool
     public var link: String?
+    /**
+     * A link (or `#123`) to draw as a chip that opens its `url`.
+     */
+    public var chip: ChatLinkChip?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(text: String, bold: Bool, italic: Bool, code: Bool, strike: Bool, link: String?) {
+    public init(text: String, bold: Bool, italic: Bool, code: Bool, strike: Bool, link: String?, 
+        /**
+         * A link (or `#123`) to draw as a chip that opens its `url`.
+         */chip: ChatLinkChip?) {
         self.text = text
         self.bold = bold
         self.italic = italic
         self.code = code
         self.strike = strike
         self.link = link
+        self.chip = chip
     }
 
     
@@ -8383,7 +9264,8 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
                 italic: FfiConverterBool.read(from: &buf), 
                 code: FfiConverterBool.read(from: &buf), 
                 strike: FfiConverterBool.read(from: &buf), 
-                link: FfiConverterOptionString.read(from: &buf)
+                link: FfiConverterOptionString.read(from: &buf), 
+                chip: FfiConverterOptionTypeChatLinkChip.read(from: &buf)
         )
     }
 
@@ -8394,6 +9276,7 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
         FfiConverterBool.write(value.code, into: &buf)
         FfiConverterBool.write(value.strike, into: &buf)
         FfiConverterOptionString.write(value.link, into: &buf)
+        FfiConverterOptionTypeChatLinkChip.write(value.chip, into: &buf)
     }
 }
 
@@ -8493,6 +9376,26 @@ public struct ChatToolLine: Equatable, Hashable {
      * [`ChatModel::toggle`] the line's id to show or hide it.
      */
     public var tap: ChatTap
+    /**
+     * A shell call's folder: a quiet suffix to `summary`; `""` for none.
+     */
+    public var folder: String
+    /**
+     * A failed shell call's exit code: a red badge.
+     */
+    public var exit: Int32?
+    /**
+     * `no output` for a shell call that printed nothing; `""` otherwise.
+     */
+    public var note: String
+    /**
+     * The files a shell call changed.
+     */
+    public var edit: ChatLineEdit?
+    /**
+     * The work it left running in the background.
+     */
+    public var background: ChatBackground?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8508,7 +9411,22 @@ public struct ChatToolLine: Equatable, Hashable {
         /**
          * `ToggleFold` for a call whose output the rows leave out until asked:
          * [`ChatModel::toggle`] the line's id to show or hide it.
-         */tap: ChatTap) {
+         */tap: ChatTap, 
+        /**
+         * A shell call's folder: a quiet suffix to `summary`; `""` for none.
+         */folder: String, 
+        /**
+         * A failed shell call's exit code: a red badge.
+         */exit: Int32?, 
+        /**
+         * `no output` for a shell call that printed nothing; `""` otherwise.
+         */note: String, 
+        /**
+         * The files a shell call changed.
+         */edit: ChatLineEdit?, 
+        /**
+         * The work it left running in the background.
+         */background: ChatBackground?) {
         self.id = id
         self.icon = icon
         self.label = label
@@ -8516,6 +9434,11 @@ public struct ChatToolLine: Equatable, Hashable {
         self.status = status
         self.output = output
         self.tap = tap
+        self.folder = folder
+        self.exit = exit
+        self.note = note
+        self.edit = edit
+        self.background = background
     }
 
     
@@ -8540,7 +9463,12 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
                 summary: FfiConverterString.read(from: &buf), 
                 status: FfiConverterTypeChatToolStatus.read(from: &buf), 
                 output: FfiConverterString.read(from: &buf), 
-                tap: FfiConverterTypeChatTap.read(from: &buf)
+                tap: FfiConverterTypeChatTap.read(from: &buf), 
+                folder: FfiConverterString.read(from: &buf), 
+                exit: FfiConverterOptionInt32.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                edit: FfiConverterOptionTypeChatLineEdit.read(from: &buf), 
+                background: FfiConverterOptionTypeChatBackground.read(from: &buf)
         )
     }
 
@@ -8552,6 +9480,11 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
         FfiConverterTypeChatToolStatus.write(value.status, into: &buf)
         FfiConverterString.write(value.output, into: &buf)
         FfiConverterTypeChatTap.write(value.tap, into: &buf)
+        FfiConverterString.write(value.folder, into: &buf)
+        FfiConverterOptionInt32.write(value.exit, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterOptionTypeChatLineEdit.write(value.edit, into: &buf)
+        FfiConverterOptionTypeChatBackground.write(value.background, into: &buf)
     }
 }
 
@@ -28896,6 +29829,17 @@ public enum ChatRowKind: Equatable, Hashable {
      * unknown). A finished turn's worked row holds it.
      */
     case thinking
+    /**
+     * A pull request a call made or touched: `pr` is its card. It stays
+     * out of the worked row that folds its turn.
+     */
+    case pr
+    /**
+     * A picture a call returned: `picture` says what to fetch. Folded it
+     * shows its thumbnail; a tap ([`ChatModel::toggle`]) opens it full
+     * size, and `fetch` then asks for the picture itself.
+     */
+    case image
 
 
 
@@ -28934,6 +29878,10 @@ public struct FfiConverterTypeChatRowKind: FfiConverterRustBuffer {
         case 8: return .worked
         
         case 9: return .thinking
+        
+        case 10: return .pr
+        
+        case 11: return .image
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -28977,6 +29925,14 @@ public struct FfiConverterTypeChatRowKind: FfiConverterRustBuffer {
         
         case .thinking:
             writeInt(&buf, Int32(9))
+        
+        
+        case .pr:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .image:
+            writeInt(&buf, Int32(11))
         
         }
     }
@@ -29067,6 +30023,89 @@ public func FfiConverterTypeChatTap_lift(_ buf: RustBuffer) throws -> ChatTap {
 #endif
 @Sendable public func FfiConverterTypeChatTap_lower(_ value: ChatTap) -> RustBuffer {
     return FfiConverterTypeChatTap.lower(value)
+}
+
+
+
+/**
+ * A background task's state.
+ */
+
+public enum ChatTaskStatus: Equatable, Hashable {
+    
+    case running
+    case done
+    case error
+    case stopped
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatTaskStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatTaskStatus: FfiConverterRustBuffer {
+    typealias SwiftType = ChatTaskStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatTaskStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .running
+        
+        case 2: return .done
+        
+        case 3: return .error
+        
+        case 4: return .stopped
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatTaskStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .running:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .done:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .error:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .stopped:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatTaskStatus_lift(_ buf: RustBuffer) throws -> ChatTaskStatus {
+    return try FfiConverterTypeChatTaskStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatTaskStatus_lower(_ value: ChatTaskStatus) -> RustBuffer {
+    return FfiConverterTypeChatTaskStatus.lower(value)
 }
 
 
@@ -35706,6 +36745,30 @@ fileprivate struct FfiConverterOptionUInt32: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionInt32: FfiConverterRustBuffer {
+    typealias SwiftType = Int32?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterInt32.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterInt32.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionUInt64: FfiConverterRustBuffer {
     typealias SwiftType = UInt64?
 
@@ -36042,6 +37105,54 @@ fileprivate struct FfiConverterOptionTypeAgentSession: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatBackground: FfiConverterRustBuffer {
+    typealias SwiftType = ChatBackground?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatBackground.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatBackground.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatChecks: FfiConverterRustBuffer {
+    typealias SwiftType = ChatChecks?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatChecks.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatChecks.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatFetch: FfiConverterRustBuffer {
     typealias SwiftType = ChatFetch?
 
@@ -36066,6 +37177,78 @@ fileprivate struct FfiConverterOptionTypeChatFetch: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatLineEdit: FfiConverterRustBuffer {
+    typealias SwiftType = ChatLineEdit?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatLineEdit.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatLineEdit.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatLinkChip: FfiConverterRustBuffer {
+    typealias SwiftType = ChatLinkChip?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatLinkChip.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatLinkChip.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatPicture: FfiConverterRustBuffer {
+    typealias SwiftType = ChatPicture?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatPicture.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatPicture.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatPlan: FfiConverterRustBuffer {
     typealias SwiftType = ChatPlan?
 
@@ -36082,6 +37265,30 @@ fileprivate struct FfiConverterOptionTypeChatPlan: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeChatPlan.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatPullCard: FfiConverterRustBuffer {
+    typealias SwiftType = ChatPullCard?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatPullCard.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatPullCard.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -38954,6 +40161,31 @@ fileprivate struct FfiConverterSequenceTypeChatBlock: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeChatCompileError: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatCompileError]
+
+    public static func write(_ value: [ChatCompileError], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatCompileError.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatCompileError] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatCompileError]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatCompileError.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatPlanItem: FfiConverterRustBuffer {
     typealias SwiftType = [ChatPlanItem]
 
@@ -38971,6 +40203,31 @@ fileprivate struct FfiConverterSequenceTypeChatPlanItem: FfiConverterRustBuffer 
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeChatPlanItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatPull: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatPull]
+
+    public static func write(_ value: [ChatPull], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatPull.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatPull] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatPull]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatPull.read(from: &buf))
         }
         return seq
     }
@@ -45491,7 +46748,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_cursor() != 37253) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 829) {
+    if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 61035) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_pulls() != 7515) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_share_hosts() != 27230) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_working() != 65506) {
