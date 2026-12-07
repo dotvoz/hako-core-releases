@@ -21346,6 +21346,10 @@ public struct QuestionOption: Equatable, Hashable {
      * Where the cursor has to be to press it.
      */
     public var nav: Count
+    /**
+     * The line the agent wrote under the option, where it gave one.
+     */
+    public var description: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21358,12 +21362,16 @@ public struct QuestionOption: Equatable, Hashable {
          */checked: Bool? = nil, 
         /**
          * Where the cursor has to be to press it.
-         */nav: Count) {
+         */nav: Count, 
+        /**
+         * The line the agent wrote under the option, where it gave one.
+         */description: String? = nil) {
         self.index = index
         self.label = label
         self.selected = selected
         self.checked = checked
         self.nav = nav
+        self.description = description
     }
 
     
@@ -21386,7 +21394,8 @@ public struct FfiConverterTypeQuestionOption: FfiConverterRustBuffer {
                 label: FfiConverterString.read(from: &buf), 
                 selected: FfiConverterBool.read(from: &buf), 
                 checked: FfiConverterOptionBool.read(from: &buf), 
-                nav: FfiConverterTypeCount.read(from: &buf)
+                nav: FfiConverterTypeCount.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -21396,6 +21405,7 @@ public struct FfiConverterTypeQuestionOption: FfiConverterRustBuffer {
         FfiConverterBool.write(value.selected, into: &buf)
         FfiConverterOptionBool.write(value.checked, into: &buf)
         FfiConverterTypeCount.write(value.nav, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
     }
 }
 
