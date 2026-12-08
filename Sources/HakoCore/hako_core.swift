@@ -763,6 +763,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func picture(reference: String)  -> Data?
     
     /**
+     * With `on`, each update's `rows` carries only the rows new or changed
+     * since the update before it, and `ids` the order of them all: a push
+     * into a long chat crosses only what it changed. Off (the default),
+     * `rows` is every row. Answers every row as it stands, so the app
+     * starts from all of them.
+     */
+    func setDeltas(on: Bool)  -> ChatUpdate
+    
+    /**
      * Takes the welcome's `chat.kinds`: an event of a kind the core gates
      * (`plan`, `usage`, `thinking`, `pr`, `background`, `image`) not in it
      * is dropped from now on, and any held goes; a `<kind>.<field>` entry
@@ -944,6 +953,23 @@ open func picture(reference: String) -> Data?  {
     uniffi_hako_core_fn_method_chatmodel_picture(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(reference),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * With `on`, each update's `rows` carries only the rows new or changed
+     * since the update before it, and `ids` the order of them all: a push
+     * into a long chat crosses only what it changed. Off (the default),
+     * `rows` is every row. Answers every row as it stands, so the app
+     * starts from all of them.
+     */
+open func setDeltas(on: Bool) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_deltas(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
     )
 })
 }
@@ -9631,7 +9657,16 @@ public func FfiConverterTypeChatTurnEnd_lift(_ buf: RustBuffer) throws -> ChatTu
  * A chat after an update: its rows, and where the lane stands.
  */
 public struct ChatUpdate: Equatable, Hashable {
+    /**
+     * Every row, in order; with [`ChatModel::set_deltas`] on, only the
+     * rows new or changed since the last update, and `ids` says the order.
+     */
     public var rows: [ChatRow]
+    /**
+     * Every row's id, in order. With deltas on, a row whose id is here
+     * but not in `rows` is as the app last had it.
+     */
+    public var ids: [String]
     /**
      * The rows differ from the last update's.
      */
@@ -9670,7 +9705,15 @@ public struct ChatUpdate: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(rows: [ChatRow], 
+    public init(
+        /**
+         * Every row, in order; with [`ChatModel::set_deltas`] on, only the
+         * rows new or changed since the last update, and `ids` says the order.
+         */rows: [ChatRow], 
+        /**
+         * Every row's id, in order. With deltas on, a row whose id is here
+         * but not in `rows` is as the app last had it.
+         */ids: [String], 
         /**
          * The rows differ from the last update's.
          */changed: Bool, 
@@ -9699,6 +9742,7 @@ public struct ChatUpdate: Equatable, Hashable {
          * The last turn's latest usage; `None` when it has none.
          */usage: ChatUsage?) {
         self.rows = rows
+        self.ids = ids
         self.changed = changed
         self.session = session
         self.cursor = cursor
@@ -9726,6 +9770,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         return
             try ChatUpdate(
                 rows: FfiConverterSequenceTypeChatRow.read(from: &buf), 
+                ids: FfiConverterSequenceString.read(from: &buf), 
                 changed: FfiConverterBool.read(from: &buf), 
                 session: FfiConverterString.read(from: &buf), 
                 cursor: FfiConverterString.read(from: &buf), 
@@ -9739,6 +9784,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
 
     public static func write(_ value: ChatUpdate, into buf: inout [UInt8]) {
         FfiConverterSequenceTypeChatRow.write(value.rows, into: &buf)
+        FfiConverterSequenceString.write(value.ids, into: &buf)
         FfiConverterBool.write(value.changed, into: &buf)
         FfiConverterString.write(value.session, into: &buf)
         FfiConverterString.write(value.cursor, into: &buf)
@@ -46749,6 +46795,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 61035) {
