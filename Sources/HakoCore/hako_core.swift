@@ -6156,6 +6156,19 @@ public convenience init(folders: [QuickLaunchFolder]) {
     }
 
     
+    /**
+     * A fresh pane whose shell opened in a folder, not home: it offers the
+     * agents where it is (`Here`), never the folders.
+     */
+public static func inFolder(folders: [QuickLaunchFolder]) -> QuickLaunch  {
+    return try!  FfiConverterTypeQuickLaunch_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_quicklaunch_in_folder(
+        FfiConverterSequenceTypeQuickLaunchFolder.lower(folders),uniffiCallStatus
+    )
+})
+}
+    
 
     
     /**
@@ -47371,6 +47384,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_paneskillcatalog_new() != 11116) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_quicklaunch_in_folder() != 34460) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_quicklaunch_new() != 39639) {
