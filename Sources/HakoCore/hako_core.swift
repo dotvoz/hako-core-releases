@@ -781,6 +781,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setKinds(kinds: [String]?)  -> ChatUpdate
     
     /**
+     * The pane's repository: `owner/name`, or the GitHub address its
+     * snapshot gives (`git.head.url`; `git.pr.repo` where it has none),
+     * `""` for none. A `#123` the chat has seen no pull request of means
+     * one there (`Chat::set_pane_repo`). Call it with each snapshot that
+     * changes it.
+     */
+    func setPaneRepo(repo: String)  -> ChatUpdate
+    
+    /**
      * The pull requests the Mac's snapshot states for the pane's session
      * (`session.prs`): a card for one shows its state. Call it with each
      * snapshot that changes them.
@@ -987,6 +996,23 @@ open func setKinds(kinds: [String]?) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_kinds(
             self.uniffiCloneHandle(),
         FfiConverterOptionSequenceString.lower(kinds),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The pane's repository: `owner/name`, or the GitHub address its
+     * snapshot gives (`git.head.url`; `git.pr.repo` where it has none),
+     * `""` for none. A `#123` the chat has seen no pull request of means
+     * one there (`Chat::set_pane_repo`). Call it with each snapshot that
+     * changes it.
+     */
+open func setPaneRepo(repo: String) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_pane_repo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(repo),uniffiCallStatus
     )
 })
 }
@@ -47369,6 +47395,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 61035) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_pane_repo() != 62619) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_pulls() != 7515) {
