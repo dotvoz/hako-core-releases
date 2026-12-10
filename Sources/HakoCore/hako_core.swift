@@ -742,6 +742,13 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func applyEarlier(body: String, before: String)  -> ChatUpdate?
     
     /**
+     * Takes a `chat_pulls` line's body (its answer or a push), as JSON:
+     * each pull request's state, or why it has none (`Chat::apply_pulls`).
+     * `None` for a body that isn't one.
+     */
+    func applyPulls(body: String)  -> ChatUpdate?
+    
+    /**
      * Forgets everything: the next read starts from `""`.
      */
     func clear() 
@@ -761,6 +768,14 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
      * it has arrived; `None` before.
      */
     func picture(reference: String)  -> Data?
+    
+    /**
+     * A follow's answer arrived: the bridge watches none of the chat's
+     * pull requests yet, so the update's `ask_pulls` lists every one again.
+     * Call it after `apply` takes each `chat` answer to a `follow: true`
+     * read (a reconnect or refollow starts the bridge's list afresh).
+     */
+    func reaskPulls()  -> ChatUpdate
     
     /**
      * With `on`, each update's `rows` carries only the rows new or changed
@@ -918,6 +933,21 @@ open func applyEarlier(body: String, before: String) -> ChatUpdate?  {
 }
     
     /**
+     * Takes a `chat_pulls` line's body (its answer or a push), as JSON:
+     * each pull request's state, or why it has none (`Chat::apply_pulls`).
+     * `None` for a body that isn't one.
+     */
+open func applyPulls(body: String) -> ChatUpdate?  {
+    return try!  FfiConverterOptionTypeChatUpdate.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_apply_pulls(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Forgets everything: the next read starts from `""`.
      */
 open func clear()  {try! rustCall() {
@@ -962,6 +992,21 @@ open func picture(reference: String) -> Data?  {
     uniffi_hako_core_fn_method_chatmodel_picture(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(reference),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A follow's answer arrived: the bridge watches none of the chat's
+     * pull requests yet, so the update's `ask_pulls` lists every one again.
+     * Call it after `apply` takes each `chat` answer to a `follow: true`
+     * read (a reconnect or refollow starts the bridge's list afresh).
+     */
+open func reaskPulls() -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_reask_pulls(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -9345,6 +9390,70 @@ public func FfiConverterTypeChatPullCard_lift(_ buf: RustBuffer) throws -> ChatP
 
 
 /**
+ * A pull request the chat asks the bridge's state of, in a `chat_pulls`
+ * line.
+ */
+public struct ChatPullRef: Equatable, Hashable {
+    /**
+     * `owner/name`.
+     */
+    public var repo: String
+    public var number: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `owner/name`.
+         */repo: String, number: UInt64) {
+        self.repo = repo
+        self.number = number
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatPullRef: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatPullRef: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatPullRef {
+        return
+            try ChatPullRef(
+                repo: FfiConverterString.read(from: &buf), 
+                number: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatPullRef, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.repo, into: &buf)
+        FfiConverterUInt64.write(value.number, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatPullRef_lift(_ buf: RustBuffer) throws -> ChatPullRef {
+    return try FfiConverterTypeChatPullRef.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatPullRef_lower(_ value: ChatPullRef) -> RustBuffer {
+    return FfiConverterTypeChatPullRef.lower(value)
+}
+
+
+/**
  * One row to draw.
  */
 public struct ChatRow: Equatable, Hashable {
@@ -10096,6 +10205,14 @@ public struct ChatUpdate: Equatable, Hashable {
      * The last turn's latest usage; `None` when it has none.
      */
     public var usage: ChatUsage?
+    /**
+     * The pull requests to ask the bridge about now (`Chat::pulls_to_ask`):
+     * each the rows draw with no state yet, or a `#123` guess waiting to
+     * be confirmed, handed out once per follow. Send them in `chat_pulls`
+     * lines of at most 100 while following the pane; empty unless the
+     * welcome's `chat.kinds` lists `pulls`.
+     */
+    public var askPulls: [ChatPullRef]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -10134,7 +10251,14 @@ public struct ChatUpdate: Equatable, Hashable {
          */plan: ChatPlan?, 
         /**
          * The last turn's latest usage; `None` when it has none.
-         */usage: ChatUsage?) {
+         */usage: ChatUsage?, 
+        /**
+         * The pull requests to ask the bridge about now (`Chat::pulls_to_ask`):
+         * each the rows draw with no state yet, or a `#123` guess waiting to
+         * be confirmed, handed out once per follow. Send them in `chat_pulls`
+         * lines of at most 100 while following the pane; empty unless the
+         * welcome's `chat.kinds` lists `pulls`.
+         */askPulls: [ChatPullRef]) {
         self.rows = rows
         self.ids = ids
         self.changed = changed
@@ -10145,6 +10269,7 @@ public struct ChatUpdate: Equatable, Hashable {
         self.prev = prev
         self.plan = plan
         self.usage = usage
+        self.askPulls = askPulls
     }
 
     
@@ -10172,7 +10297,8 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
                 earlier: FfiConverterBool.read(from: &buf), 
                 prev: FfiConverterString.read(from: &buf), 
                 plan: FfiConverterOptionTypeChatPlan.read(from: &buf), 
-                usage: FfiConverterOptionTypeChatUsage.read(from: &buf)
+                usage: FfiConverterOptionTypeChatUsage.read(from: &buf), 
+                askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf)
         )
     }
 
@@ -10187,6 +10313,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         FfiConverterString.write(value.prev, into: &buf)
         FfiConverterOptionTypeChatPlan.write(value.plan, into: &buf)
         FfiConverterOptionTypeChatUsage.write(value.usage, into: &buf)
+        FfiConverterSequenceTypeChatPullRef.write(value.askPulls, into: &buf)
     }
 }
 
@@ -40843,6 +40970,31 @@ fileprivate struct FfiConverterSequenceTypeChatPull: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeChatPullRef: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatPullRef]
+
+    public static func write(_ value: [ChatPullRef], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatPullRef.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatPullRef] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatPullRef]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatPullRef.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatRow: FfiConverterRustBuffer {
     typealias SwiftType = [ChatRow]
 
@@ -47379,6 +47531,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_apply_earlier() != 27839) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_apply_pulls() != 41848) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_clear() != 43679) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -47389,6 +47544,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_reask_pulls() != 49356) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
