@@ -7045,6 +7045,361 @@ public func FfiConverterTypeSidebarRows_lift(_ handle: UInt64) throws -> Sidebar
 
 
 /**
+ * The choices an agent link starts from: what Home's box would start a
+ * task with on the link's computer (hako-apple's `HomeTaskDefaults.Choices`,
+ * hako-model's `HomeTaskDefaults::choices`), the last task's unless
+ * Settings says defaults. `permission` is the user's word; the catalog
+ * decides whether a task sends it.
+ */
+public struct AgentLinkChoices: Equatable, Hashable {
+    public var host: String
+    public var folder: String
+    public var agent: String
+    public var model: String
+    public var effort: String
+    public var permission: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, folder: String, agent: String, model: String, effort: String, permission: String) {
+        self.host = host
+        self.folder = folder
+        self.agent = agent
+        self.model = model
+        self.effort = effort
+        self.permission = permission
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkChoices: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkChoices: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkChoices {
+        return
+            try AgentLinkChoices(
+                host: FfiConverterString.read(from: &buf), 
+                folder: FfiConverterString.read(from: &buf), 
+                agent: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                effort: FfiConverterString.read(from: &buf), 
+                permission: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkChoices, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.folder, into: &buf)
+        FfiConverterString.write(value.agent, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterString.write(value.effort, into: &buf)
+        FfiConverterString.write(value.permission, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkChoices_lift(_ buf: RustBuffer) throws -> AgentLinkChoices {
+    return try FfiConverterTypeAgentLinkChoices.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkChoices_lower(_ value: AgentLinkChoices) -> RustBuffer {
+    return FfiConverterTypeAgentLinkChoices.lower(value)
+}
+
+
+/**
+ * Home's composer opened by a link: what it shows and why it didn't start.
+ */
+public struct AgentLinkCompose: Equatable, Hashable {
+    public var prefill: AgentLinkPrefill
+    public var reason: AgentLinkReason
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(prefill: AgentLinkPrefill, reason: AgentLinkReason) {
+        self.prefill = prefill
+        self.reason = reason
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkCompose: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkCompose: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkCompose {
+        return
+            try AgentLinkCompose(
+                prefill: FfiConverterTypeAgentLinkPrefill.read(from: &buf), 
+                reason: FfiConverterTypeAgentLinkReason.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkCompose, into buf: inout [UInt8]) {
+        FfiConverterTypeAgentLinkPrefill.write(value.prefill, into: &buf)
+        FfiConverterTypeAgentLinkReason.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkCompose_lift(_ buf: RustBuffer) throws -> AgentLinkCompose {
+    return try FfiConverterTypeAgentLinkCompose.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkCompose_lower(_ value: AgentLinkCompose) -> RustBuffer {
+    return FfiConverterTypeAgentLinkCompose.lower(value)
+}
+
+
+/**
+ * What an agent link names, each part `None` when it names none: the
+ * prompt (trimmed, never blank), the agent and model by id, the folder
+ * (`~`, `~/…` or absolute) and the computer (a paired record's key once
+ * routed).
+ */
+public struct AgentLinkParams: Equatable, Hashable {
+    public var prompt: String?
+    public var agent: String?
+    public var model: String?
+    public var folder: String?
+    public var host: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(prompt: String? = nil, agent: String? = nil, model: String? = nil, folder: String? = nil, host: String? = nil) {
+        self.prompt = prompt
+        self.agent = agent
+        self.model = model
+        self.folder = folder
+        self.host = host
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkParams: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkParams: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkParams {
+        return
+            try AgentLinkParams(
+                prompt: FfiConverterOptionString.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                model: FfiConverterOptionString.read(from: &buf), 
+                folder: FfiConverterOptionString.read(from: &buf), 
+                host: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkParams, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.prompt, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterOptionString.write(value.model, into: &buf)
+        FfiConverterOptionString.write(value.folder, into: &buf)
+        FfiConverterOptionString.write(value.host, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkParams_lift(_ buf: RustBuffer) throws -> AgentLinkParams {
+    return try FfiConverterTypeAgentLinkParams.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkParams_lower(_ value: AgentLinkParams) -> RustBuffer {
+    return FfiConverterTypeAgentLinkParams.lower(value)
+}
+
+
+/**
+ * What the composer shows; each `None` keeps the composer's own. Set the
+ * agent before the model: switching agents brings back that agent's model.
+ */
+public struct AgentLinkPrefill: Equatable, Hashable {
+    public var prompt: String?
+    public var agent: String?
+    public var model: String?
+    public var folder: String?
+    public var host: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(prompt: String?, agent: String?, model: String?, folder: String?, host: String?) {
+        self.prompt = prompt
+        self.agent = agent
+        self.model = model
+        self.folder = folder
+        self.host = host
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkPrefill: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkPrefill: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkPrefill {
+        return
+            try AgentLinkPrefill(
+                prompt: FfiConverterOptionString.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                model: FfiConverterOptionString.read(from: &buf), 
+                folder: FfiConverterOptionString.read(from: &buf), 
+                host: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkPrefill, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.prompt, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterOptionString.write(value.model, into: &buf)
+        FfiConverterOptionString.write(value.folder, into: &buf)
+        FfiConverterOptionString.write(value.host, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkPrefill_lift(_ buf: RustBuffer) throws -> AgentLinkPrefill {
+    return try FfiConverterTypeAgentLinkPrefill.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkPrefill_lower(_ value: AgentLinkPrefill) -> RustBuffer {
+    return FfiConverterTypeAgentLinkPrefill.lower(value)
+}
+
+
+/**
+ * The task a link starts, ready for the lane's `open`: an empty model or
+ * effort is the agent's own default, and a `None` permission leaves it to
+ * the agent's own settings.
+ */
+public struct AgentLinkStart: Equatable, Hashable {
+    public var host: String
+    public var folder: String
+    public var prompt: String
+    public var agent: String
+    public var model: String
+    public var effort: String
+    public var permission: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, folder: String, prompt: String, agent: String, model: String, effort: String, permission: String?) {
+        self.host = host
+        self.folder = folder
+        self.prompt = prompt
+        self.agent = agent
+        self.model = model
+        self.effort = effort
+        self.permission = permission
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkStart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkStart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkStart {
+        return
+            try AgentLinkStart(
+                host: FfiConverterString.read(from: &buf), 
+                folder: FfiConverterString.read(from: &buf), 
+                prompt: FfiConverterString.read(from: &buf), 
+                agent: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                effort: FfiConverterString.read(from: &buf), 
+                permission: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkStart, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.folder, into: &buf)
+        FfiConverterString.write(value.prompt, into: &buf)
+        FfiConverterString.write(value.agent, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterString.write(value.effort, into: &buf)
+        FfiConverterOptionString.write(value.permission, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkStart_lift(_ buf: RustBuffer) throws -> AgentLinkStart {
+    return try FfiConverterTypeAgentLinkStart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkStart_lower(_ value: AgentLinkStart) -> RustBuffer {
+    return FfiConverterTypeAgentLinkStart.lower(value)
+}
+
+
+/**
  * An agent's session, off its own transcript.
  */
 public struct AgentSession: Equatable, Hashable {
@@ -29573,6 +29928,174 @@ public func FfiConverterTypeWorkspaceProject_lift(_ buf: RustBuffer) throws -> W
 
 
 /**
+ * What an agent link comes to.
+ */
+
+public enum AgentLinkOutcome: Equatable, Hashable {
+    
+    /**
+     * Start the agent now, with these choices.
+     */
+    case start(start: AgentLinkStart
+    )
+    /**
+     * Open Home's composer filled in, starting nothing until Send.
+     */
+    case compose(compose: AgentLinkCompose
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentLinkOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkOutcome: FfiConverterRustBuffer {
+    typealias SwiftType = AgentLinkOutcome
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkOutcome {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .start(start: try FfiConverterTypeAgentLinkStart.read(from: &buf)
+        )
+        
+        case 2: return .compose(compose: try FfiConverterTypeAgentLinkCompose.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentLinkOutcome, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .start(start):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeAgentLinkStart.write(start, into: &buf)
+            
+        
+        case let .compose(compose):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeAgentLinkCompose.write(compose, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkOutcome_lift(_ buf: RustBuffer) throws -> AgentLinkOutcome {
+    return try FfiConverterTypeAgentLinkOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkOutcome_lower(_ value: AgentLinkOutcome) -> RustBuffer {
+    return FfiConverterTypeAgentLinkOutcome.lower(value)
+}
+
+
+
+/**
+ * Why a link opens the composer rather than starting.
+ */
+
+public enum AgentLinkReason: Equatable, Hashable {
+    
+    /**
+     * The link names no prompt: the composer is a quick launcher.
+     */
+    case noPrompt
+    /**
+     * The computer doesn't offer the agent the link names; the composer is
+     * on Home's agent instead.
+     */
+    case unknownAgent
+    /**
+     * The computer refused the start or couldn't be reached; the composer's
+     * computer picker offers another.
+     */
+    case startFailed
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentLinkReason: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkReason: FfiConverterRustBuffer {
+    typealias SwiftType = AgentLinkReason
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkReason {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .noPrompt
+        
+        case 2: return .unknownAgent
+        
+        case 3: return .startFailed
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentLinkReason, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .noPrompt:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .unknownAgent:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .startFailed:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkReason_lift(_ buf: RustBuffer) throws -> AgentLinkReason {
+    return try FfiConverterTypeAgentLinkReason.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkReason_lower(_ value: AgentLinkReason) -> RustBuffer {
+    return FfiConverterTypeAgentLinkReason.lower(value)
+}
+
+
+
+/**
  * A machine row's tone.
  */
 
@@ -34370,14 +34893,15 @@ public enum LinkRoute: Equatable, Hashable {
     case pairing(pair: PairUrl
     )
     /**
-     * A Home task (`hako://task?prompt=…&folder=…&host=…`): the prompt, the
-     * folder it starts in and the paired computer, by its record's key; a
-     * missing folder or host is the app's pick, as Home's composer makes
-     * it. The link is untrusted: it fills in or starts only what the user
-     * could from Home, with their own agent, model, effort and permission
-     * defaults, and never names a computer that isn't paired.
+     * An agent to start from Home (`hako://agent?prompt=…&agent=…&model=…
+     * &folder=…&host=…`, every part optional): what the link names, its
+     * computer by the paired record's key. What it leaves out is the app's
+     * pick, as Home's composer makes it. The link is untrusted: it starts
+     * or fills in only what the user could from Home, never sets an effort
+     * or permission, and never names a computer that isn't paired.
+     * [`resolve_agent_link`](crate::resolve_agent_link) says what it starts.
      */
-    case task(prompt: String, folder: String?, host: String?
+    case agent(link: AgentLinkParams
     )
 
 
@@ -34415,7 +34939,7 @@ public struct FfiConverterTypeLinkRoute: FfiConverterRustBuffer {
         case 5: return .pairing(pair: try FfiConverterTypePairUrl.read(from: &buf)
         )
         
-        case 6: return .task(prompt: try FfiConverterString.read(from: &buf), folder: try FfiConverterOptionString.read(from: &buf), host: try FfiConverterOptionString.read(from: &buf)
+        case 6: return .agent(link: try FfiConverterTypeAgentLinkParams.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -34455,11 +34979,9 @@ public struct FfiConverterTypeLinkRoute: FfiConverterRustBuffer {
             FfiConverterTypePairUrl.write(pair, into: &buf)
             
         
-        case let .task(prompt,folder,host):
+        case let .agent(link):
             writeInt(&buf, Int32(6))
-            FfiConverterString.write(prompt, into: &buf)
-            FfiConverterOptionString.write(folder, into: &buf)
-            FfiConverterOptionString.write(host, into: &buf)
+            FfiConverterTypeAgentLinkParams.write(link, into: &buf)
             
         }
     }
@@ -43263,6 +43785,34 @@ public func coreVersion() -> String  {
 })
 }
 /**
+ * The computer refused `start` or couldn't be reached: Home's composer
+ * with what was asked, on that computer, for another to take it.
+ */
+public func agentLinkStartFailed(start: AgentLinkStart) -> AgentLinkCompose  {
+    return try!  FfiConverterTypeAgentLinkCompose_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_link_start_failed(
+        FfiConverterTypeAgentLinkStart_lower(start),uniffiCallStatus
+    )
+})
+}
+/**
+ * What a routed agent link starts on `choices.host`, against Home's
+ * `choices` there (on the link's computer when it names one) and that
+ * computer's `catalog` from its latest welcome (`None` from a bridge
+ * without one, which starts any agent as named).
+ */
+public func resolveAgentLink(link: AgentLinkParams, choices: AgentLinkChoices, catalog: WelcomeTaskCatalog?) -> AgentLinkOutcome  {
+    return try!  FfiConverterTypeAgentLinkOutcome_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_resolve_agent_link(
+        FfiConverterTypeAgentLinkParams_lower(link),
+        FfiConverterTypeAgentLinkChoices_lower(choices),
+        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),uniffiCallStatus
+    )
+})
+}
+/**
  * A notice's own words, for a notice row with none.
  */
 public func chatNoticeWords(notice: String) -> String  {
@@ -44736,6 +45286,19 @@ public func keyEncodingLimits() -> KeyEncodingLimits  {
 })
 }
 /**
+ * The link to an agent, the shape [`route_link`] reads: the release
+ * scheme, every value percent-encoded, a blank one left out, the host as a
+ * record keys it; naming nothing, a bare `hako://agent`.
+ */
+public func agentLink(link: AgentLinkParams) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_link(
+        FfiConverterTypeAgentLinkParams_lower(link),uniffiCallStatus
+    )
+})
+}
+/**
  * A computer's name as a pairing record keys it: trimmed, lowercased,
  * without `.local`.
  */
@@ -44773,20 +45336,6 @@ public func routeLink(url: String, paired: [LinkHost]) -> LinkRoute?  {
     uniffi_hako_core_fn_func_route_link(
         FfiConverterString.lower(url),
         FfiConverterSequenceTypeLinkHost.lower(paired),uniffiCallStatus
-    )
-})
-}
-/**
- * The link to a Home task, the shape [`route_link`] reads: the release
- * scheme, every value percent-encoded, a blank folder or host left out.
- */
-public func taskLink(prompt: String, folder: String?, host: String?) -> String  {
-    return try!  FfiConverterString.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_hako_core_fn_func_task_link(
-        FfiConverterString.lower(prompt),
-        FfiConverterOptionString.lower(folder),
-        FfiConverterOptionString.lower(host),uniffiCallStatus
     )
 })
 }
@@ -46090,6 +46639,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_core_version() != 52601) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_agent_link_start_failed() != 58799) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_resolve_agent_link() != 41015) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_chat_notice_words() != 59393) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -46468,6 +47023,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_key_encoding_limits() != 39303) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_agent_link() != 61119) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_link_host_key() != 63594) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -46475,9 +47033,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_route_link() != 49973) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_hako_core_checksum_func_task_link() != 37283) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_is_pair_code() != 20013) {
