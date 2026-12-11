@@ -7499,8 +7499,9 @@ public struct AgentSession: Equatable, Hashable {
         var pullLinks: [PullLink]
         var resumeText: String
         var contextShare: Double?
+        var loops: [SessionLoop]
 
-        init(id: String?, model: String?, permissionMode: String?, contextTokens: Count?, contextWindow: Count?, startedAt: Timestamp?, prompt: String?, promptAt: Timestamp?, error: String?, errorAt: Timestamp?, resumeOffer: Bool, resumeCommand: String?, pulls: [PullRequest], effort: String?, context1m: Bool, cacheHit: Double?, cacheCold: Bool, cacheWarmUntil: Timestamp?, cacheTtl: Count?, resumeAt: Timestamp?, resumeCancelled: Bool, pullLinks: [PullLink], resumeText: String, contextShare: Double?) {
+        init(id: String?, model: String?, permissionMode: String?, contextTokens: Count?, contextWindow: Count?, startedAt: Timestamp?, prompt: String?, promptAt: Timestamp?, error: String?, errorAt: Timestamp?, resumeOffer: Bool, resumeCommand: String?, pulls: [PullRequest], effort: String?, context1m: Bool, cacheHit: Double?, cacheCold: Bool, cacheWarmUntil: Timestamp?, cacheTtl: Count?, resumeAt: Timestamp?, resumeCancelled: Bool, pullLinks: [PullLink], resumeText: String, contextShare: Double?, loops: [SessionLoop]) {
             self.id = id
             self.model = model
             self.permissionMode = permissionMode
@@ -7525,10 +7526,11 @@ public struct AgentSession: Equatable, Hashable {
             self.pullLinks = pullLinks
             self.resumeText = resumeText
             self.contextShare = contextShare
+            self.loops = loops
         }
 
         func copy() -> Storage {
-            Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare)
+            Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops)
         }
     }
 
@@ -7740,6 +7742,17 @@ public struct AgentSession: Equatable, Hashable {
             storage.contextShare = newValue
         }
     }
+    /**
+     * Its scheduled loops: cron jobs and a self-paced `/loop`'s wakeup,
+     * as the bridge listed them. Empty from a bridge that doesn't read them.
+     */
+    public var loops: [SessionLoop] {
+        get { storage.loops }
+        set {
+            ensureUnique()
+            storage.loops = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -7774,8 +7787,12 @@ public struct AgentSession: Equatable, Hashable {
         /**
          * How much of its window the last turn carried, unclamped; none
          * unless both numbers came.
-         */contextShare: Double? = nil) {
-        self.storage = Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare)
+         */contextShare: Double? = nil, 
+        /**
+         * Its scheduled loops: cron jobs and a self-paced `/loop`'s wakeup,
+         * as the bridge listed them. Empty from a bridge that doesn't read them.
+         */loops: [SessionLoop] = []) {
+        self.storage = Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops)
     }
 
     public static func == (lhs: AgentSession, rhs: AgentSession) -> Bool {
@@ -7804,6 +7821,7 @@ public struct AgentSession: Equatable, Hashable {
             && lhs.storage.pullLinks == rhs.storage.pullLinks
             && lhs.storage.resumeText == rhs.storage.resumeText
             && lhs.storage.contextShare == rhs.storage.contextShare
+            && lhs.storage.loops == rhs.storage.loops
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -7831,6 +7849,7 @@ public struct AgentSession: Equatable, Hashable {
         hasher.combine(storage.pullLinks)
         hasher.combine(storage.resumeText)
         hasher.combine(storage.contextShare)
+        hasher.combine(storage.loops)
     }
 }
 
@@ -7868,7 +7887,8 @@ public struct FfiConverterTypeAgentSession: FfiConverterRustBuffer {
                 resumeCancelled: FfiConverterBool.read(from: &buf), 
                 pullLinks: FfiConverterSequenceTypePullLink.read(from: &buf), 
                 resumeText: FfiConverterString.read(from: &buf), 
-                contextShare: FfiConverterOptionDouble.read(from: &buf)
+                contextShare: FfiConverterOptionDouble.read(from: &buf), 
+                loops: FfiConverterSequenceTypeSessionLoop.read(from: &buf)
         )
     }
 
@@ -7897,6 +7917,7 @@ public struct FfiConverterTypeAgentSession: FfiConverterRustBuffer {
         FfiConverterSequenceTypePullLink.write(value.pullLinks, into: &buf)
         FfiConverterString.write(value.resumeText, into: &buf)
         FfiConverterOptionDouble.write(value.contextShare, into: &buf)
+        FfiConverterSequenceTypeSessionLoop.write(value.loops, into: &buf)
     }
 }
 
@@ -24128,6 +24149,123 @@ public func FfiConverterTypeServerPlan_lift(_ buf: RustBuffer) throws -> ServerP
 
 
 /**
+ * One of a session's scheduled loops.
+ */
+public struct SessionLoop: Equatable, Hashable {
+    /**
+     * The cron job's id; `wakeup` for a self-paced `/loop`.
+     */
+    public var id: String
+    public var kind: LoopKind
+    /**
+     * The schedule in words, `Every 20 minutes`; none for a wakeup.
+     */
+    public var schedule: String?
+    /**
+     * The cron expression, `*\/20 * * * *`.
+     */
+    public var cron: String?
+    public var recurring: Bool
+    /**
+     * Kept across the agent's restarts.
+     */
+    public var durable: Bool
+    /**
+     * When it next runs.
+     */
+    public var nextAt: Timestamp?
+    /**
+     * What it types when it runs.
+     */
+    public var prompt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The cron job's id; `wakeup` for a self-paced `/loop`.
+         */id: String, kind: LoopKind, 
+        /**
+         * The schedule in words, `Every 20 minutes`; none for a wakeup.
+         */schedule: String? = nil, 
+        /**
+         * The cron expression, `*\/20 * * * *`.
+         */cron: String? = nil, recurring: Bool = false, 
+        /**
+         * Kept across the agent's restarts.
+         */durable: Bool = false, 
+        /**
+         * When it next runs.
+         */nextAt: Timestamp? = nil, 
+        /**
+         * What it types when it runs.
+         */prompt: String = "") {
+        self.id = id
+        self.kind = kind
+        self.schedule = schedule
+        self.cron = cron
+        self.recurring = recurring
+        self.durable = durable
+        self.nextAt = nextAt
+        self.prompt = prompt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SessionLoop: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSessionLoop: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SessionLoop {
+        return
+            try SessionLoop(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeLoopKind.read(from: &buf), 
+                schedule: FfiConverterOptionString.read(from: &buf), 
+                cron: FfiConverterOptionString.read(from: &buf), 
+                recurring: FfiConverterBool.read(from: &buf), 
+                durable: FfiConverterBool.read(from: &buf), 
+                nextAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                prompt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SessionLoop, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterTypeLoopKind.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.schedule, into: &buf)
+        FfiConverterOptionString.write(value.cron, into: &buf)
+        FfiConverterBool.write(value.recurring, into: &buf)
+        FfiConverterBool.write(value.durable, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.nextAt, into: &buf)
+        FfiConverterString.write(value.prompt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSessionLoop_lift(_ buf: RustBuffer) throws -> SessionLoop {
+    return try FfiConverterTypeSessionLoop.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSessionLoop_lower(_ value: SessionLoop) -> RustBuffer {
+    return FfiConverterTypeSessionLoop.lower(value)
+}
+
+
+/**
  * One multiplexer the bridge can set up on a host: its kind, what the
  * bridge would do (`install`, `start`, `command`), and the command.
  */
@@ -25141,6 +25279,9 @@ public struct SidebarPane: Equatable, Hashable {
         var closeId: String?
         var closeFireAt: Timestamp?
         var closeAskedAt: Timestamp?
+        var loopNextAt: Timestamp?
+        var loopEstimated: Bool
+        var loopCount: Count
         var workspaceId: String
         var workspaceName: String?
         var groupedWorkspaceId: String?
@@ -25189,7 +25330,7 @@ public struct SidebarPane: Equatable, Hashable {
         var marks: String?
         var detail: String
 
-        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
             self.host = host
             self.id = id
             self.name = name
@@ -25210,6 +25351,9 @@ public struct SidebarPane: Equatable, Hashable {
             self.closeId = closeId
             self.closeFireAt = closeFireAt
             self.closeAskedAt = closeAskedAt
+            self.loopNextAt = loopNextAt
+            self.loopEstimated = loopEstimated
+            self.loopCount = loopCount
             self.workspaceId = workspaceId
             self.workspaceName = workspaceName
             self.groupedWorkspaceId = groupedWorkspaceId
@@ -25260,7 +25404,7 @@ public struct SidebarPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
         }
     }
 
@@ -25417,6 +25561,36 @@ public struct SidebarPane: Equatable, Hashable {
         set {
             ensureUnique()
             storage.closeAskedAt = newValue
+        }
+    }
+    /**
+     * When its session's next loop runs.
+     */
+    public var loopNextAt: Timestamp? {
+        get { storage.loopNextAt }
+        set {
+            ensureUnique()
+            storage.loopNextAt = newValue
+        }
+    }
+    /**
+     * That loop is a self-paced wakeup, its time the agent's estimate.
+     */
+    public var loopEstimated: Bool {
+        get { storage.loopEstimated }
+        set {
+            ensureUnique()
+            storage.loopEstimated = newValue
+        }
+    }
+    /**
+     * How many loops its session has scheduled.
+     */
+    public var loopCount: Count {
+        get { storage.loopCount }
+        set {
+            ensureUnique()
+            storage.loopCount = newValue
         }
     }
     public var workspaceId: String {
@@ -25799,7 +25973,16 @@ public struct SidebarPane: Equatable, Hashable {
          */stale: Bool = false, folder: String? = nil, branch: String? = nil, worktree: String? = nil, context: String? = nil, shells: String? = nil, shellsQuestion: Bool = false, outage: String? = nil, alert: String? = nil, 
         /**
          * When the close it waits on fires; a row with one is struck.
-         */closing: String? = nil, closeId: String? = nil, closeFireAt: Timestamp? = nil, closeAskedAt: Timestamp? = nil, workspaceId: String = "", workspaceName: String? = nil, 
+         */closing: String? = nil, closeId: String? = nil, closeFireAt: Timestamp? = nil, closeAskedAt: Timestamp? = nil, 
+        /**
+         * When its session's next loop runs.
+         */loopNextAt: Timestamp? = nil, 
+        /**
+         * That loop is a self-paced wakeup, its time the agent's estimate.
+         */loopEstimated: Bool = false, 
+        /**
+         * How many loops its session has scheduled.
+         */loopCount: Count = 0, workspaceId: String = "", workspaceName: String? = nil, 
         /**
          * The shared heading it is drawn under, when not its own workspace's.
          */groupedWorkspaceId: String? = nil, tabId: String = "", label: String? = nil, question: String? = nil, questionUnparseable: Bool = false, 
@@ -25842,7 +26025,7 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
     public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
@@ -25867,6 +26050,9 @@ public struct SidebarPane: Equatable, Hashable {
             && lhs.storage.closeId == rhs.storage.closeId
             && lhs.storage.closeFireAt == rhs.storage.closeFireAt
             && lhs.storage.closeAskedAt == rhs.storage.closeAskedAt
+            && lhs.storage.loopNextAt == rhs.storage.loopNextAt
+            && lhs.storage.loopEstimated == rhs.storage.loopEstimated
+            && lhs.storage.loopCount == rhs.storage.loopCount
             && lhs.storage.workspaceId == rhs.storage.workspaceId
             && lhs.storage.workspaceName == rhs.storage.workspaceName
             && lhs.storage.groupedWorkspaceId == rhs.storage.groupedWorkspaceId
@@ -25937,6 +26123,9 @@ public struct SidebarPane: Equatable, Hashable {
         hasher.combine(storage.closeId)
         hasher.combine(storage.closeFireAt)
         hasher.combine(storage.closeAskedAt)
+        hasher.combine(storage.loopNextAt)
+        hasher.combine(storage.loopEstimated)
+        hasher.combine(storage.loopCount)
         hasher.combine(storage.workspaceId)
         hasher.combine(storage.workspaceName)
         hasher.combine(storage.groupedWorkspaceId)
@@ -26018,6 +26207,9 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
                 closeId: FfiConverterOptionString.read(from: &buf), 
                 closeFireAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
                 closeAskedAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                loopNextAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                loopEstimated: FfiConverterBool.read(from: &buf), 
+                loopCount: FfiConverterTypeCount.read(from: &buf), 
                 workspaceId: FfiConverterString.read(from: &buf), 
                 workspaceName: FfiConverterOptionString.read(from: &buf), 
                 groupedWorkspaceId: FfiConverterOptionString.read(from: &buf), 
@@ -26089,6 +26281,9 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.closeId, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.closeFireAt, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.closeAskedAt, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.loopNextAt, into: &buf)
+        FfiConverterBool.write(value.loopEstimated, into: &buf)
+        FfiConverterTypeCount.write(value.loopCount, into: &buf)
         FfiConverterString.write(value.workspaceId, into: &buf)
         FfiConverterOptionString.write(value.workspaceName, into: &buf)
         FfiConverterOptionString.write(value.groupedWorkspaceId, into: &buf)
@@ -35158,6 +35353,77 @@ public func FfiConverterTypeLinkRoute_lift(_ buf: RustBuffer) throws -> LinkRout
 
 
 /**
+ * What a session's loop is: a cron job, or the next wakeup of a
+ * self-paced `/loop`, whose time is the agent's own estimate. A kind a
+ * later bridge adds reads as `Cron`.
+ */
+
+public enum LoopKind: Equatable, Hashable {
+    
+    case cron
+    case wakeup
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LoopKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLoopKind: FfiConverterRustBuffer {
+    typealias SwiftType = LoopKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LoopKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .cron
+        
+        case 2: return .wakeup
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LoopKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .cron:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .wakeup:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLoopKind_lift(_ buf: RustBuffer) throws -> LoopKind {
+    return try FfiConverterTypeLoopKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLoopKind_lower(_ value: LoopKind) -> RustBuffer {
+    return FfiConverterTypeLoopKind.lower(value)
+}
+
+
+
+/**
  * A computer's lane.
  */
 
@@ -42737,6 +43003,31 @@ fileprivate struct FfiConverterSequenceTypeServerEntry: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeServerEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSessionLoop: FfiConverterRustBuffer {
+    typealias SwiftType = [SessionLoop]
+
+    public static func write(_ value: [SessionLoop], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSessionLoop.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SessionLoop] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SessionLoop]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSessionLoop.read(from: &buf))
         }
         return seq
     }
