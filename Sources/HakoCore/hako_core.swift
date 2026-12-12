@@ -8314,6 +8314,67 @@ public func FfiConverterTypeBadge_lift(_ buf: RustBuffer) throws -> Badge {
 
 
 /**
+ * A paired bridge as the list joins it: every address it is reached at.
+ */
+public struct BridgeMachine: Equatable, Hashable {
+    public var bridgeId: String
+    public var name: String
+    public var addresses: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(bridgeId: String, name: String, addresses: [String]) {
+        self.bridgeId = bridgeId
+        self.name = name
+        self.addresses = addresses
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension BridgeMachine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBridgeMachine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BridgeMachine {
+        return
+            try BridgeMachine(
+                bridgeId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                addresses: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BridgeMachine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.bridgeId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterSequenceString.write(value.addresses, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBridgeMachine_lift(_ buf: RustBuffer) throws -> BridgeMachine {
+    return try FfiConverterTypeBridgeMachine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeBridgeMachine_lower(_ value: BridgeMachine) -> RustBuffer {
+    return FfiConverterTypeBridgeMachine.lower(value)
+}
+
+
+/**
  * Work a call left running in the background: a chip on its line.
  */
 public struct ChatBackground: Equatable, Hashable {
@@ -15386,6 +15447,96 @@ public func FfiConverterTypeHostCapabilities_lift(_ buf: RustBuffer) throws -> H
 
 
 /**
+ * One hand-added SSH host. Never a password, a private key or a
+ * certificate.
+ */
+public struct HostCard: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var address: String
+    public var port: UInt16
+    public var user: String
+    /**
+     * The icon's symbol name; `None` draws the default.
+     */
+    public var icon: String?
+    /**
+     * The confirmed host key, `<type> <base64>`.
+     */
+    public var hostKey: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, address: String, port: UInt16, user: String, 
+        /**
+         * The icon's symbol name; `None` draws the default.
+         */icon: String?, 
+        /**
+         * The confirmed host key, `<type> <base64>`.
+         */hostKey: String?) {
+        self.id = id
+        self.name = name
+        self.address = address
+        self.port = port
+        self.user = user
+        self.icon = icon
+        self.hostKey = hostKey
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HostCard: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostCard: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostCard {
+        return
+            try HostCard(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf), 
+                port: FfiConverterUInt16.read(from: &buf), 
+                user: FfiConverterString.read(from: &buf), 
+                icon: FfiConverterOptionString.read(from: &buf), 
+                hostKey: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HostCard, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+        FfiConverterUInt16.write(value.port, into: &buf)
+        FfiConverterString.write(value.user, into: &buf)
+        FfiConverterOptionString.write(value.icon, into: &buf)
+        FfiConverterOptionString.write(value.hostKey, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostCard_lift(_ buf: RustBuffer) throws -> HostCard {
+    return try FfiConverterTypeHostCard.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHostCard_lower(_ value: HostCard) -> RustBuffer {
+    return FfiConverterTypeHostCard.lower(value)
+}
+
+
+/**
  * A `chat_body` read: the line's body, or why there is none.
  */
 public struct HostChatBody: Equatable, Hashable {
@@ -15764,6 +15915,97 @@ public func FfiConverterTypeHostDeskSession_lift(_ buf: RustBuffer) throws -> Ho
 #endif
 @Sendable public func FfiConverterTypeHostDeskSession_lower(_ value: HostDeskSession) -> RustBuffer {
     return FfiConverterTypeHostDeskSession.lower(value)
+}
+
+
+/**
+ * What a person keeps for a host, as plain values.
+ */
+public struct HostFields: Equatable, Hashable {
+    public var name: String
+    /**
+     * A hostname or an address, without brackets.
+     */
+    public var address: String
+    public var port: UInt16
+    public var user: String
+    /**
+     * The icon's symbol name; `None` draws the default.
+     */
+    public var icon: String?
+    /**
+     * The confirmed host key as an authorized_keys-shaped line.
+     */
+    public var hostKey: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, 
+        /**
+         * A hostname or an address, without brackets.
+         */address: String, port: UInt16, user: String, 
+        /**
+         * The icon's symbol name; `None` draws the default.
+         */icon: String?, 
+        /**
+         * The confirmed host key as an authorized_keys-shaped line.
+         */hostKey: String?) {
+        self.name = name
+        self.address = address
+        self.port = port
+        self.user = user
+        self.icon = icon
+        self.hostKey = hostKey
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HostFields: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostFields: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostFields {
+        return
+            try HostFields(
+                name: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf), 
+                port: FfiConverterUInt16.read(from: &buf), 
+                user: FfiConverterString.read(from: &buf), 
+                icon: FfiConverterOptionString.read(from: &buf), 
+                hostKey: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HostFields, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+        FfiConverterUInt16.write(value.port, into: &buf)
+        FfiConverterString.write(value.user, into: &buf)
+        FfiConverterOptionString.write(value.icon, into: &buf)
+        FfiConverterOptionString.write(value.hostKey, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostFields_lift(_ buf: RustBuffer) throws -> HostFields {
+    return try FfiConverterTypeHostFields.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHostFields_lower(_ value: HostFields) -> RustBuffer {
+    return FfiConverterTypeHostFields.lower(value)
 }
 
 
@@ -19275,6 +19517,387 @@ public func FfiConverterTypeMacWorkspace_lift(_ buf: RustBuffer) throws -> MacWo
 #endif
 @Sendable public func FfiConverterTypeMacWorkspace_lower(_ value: MacWorkspace) -> RustBuffer {
     return FfiConverterTypeMacWorkspace.lower(value)
+}
+
+
+/**
+ * An id folded into another record for the same host.
+ */
+public struct MachineAlias: Equatable, Hashable {
+    public var from: String
+    public var to: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(from: String, to: String) {
+        self.from = from
+        self.to = to
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineAlias: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineAlias: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineAlias {
+        return
+            try MachineAlias(
+                from: FfiConverterString.read(from: &buf), 
+                to: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineAlias, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.from, into: &buf)
+        FfiConverterString.write(value.to, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineAlias_lift(_ buf: RustBuffer) throws -> MachineAlias {
+    return try FfiConverterTypeMachineAlias.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineAlias_lower(_ value: MachineAlias) -> RustBuffer {
+    return FfiConverterTypeMachineAlias.lower(value)
+}
+
+
+/**
+ * One machine in the list: a bridge, a host record, or both.
+ */
+public struct MachineEntry: Equatable, Hashable {
+    public var name: String
+    public var kind: MachineKind
+    public var bridge: BridgeMachine?
+    public var hosts: [MachineRecord]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, kind: MachineKind, bridge: BridgeMachine?, hosts: [MachineRecord]) {
+        self.name = name
+        self.kind = kind
+        self.bridge = bridge
+        self.hosts = hosts
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineEntry {
+        return
+            try MachineEntry(
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeMachineKind.read(from: &buf), 
+                bridge: FfiConverterOptionTypeBridgeMachine.read(from: &buf), 
+                hosts: FfiConverterSequenceTypeMachineRecord.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineEntry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeMachineKind.write(value.kind, into: &buf)
+        FfiConverterOptionTypeBridgeMachine.write(value.bridge, into: &buf)
+        FfiConverterSequenceTypeMachineRecord.write(value.hosts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineEntry_lift(_ buf: RustBuffer) throws -> MachineEntry {
+    return try FfiConverterTypeMachineEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineEntry_lower(_ value: MachineEntry) -> RustBuffer {
+    return FfiConverterTypeMachineEntry.lower(value)
+}
+
+
+/**
+ * Each field's last change.
+ */
+public struct MachineFieldStamps: Equatable, Hashable {
+    public var name: MachineStamp
+    public var address: MachineStamp
+    public var port: MachineStamp
+    public var user: MachineStamp
+    public var icon: MachineStamp
+    public var hostKey: MachineStamp
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: MachineStamp, address: MachineStamp, port: MachineStamp, user: MachineStamp, icon: MachineStamp, hostKey: MachineStamp) {
+        self.name = name
+        self.address = address
+        self.port = port
+        self.user = user
+        self.icon = icon
+        self.hostKey = hostKey
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineFieldStamps: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineFieldStamps: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineFieldStamps {
+        return
+            try MachineFieldStamps(
+                name: FfiConverterTypeMachineStamp.read(from: &buf), 
+                address: FfiConverterTypeMachineStamp.read(from: &buf), 
+                port: FfiConverterTypeMachineStamp.read(from: &buf), 
+                user: FfiConverterTypeMachineStamp.read(from: &buf), 
+                icon: FfiConverterTypeMachineStamp.read(from: &buf), 
+                hostKey: FfiConverterTypeMachineStamp.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineFieldStamps, into buf: inout [UInt8]) {
+        FfiConverterTypeMachineStamp.write(value.name, into: &buf)
+        FfiConverterTypeMachineStamp.write(value.address, into: &buf)
+        FfiConverterTypeMachineStamp.write(value.port, into: &buf)
+        FfiConverterTypeMachineStamp.write(value.user, into: &buf)
+        FfiConverterTypeMachineStamp.write(value.icon, into: &buf)
+        FfiConverterTypeMachineStamp.write(value.hostKey, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineFieldStamps_lift(_ buf: RustBuffer) throws -> MachineFieldStamps {
+    return try FfiConverterTypeMachineFieldStamps.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineFieldStamps_lower(_ value: MachineFieldStamps) -> RustBuffer {
+    return FfiConverterTypeMachineFieldStamps.lower(value)
+}
+
+
+/**
+ * Every copy a device read, merged: one record per id that stays, live or
+ * deleted, by id; and the ids folded into another.
+ */
+public struct MachineMerge: Equatable, Hashable {
+    public var records: [MachineRecord]
+    public var aliases: [MachineAlias]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(records: [MachineRecord], aliases: [MachineAlias]) {
+        self.records = records
+        self.aliases = aliases
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineMerge: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineMerge: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineMerge {
+        return
+            try MachineMerge(
+                records: FfiConverterSequenceTypeMachineRecord.read(from: &buf), 
+                aliases: FfiConverterSequenceTypeMachineAlias.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineMerge, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeMachineRecord.write(value.records, into: &buf)
+        FfiConverterSequenceTypeMachineAlias.write(value.aliases, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineMerge_lift(_ buf: RustBuffer) throws -> MachineMerge {
+    return try FfiConverterTypeMachineMerge.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineMerge_lower(_ value: MachineMerge) -> RustBuffer {
+    return FfiConverterTypeMachineMerge.lower(value)
+}
+
+
+/**
+ * One host as a device keeps and publishes it.
+ */
+public struct MachineRecord: Equatable, Hashable {
+    public var id: String
+    public var fields: HostFields
+    public var stamps: MachineFieldStamps
+    /**
+     * Its tombstone: deleted while no field changed later.
+     */
+    public var deleted: MachineStamp?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, fields: HostFields, stamps: MachineFieldStamps, 
+        /**
+         * Its tombstone: deleted while no field changed later.
+         */deleted: MachineStamp?) {
+        self.id = id
+        self.fields = fields
+        self.stamps = stamps
+        self.deleted = deleted
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineRecord: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineRecord: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineRecord {
+        return
+            try MachineRecord(
+                id: FfiConverterString.read(from: &buf), 
+                fields: FfiConverterTypeHostFields.read(from: &buf), 
+                stamps: FfiConverterTypeMachineFieldStamps.read(from: &buf), 
+                deleted: FfiConverterOptionTypeMachineStamp.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineRecord, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterTypeHostFields.write(value.fields, into: &buf)
+        FfiConverterTypeMachineFieldStamps.write(value.stamps, into: &buf)
+        FfiConverterOptionTypeMachineStamp.write(value.deleted, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineRecord_lift(_ buf: RustBuffer) throws -> MachineRecord {
+    return try FfiConverterTypeMachineRecord.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineRecord_lower(_ value: MachineRecord) -> RustBuffer {
+    return FfiConverterTypeMachineRecord.lower(value)
+}
+
+
+/**
+ * When a change was made (Unix milliseconds) and on which device.
+ */
+public struct MachineStamp: Equatable, Hashable {
+    public var at: UInt64
+    public var by: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(at: UInt64, by: String) {
+        self.at = at
+        self.by = by
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MachineStamp: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineStamp: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineStamp {
+        return
+            try MachineStamp(
+                at: FfiConverterUInt64.read(from: &buf), 
+                by: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MachineStamp, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.at, into: &buf)
+        FfiConverterString.write(value.by, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineStamp_lift(_ buf: RustBuffer) throws -> MachineStamp {
+    return try FfiConverterTypeMachineStamp.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineStamp_lower(_ value: MachineStamp) -> RustBuffer {
+    return FfiConverterTypeMachineStamp.lower(value)
 }
 
 
@@ -27950,6 +28573,374 @@ public func FfiConverterTypeSnapshotDecorations_lift(_ buf: RustBuffer) throws -
 
 
 /**
+ * A `cert-authority` line read back.
+ */
+public struct SshCertAuthority: Equatable, Hashable {
+    /**
+     * The trusted raw 32-byte Ed25519 public key.
+     */
+    public var authority: Data
+    public var comment: String
+    /**
+     * Commented `hako-owner`: the owner key's line.
+     */
+    public var owner: Bool
+    /**
+     * The delegated device's fingerprint, from `hako-delegate <fingerprint>`.
+     */
+    public var delegate: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The trusted raw 32-byte Ed25519 public key.
+         */authority: Data, comment: String, 
+        /**
+         * Commented `hako-owner`: the owner key's line.
+         */owner: Bool, 
+        /**
+         * The delegated device's fingerprint, from `hako-delegate <fingerprint>`.
+         */delegate: String?) {
+        self.authority = authority
+        self.comment = comment
+        self.owner = owner
+        self.delegate = delegate
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SshCertAuthority: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshCertAuthority: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshCertAuthority {
+        return
+            try SshCertAuthority(
+                authority: FfiConverterData.read(from: &buf), 
+                comment: FfiConverterString.read(from: &buf), 
+                owner: FfiConverterBool.read(from: &buf), 
+                delegate: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SshCertAuthority, into buf: inout [UInt8]) {
+        FfiConverterData.write(value.authority, into: &buf)
+        FfiConverterString.write(value.comment, into: &buf)
+        FfiConverterBool.write(value.owner, into: &buf)
+        FfiConverterOptionString.write(value.delegate, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshCertAuthority_lift(_ buf: RustBuffer) throws -> SshCertAuthority {
+    return try FfiConverterTypeSshCertAuthority.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSshCertAuthority_lower(_ value: SshCertAuthority) -> RustBuffer {
+    return FfiConverterTypeSshCertAuthority.lower(value)
+}
+
+
+/**
+ * A certificate read back.
+ */
+public struct SshCertificate: Equatable, Hashable {
+    /**
+     * The certified key, as authorized_keys holds it.
+     */
+    public var subject: String
+    public var certificateType: String
+    public var nonce: Data
+    public var serial: UInt64
+    /**
+     * 1 for a user certificate.
+     */
+    public var kind: UInt32
+    public var keyId: String
+    public var principals: [String]
+    public var validAfter: UInt64
+    public var validBefore: UInt64
+    public var criticalOptions: [String]
+    public var extensions: [String]
+    /**
+     * The authority's raw 32-byte Ed25519 public key.
+     */
+    public var authority: Data
+    public var signature: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The certified key, as authorized_keys holds it.
+         */subject: String, certificateType: String, nonce: Data, serial: UInt64, 
+        /**
+         * 1 for a user certificate.
+         */kind: UInt32, keyId: String, principals: [String], validAfter: UInt64, validBefore: UInt64, criticalOptions: [String], extensions: [String], 
+        /**
+         * The authority's raw 32-byte Ed25519 public key.
+         */authority: Data, signature: Data) {
+        self.subject = subject
+        self.certificateType = certificateType
+        self.nonce = nonce
+        self.serial = serial
+        self.kind = kind
+        self.keyId = keyId
+        self.principals = principals
+        self.validAfter = validAfter
+        self.validBefore = validBefore
+        self.criticalOptions = criticalOptions
+        self.extensions = extensions
+        self.authority = authority
+        self.signature = signature
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SshCertificate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshCertificate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshCertificate {
+        return
+            try SshCertificate(
+                subject: FfiConverterString.read(from: &buf), 
+                certificateType: FfiConverterString.read(from: &buf), 
+                nonce: FfiConverterData.read(from: &buf), 
+                serial: FfiConverterUInt64.read(from: &buf), 
+                kind: FfiConverterUInt32.read(from: &buf), 
+                keyId: FfiConverterString.read(from: &buf), 
+                principals: FfiConverterSequenceString.read(from: &buf), 
+                validAfter: FfiConverterUInt64.read(from: &buf), 
+                validBefore: FfiConverterUInt64.read(from: &buf), 
+                criticalOptions: FfiConverterSequenceString.read(from: &buf), 
+                extensions: FfiConverterSequenceString.read(from: &buf), 
+                authority: FfiConverterData.read(from: &buf), 
+                signature: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SshCertificate, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.subject, into: &buf)
+        FfiConverterString.write(value.certificateType, into: &buf)
+        FfiConverterData.write(value.nonce, into: &buf)
+        FfiConverterUInt64.write(value.serial, into: &buf)
+        FfiConverterUInt32.write(value.kind, into: &buf)
+        FfiConverterString.write(value.keyId, into: &buf)
+        FfiConverterSequenceString.write(value.principals, into: &buf)
+        FfiConverterUInt64.write(value.validAfter, into: &buf)
+        FfiConverterUInt64.write(value.validBefore, into: &buf)
+        FfiConverterSequenceString.write(value.criticalOptions, into: &buf)
+        FfiConverterSequenceString.write(value.extensions, into: &buf)
+        FfiConverterData.write(value.authority, into: &buf)
+        FfiConverterData.write(value.signature, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshCertificate_lift(_ buf: RustBuffer) throws -> SshCertificate {
+    return try FfiConverterTypeSshCertificate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSshCertificate_lower(_ value: SshCertificate) -> RustBuffer {
+    return FfiConverterTypeSshCertificate.lower(value)
+}
+
+
+/**
+ * A user certificate to build: everything but the signature.
+ */
+public struct SshCertificateRequest: Equatable, Hashable {
+    /**
+     * The device's own public key, as authorized_keys holds it
+     * (`ecdsa-sha2-nistp256 AAAA…` or `ssh-ed25519 AAAA…`).
+     */
+    public var subject: String
+    /**
+     * 32 random bytes.
+     */
+    public var nonce: Data
+    public var serial: UInt64
+    /**
+     * The user names it may sign in as: at least one.
+     */
+    public var principals: [String]
+    /**
+     * Unix seconds: [`ssh_certificate_validity`] gives a device's window.
+     */
+    public var validAfter: UInt64
+    public var validBefore: UInt64
+    /**
+     * The owner key's raw 32-byte Ed25519 public key.
+     */
+    public var authority: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The device's own public key, as authorized_keys holds it
+         * (`ecdsa-sha2-nistp256 AAAA…` or `ssh-ed25519 AAAA…`).
+         */subject: String, 
+        /**
+         * 32 random bytes.
+         */nonce: Data, serial: UInt64, 
+        /**
+         * The user names it may sign in as: at least one.
+         */principals: [String], 
+        /**
+         * Unix seconds: [`ssh_certificate_validity`] gives a device's window.
+         */validAfter: UInt64, validBefore: UInt64, 
+        /**
+         * The owner key's raw 32-byte Ed25519 public key.
+         */authority: Data) {
+        self.subject = subject
+        self.nonce = nonce
+        self.serial = serial
+        self.principals = principals
+        self.validAfter = validAfter
+        self.validBefore = validBefore
+        self.authority = authority
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SshCertificateRequest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshCertificateRequest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshCertificateRequest {
+        return
+            try SshCertificateRequest(
+                subject: FfiConverterString.read(from: &buf), 
+                nonce: FfiConverterData.read(from: &buf), 
+                serial: FfiConverterUInt64.read(from: &buf), 
+                principals: FfiConverterSequenceString.read(from: &buf), 
+                validAfter: FfiConverterUInt64.read(from: &buf), 
+                validBefore: FfiConverterUInt64.read(from: &buf), 
+                authority: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SshCertificateRequest, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.subject, into: &buf)
+        FfiConverterData.write(value.nonce, into: &buf)
+        FfiConverterUInt64.write(value.serial, into: &buf)
+        FfiConverterSequenceString.write(value.principals, into: &buf)
+        FfiConverterUInt64.write(value.validAfter, into: &buf)
+        FfiConverterUInt64.write(value.validBefore, into: &buf)
+        FfiConverterData.write(value.authority, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshCertificateRequest_lift(_ buf: RustBuffer) throws -> SshCertificateRequest {
+    return try FfiConverterTypeSshCertificateRequest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSshCertificateRequest_lower(_ value: SshCertificateRequest) -> RustBuffer {
+    return FfiConverterTypeSshCertificateRequest.lower(value)
+}
+
+
+/**
+ * The window a device asks for, in Unix seconds.
+ */
+public struct SshCertificateValidity: Equatable, Hashable {
+    public var validAfter: UInt64
+    public var validBefore: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(validAfter: UInt64, validBefore: UInt64) {
+        self.validAfter = validAfter
+        self.validBefore = validBefore
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SshCertificateValidity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshCertificateValidity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshCertificateValidity {
+        return
+            try SshCertificateValidity(
+                validAfter: FfiConverterUInt64.read(from: &buf), 
+                validBefore: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SshCertificateValidity, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.validAfter, into: &buf)
+        FfiConverterUInt64.write(value.validBefore, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshCertificateValidity_lift(_ buf: RustBuffer) throws -> SshCertificateValidity {
+    return try FfiConverterTypeSshCertificateValidity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSshCertificateValidity_lower(_ value: SshCertificateValidity) -> RustBuffer {
+    return FfiConverterTypeSshCertificateValidity.lower(value)
+}
+
+
+/**
  * A tab's split tree: each pane's rect, each divider, a fraction of the tab.
  */
 public struct TabLayout: Equatable, Hashable {
@@ -35706,6 +36697,79 @@ public func FfiConverterTypeMacReach_lift(_ buf: RustBuffer) throws -> MacReach 
 
 
 
+
+public enum MachineKind: Equatable, Hashable {
+    
+    case bridge
+    case ssh
+    case both
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MachineKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMachineKind: FfiConverterRustBuffer {
+    typealias SwiftType = MachineKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MachineKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .bridge
+        
+        case 2: return .ssh
+        
+        case 3: return .both
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MachineKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .bridge:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ssh:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .both:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMachineKind_lift(_ buf: RustBuffer) throws -> MachineKind {
+    return try FfiConverterTypeMachineKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMachineKind_lower(_ value: MachineKind) -> RustBuffer {
+    return FfiConverterTypeMachineKind.lower(value)
+}
+
+
+
 /**
  * When a mark's label shows on a row.
  */
@@ -37530,6 +38594,179 @@ public func FfiConverterTypeSidebarRow_lift(_ buf: RustBuffer) throws -> Sidebar
 
 
 /**
+ * Why a certificate or line wasn't built or read.
+ */
+public 
+enum SshCertificateError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+    
+    
+    /**
+     * A key of a type the core doesn't certify.
+     */
+    case UnsupportedKey(keyType: String
+    )
+    /**
+     * A key line or blob that doesn't parse.
+     */
+    case MalformedKey
+    /**
+     * No user: OpenSSH would take the certificate as any user.
+     */
+    case NoPrincipals
+    /**
+     * An empty user name, or one with a control character.
+     */
+    case BadPrincipal
+    /**
+     * A window that ends before (or as) it starts.
+     */
+    case BadValidity(after: UInt64, before: UInt64
+    )
+    /**
+     * A nonce that isn't 32 bytes.
+     */
+    case BadNonce(length: UInt64
+    )
+    /**
+     * An Ed25519 key or signature of the wrong length.
+     */
+    case BadLength(what: String, length: UInt64
+    )
+    /**
+     * A comment with a line break or another control character.
+     */
+    case BadComment
+    /**
+     * Certificate bytes that don't parse, and where.
+     */
+    case Malformed(what: String
+    )
+
+    
+
+    
+
+    
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+    
+}
+
+#if compiler(>=6)
+extension SshCertificateError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSshCertificateError: FfiConverterRustBuffer {
+    typealias SwiftType = SshCertificateError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SshCertificateError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .UnsupportedKey(
+            keyType: try FfiConverterString.read(from: &buf)
+            )
+        case 2: return .MalformedKey
+        case 3: return .NoPrincipals
+        case 4: return .BadPrincipal
+        case 5: return .BadValidity(
+            after: try FfiConverterUInt64.read(from: &buf), 
+            before: try FfiConverterUInt64.read(from: &buf)
+            )
+        case 6: return .BadNonce(
+            length: try FfiConverterUInt64.read(from: &buf)
+            )
+        case 7: return .BadLength(
+            what: try FfiConverterString.read(from: &buf), 
+            length: try FfiConverterUInt64.read(from: &buf)
+            )
+        case 8: return .BadComment
+        case 9: return .Malformed(
+            what: try FfiConverterString.read(from: &buf)
+            )
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SshCertificateError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case let .UnsupportedKey(keyType):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(keyType, into: &buf)
+            
+        
+        case .MalformedKey:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .NoPrincipals:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .BadPrincipal:
+            writeInt(&buf, Int32(4))
+        
+        
+        case let .BadValidity(after,before):
+            writeInt(&buf, Int32(5))
+            FfiConverterUInt64.write(after, into: &buf)
+            FfiConverterUInt64.write(before, into: &buf)
+            
+        
+        case let .BadNonce(length):
+            writeInt(&buf, Int32(6))
+            FfiConverterUInt64.write(length, into: &buf)
+            
+        
+        case let .BadLength(what,length):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(what, into: &buf)
+            FfiConverterUInt64.write(length, into: &buf)
+            
+        
+        case .BadComment:
+            writeInt(&buf, Int32(8))
+        
+        
+        case let .Malformed(what):
+            writeInt(&buf, Int32(9))
+            FfiConverterString.write(what, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSshCertificateError_lift(_ buf: RustBuffer) throws -> SshCertificateError {
+    return try FfiConverterTypeSshCertificateError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSshCertificateError_lower(_ value: SshCertificateError) -> RustBuffer {
+    return FfiConverterTypeSshCertificateError.lower(value)
+}
+
+
+/**
  * Why a computer's smart titles leave a pane's title alone.
  */
 
@@ -38211,6 +39448,30 @@ fileprivate struct FfiConverterOptionTypeAgentSession: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeAgentSession.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeBridgeMachine: FfiConverterRustBuffer {
+    typealias SwiftType = BridgeMachine?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeBridgeMachine.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeBridgeMachine.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -38915,6 +40176,30 @@ fileprivate struct FfiConverterOptionTypeHostCapabilities: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHostCard: FfiConverterRustBuffer {
+    typealias SwiftType = HostCard?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHostCard.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHostCard.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHostChatPush: FfiConverterRustBuffer {
     typealias SwiftType = HostChatPush?
 
@@ -39123,6 +40408,54 @@ fileprivate struct FfiConverterOptionTypeMacSidebar: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeMacSidebar.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeMachineRecord: FfiConverterRustBuffer {
+    typealias SwiftType = MachineRecord?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeMachineRecord.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeMachineRecord.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeMachineStamp: FfiConverterRustBuffer {
+    typealias SwiftType = MachineStamp?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeMachineStamp.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeMachineStamp.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -39747,6 +41080,30 @@ fileprivate struct FfiConverterOptionTypeSnapshotDecorations: FfiConverterRustBu
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeSnapshotDecorations.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSshCertAuthority: FfiConverterRustBuffer {
+    typealias SwiftType = SshCertAuthority?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSshCertAuthority.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSshCertAuthority.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -41250,6 +42607,31 @@ fileprivate struct FfiConverterSequenceTypeBadge: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeBridgeMachine: FfiConverterRustBuffer {
+    typealias SwiftType = [BridgeMachine]
+
+    public static func write(_ value: [BridgeMachine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBridgeMachine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BridgeMachine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BridgeMachine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBridgeMachine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatBlock: FfiConverterRustBuffer {
     typealias SwiftType = [ChatBlock]
 
@@ -42075,6 +43457,31 @@ fileprivate struct FfiConverterSequenceTypeHostAgentKind: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHostCard: FfiConverterRustBuffer {
+    typealias SwiftType = [HostCard]
+
+    public static func write(_ value: [HostCard], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHostCard.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HostCard] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HostCard]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHostCard.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeJumpHit: FfiConverterRustBuffer {
     typealias SwiftType = [JumpHit]
 
@@ -42317,6 +43724,81 @@ fileprivate struct FfiConverterSequenceTypeMacWorkspace: FfiConverterRustBuffer 
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMacWorkspace.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMachineAlias: FfiConverterRustBuffer {
+    typealias SwiftType = [MachineAlias]
+
+    public static func write(_ value: [MachineAlias], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMachineAlias.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MachineAlias] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MachineAlias]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMachineAlias.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMachineEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [MachineEntry]
+
+    public static func write(_ value: [MachineEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMachineEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MachineEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MachineEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMachineEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMachineRecord: FfiConverterRustBuffer {
+    typealias SwiftType = [MachineRecord]
+
+    public static func write(_ value: [MachineRecord], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMachineRecord.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MachineRecord] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MachineRecord]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMachineRecord.read(from: &buf))
         }
         return seq
     }
@@ -45290,6 +46772,75 @@ public func hostSupportsBridge(capabilities: HostCapabilities) -> Bool  {
 })
 }
 /**
+ * One card, or `None` for text that isn't JSON, or a card without an id,
+ * an address or a user, or with a port off 1...65535.
+ */
+public func hostCardFromJson(json: String) -> HostCard?  {
+    return try!  FfiConverterOptionTypeHostCard.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_card_from_json(
+        FfiConverterString.lower(json),uniffiCallStatus
+    )
+})
+}
+/**
+ * A confirmed host key as a card keeps it, `<type> <base64>` without its
+ * comment, or `None` when it can't be checked.
+ */
+public func hostCardHostKey(line: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_card_host_key(
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+/**
+ * The card as the wire spells it, on one line.
+ */
+public func hostCardToJson(card: HostCard) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_card_to_json(
+        FfiConverterTypeHostCard_lower(card),uniffiCallStatus
+    )
+})
+}
+/**
+ * Every card in a `hosts` array that reads; text that isn't a JSON array
+ * reads as none.
+ */
+public func hostCardsFromJson(json: String) -> [HostCard]  {
+    return try!  FfiConverterSequenceTypeHostCard.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_cards_from_json(
+        FfiConverterString.lower(json),uniffiCallStatus
+    )
+})
+}
+/**
+ * A `hosts` array, on one line.
+ */
+public func hostCardsToJson(cards: [HostCard]) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_cards_to_json(
+        FfiConverterSequenceTypeHostCard.lower(cards),uniffiCallStatus
+    )
+})
+}
+/**
+ * A machine-list record's live values as a card: what the Mac hands on.
+ */
+public func machineRecordCard(record: MachineRecord) -> HostCard  {
+    return try!  FfiConverterTypeHostCard_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_card(
+        FfiConverterTypeMachineRecord_lower(record),uniffiCallStatus
+    )
+})
+}
+/**
  * The pane `agent` a session's source shows as a chat under (`claude`,
  * `codex`, `agy`); `None` for a source with no chat reader here.
  */
@@ -45944,6 +47495,103 @@ public func routeLink(url: String, paired: [LinkHost]) -> LinkRoute?  {
     uniffi_hako_core_fn_func_route_link(
         FfiConverterString.lower(url),
         FfiConverterSequenceTypeLinkHost.lower(paired),uniffiCallStatus
+    )
+})
+}
+/**
+ * The machine list: each bridge with the live records at one of its
+ * addresses, then each other live record on its own.
+ */
+public func machineList(bridges: [BridgeMachine], records: [MachineRecord]) -> [MachineEntry]  {
+    return try!  FfiConverterSequenceTypeMachineEntry.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_list(
+        FfiConverterSequenceTypeBridgeMachine.lower(bridges),
+        FfiConverterSequenceTypeMachineRecord.lower(records),uniffiCallStatus
+    )
+})
+}
+/**
+ * A person's delete: a tombstone later than every change it saw.
+ */
+public func machineRecordDelete(record: MachineRecord, stamp: MachineStamp) -> MachineRecord  {
+    return try!  FfiConverterTypeMachineRecord_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_delete(
+        FfiConverterTypeMachineRecord_lower(record),
+        FfiConverterTypeMachineStamp_lower(stamp),uniffiCallStatus
+    )
+})
+}
+/**
+ * A person's edit: each changed field takes `stamp`, moved past the one it
+ * replaces.
+ */
+public func machineRecordEdit(record: MachineRecord, fields: HostFields, stamp: MachineStamp) -> MachineRecord  {
+    return try!  FfiConverterTypeMachineRecord_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_edit(
+        FfiConverterTypeMachineRecord_lower(record),
+        FfiConverterTypeHostFields_lower(fields),
+        FfiConverterTypeMachineStamp_lower(stamp),uniffiCallStatus
+    )
+})
+}
+/**
+ * A stored record, or `None` for one this build can't read (another
+ * version, not JSON, no id, address or user, a port off 1...65535).
+ */
+public func machineRecordFromJson(json: String) -> MachineRecord?  {
+    return try!  FfiConverterOptionTypeMachineRecord.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_from_json(
+        FfiConverterString.lower(json),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether the host is in the list.
+ */
+public func machineRecordIsLive(record: MachineRecord) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_is_live(
+        FfiConverterTypeMachineRecord_lower(record),uniffiCallStatus
+    )
+})
+}
+/**
+ * A host just added, every field it has stamped with the add.
+ */
+public func machineRecordNew(id: String, fields: HostFields, stamp: MachineStamp) -> MachineRecord  {
+    return try!  FfiConverterTypeMachineRecord_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_new(
+        FfiConverterString.lower(id),
+        FfiConverterTypeHostFields_lower(fields),
+        FfiConverterTypeMachineStamp_lower(stamp),uniffiCallStatus
+    )
+})
+}
+/**
+ * The record as a device stores and publishes it: one line of JSON.
+ */
+public func machineRecordToJson(record: MachineRecord) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_record_to_json(
+        FfiConverterTypeMachineRecord_lower(record),uniffiCallStatus
+    )
+})
+}
+/**
+ * Every copy of every record a device read, merged.
+ */
+public func machineRecordsMerge(copies: [MachineRecord]) -> MachineMerge  {
+    return try!  FfiConverterTypeMachineMerge_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_machine_records_merge(
+        FfiConverterSequenceTypeMachineRecord.lower(copies),uniffiCallStatus
     )
 })
 }
@@ -47185,6 +48833,125 @@ public func macSnapshot(sidebar: MacSidebar) -> MacSnapshot  {
 })
 }
 /**
+ * `cert-authority ssh-ed25519 <base64> <comment>` for a raw 32-byte Ed25519
+ * key: the owner key with [`ssh_owner_comment`], a delegated device's key
+ * with [`ssh_delegate_comment`].
+ */
+public func sshCertAuthorityLine(authority: Data, comment: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_cert_authority_line(
+        FfiConverterData.lower(authority),
+        FfiConverterString.lower(comment),uniffiCallStatus
+    )
+})
+}
+/**
+ * A line of authorized_keys read as a `cert-authority` line this core
+ * writes, or `None` for any other line.
+ */
+public func sshCertAuthorityRead(line: String) -> SshCertAuthority?  {
+    return try!  FfiConverterOptionTypeSshCertAuthority.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_cert_authority_read(
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+/**
+ * The certificate: `to_sign` and the owner key's 64-byte Ed25519
+ * signature over it. The signature isn't verified here.
+ */
+public func sshCertificateAssemble(toSign: Data, signature: Data)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_certificate_assemble(
+        FfiConverterData.lower(toSign),
+        FfiConverterData.lower(signature),uniffiCallStatus
+    )
+})
+}
+/**
+ * The certificate as a `-cert.pub` file holds it, with `comment` when it
+ * isn't empty.
+ */
+public func sshCertificateLine(certificate: Data, comment: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_certificate_line(
+        FfiConverterData.lower(certificate),
+        FfiConverterString.lower(comment),uniffiCallStatus
+    )
+})
+}
+/**
+ * A whole certificate read back; its signature read, not verified.
+ */
+public func sshCertificateRead(certificate: Data)throws  -> SshCertificate  {
+    return try  FfiConverterTypeSshCertificate_lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_certificate_read(
+        FfiConverterData.lower(certificate),uniffiCallStatus
+    )
+})
+}
+/**
+ * The bytes the owner key signs for `request`.
+ */
+public func sshCertificateToSign(request: SshCertificateRequest)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_certificate_to_sign(
+        FfiConverterTypeSshCertificateRequest_lower(request),uniffiCallStatus
+    )
+})
+}
+/**
+ * The window a device asks for at `now` (Unix seconds): from five minutes
+ * before to 24 hours after.
+ */
+public func sshCertificateValidity(now: UInt64) -> SshCertificateValidity  {
+    return try!  FfiConverterTypeSshCertificateValidity_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_certificate_validity(
+        FfiConverterUInt64.lower(now),uniffiCallStatus
+    )
+})
+}
+/**
+ * A delegated device's line's comment: `hako-delegate <fingerprint>`.
+ */
+public func sshDelegateComment(deviceFingerprint: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_delegate_comment(
+        FfiConverterString.lower(deviceFingerprint),uniffiCallStatus
+    )
+})
+}
+/**
+ * The owner key's line's comment, `hako-owner`.
+ */
+public func sshOwnerComment() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_owner_comment(uniffiCallStatus
+    )
+})
+}
+/**
+ * A public key line's fingerprint, `SHA256:…` as `ssh-keygen -l` prints it:
+ * the key id of a certificate for it.
+ */
+public func sshPublicKeyFingerprint(line: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeSshCertificateError_lift) {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_public_key_fingerprint(
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+/**
  * A fresh `welcome` line (`{"welcome":{…}}`, with or without its newline;
  * any other key beside it is the line's own) read with the snapshot's
  * `backends`: `None` without the list (an older
@@ -47475,6 +49242,24 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_host_supports_bridge() != 60254) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_host_card_from_json() != 29169) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_host_card_host_key() != 32645) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_host_card_to_json() != 32258) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_host_cards_from_json() != 62659) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_host_cards_to_json() != 26327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_card() != 63849) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_host_chat_agent() != 14997) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -47641,6 +49426,30 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_route_link() != 49973) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_list() != 58811) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_delete() != 14607) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_edit() != 8896) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_from_json() != 43577) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_is_live() != 112) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_new() != 43022) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_record_to_json() != 48709) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_machine_records_merge() != 35625) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_is_pair_code() != 20013) {
@@ -47944,6 +49753,36 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_mac_snapshot() != 27310) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_cert_authority_line() != 19556) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_cert_authority_read() != 60750) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_certificate_assemble() != 64130) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_certificate_line() != 61837) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_certificate_read() != 12045) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_certificate_to_sign() != 49008) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_certificate_validity() != 32757) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_delegate_comment() != 17917) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_owner_comment() != 52785) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_public_key_fingerprint() != 1838) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_welcome() != 772) {
