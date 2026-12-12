@@ -17634,6 +17634,16 @@ public struct LaneWelcome: Equatable, Hashable {
     public var promptIndex: Bool
     public var shellBlocks: Bool
     /**
+     * `installed_agents`: the agents whose programs the computer has
+     * (bridge 0.549.0); `None` when the bridge doesn't say.
+     */
+    public var installedAgents: [String]?
+    /**
+     * `local_models`: the models an installed OpenCode or pi runs on the
+     * person's own servers (bridge 0.550.0).
+     */
+    public var localModels: [WelcomeLocalModel]
+    /**
      * `chat`: the agents whose panes the bridge reads as a chat.
      */
     public var chat: WelcomeChat?
@@ -17725,6 +17735,14 @@ public struct LaneWelcome: Equatable, Hashable {
          * `project_icons`' `names`, `smart_name`).
          */projectNames: Bool = false, recheck: Bool = false, departed: Bool = false, looks: Bool = false, reads: Bool = false, decorations: WelcomeDecorations? = nil, extensions: WelcomeExtensions? = nil, promptIndex: Bool = false, shellBlocks: Bool = false, 
         /**
+         * `installed_agents`: the agents whose programs the computer has
+         * (bridge 0.549.0); `None` when the bridge doesn't say.
+         */installedAgents: [String]? = nil, 
+        /**
+         * `local_models`: the models an installed OpenCode or pi runs on the
+         * person's own servers (bridge 0.550.0).
+         */localModels: [WelcomeLocalModel] = [], 
+        /**
          * `chat`: the agents whose panes the bridge reads as a chat.
          */chat: WelcomeChat? = nil, 
         /**
@@ -17796,6 +17814,8 @@ public struct LaneWelcome: Equatable, Hashable {
         self.extensions = extensions
         self.promptIndex = promptIndex
         self.shellBlocks = shellBlocks
+        self.installedAgents = installedAgents
+        self.localModels = localModels
         self.chat = chat
         self.control = control
         self.changes = changes
@@ -17883,6 +17903,8 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 extensions: FfiConverterOptionTypeWelcomeExtensions.read(from: &buf), 
                 promptIndex: FfiConverterBool.read(from: &buf), 
                 shellBlocks: FfiConverterBool.read(from: &buf), 
+                installedAgents: FfiConverterOptionSequenceString.read(from: &buf), 
+                localModels: FfiConverterSequenceTypeWelcomeLocalModel.read(from: &buf), 
                 chat: FfiConverterOptionTypeWelcomeChat.read(from: &buf), 
                 control: FfiConverterOptionTypeWelcomeControl.read(from: &buf), 
                 changes: FfiConverterBool.read(from: &buf), 
@@ -17956,6 +17978,8 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeExtensions.write(value.extensions, into: &buf)
         FfiConverterBool.write(value.promptIndex, into: &buf)
         FfiConverterBool.write(value.shellBlocks, into: &buf)
+        FfiConverterOptionSequenceString.write(value.installedAgents, into: &buf)
+        FfiConverterSequenceTypeWelcomeLocalModel.write(value.localModels, into: &buf)
         FfiConverterOptionTypeWelcomeChat.write(value.chat, into: &buf)
         FfiConverterOptionTypeWelcomeControl.write(value.control, into: &buf)
         FfiConverterBool.write(value.changes, into: &buf)
@@ -29250,6 +29274,96 @@ public func FfiConverterTypeWelcomeLayout_lift(_ buf: RustBuffer) throws -> Welc
 #endif
 @Sendable public func FfiConverterTypeWelcomeLayout_lower(_ value: WelcomeLayout) -> RustBuffer {
     return FfiConverterTypeWelcomeLayout.lower(value)
+}
+
+
+/**
+ * A model an installed OpenCode or pi runs on the person's own server
+ * (`local_models`; hako-protocol's `LaneLocalModel`).
+ */
+public struct WelcomeLocalModel: Equatable, Hashable {
+    /**
+     * The agent's id: `opencode` or `pi`.
+     */
+    public var agent: String
+    /**
+     * `provider/id`, as the agent's `--model` takes it.
+     */
+    public var model: String
+    /**
+     * The config's name for the model.
+     */
+    public var name: String
+    /**
+     * Whether its server answered when the bridge last looked.
+     */
+    public var up: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The agent's id: `opencode` or `pi`.
+         */agent: String, 
+        /**
+         * `provider/id`, as the agent's `--model` takes it.
+         */model: String, 
+        /**
+         * The config's name for the model.
+         */name: String, 
+        /**
+         * Whether its server answered when the bridge last looked.
+         */up: Bool) {
+        self.agent = agent
+        self.model = model
+        self.name = name
+        self.up = up
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeLocalModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeLocalModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeLocalModel {
+        return
+            try WelcomeLocalModel(
+                agent: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                up: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeLocalModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.agent, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.up, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeLocalModel_lift(_ buf: RustBuffer) throws -> WelcomeLocalModel {
+    return try FfiConverterTypeWelcomeLocalModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeLocalModel_lower(_ value: WelcomeLocalModel) -> RustBuffer {
+    return FfiConverterTypeWelcomeLocalModel.lower(value)
 }
 
 
@@ -43253,6 +43367,31 @@ fileprivate struct FfiConverterSequenceTypeWelcomeKeymapCommand: FfiConverterRus
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeWelcomeKeymapCommand.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeWelcomeLocalModel: FfiConverterRustBuffer {
+    typealias SwiftType = [WelcomeLocalModel]
+
+    public static func write(_ value: [WelcomeLocalModel], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeWelcomeLocalModel.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [WelcomeLocalModel] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [WelcomeLocalModel]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeWelcomeLocalModel.read(from: &buf))
         }
         return seq
     }
