@@ -6112,6 +6112,14 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func atPrompt(atPrompt: Bool)  -> QuickLaunchShown
     
     /**
+     * The line the shell's cursor is on, counted from the top of the
+     * scrollback, read after each frame; `own` when this device typed,
+     * pressed or launched moments ago. A move with neither ends the offer:
+     * the terminal is in use.
+     */
+    func cursorLine(line: UInt64, own: Bool)  -> QuickLaunchShown
+    
+    /**
      * Put away by a swipe down; it goes on hearing the line until
      * `restore` brings it back.
      */
@@ -6146,6 +6154,12 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func output()  -> QuickLaunchShown
     
     /**
+     * A full repaint at `columns` x `rows`: a new size measures the
+     * prompt's line afresh.
+     */
+    func repainted(columns: UInt32, rows: UInt32) 
+    
+    /**
      * Whether a dismissal put away an offer that hasn't ended, so a flick
      * up has something to bring back.
      */
@@ -6155,6 +6169,11 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
      * A flick up after a dismissal: shows again what the pane would show.
      */
     func restore()  -> QuickLaunchShown
+    
+    /**
+     * The scrollback was replaced, or left.
+     */
+    func scrollbackReplaced() 
     
     /**
      * A new list from the bridge; what is typed searches it at once. Read
@@ -6171,6 +6190,12 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
      * The typed line changed.
      */
     func typed(line: String)  -> QuickLaunchShown
+    
+    /**
+     * Whether the pane should go on reading `cursor_line`: the offer
+     * hasn't ended.
+     */
+    func watchesScreen()  -> Bool
     
 }
 /**
@@ -6269,6 +6294,23 @@ open func atPrompt(atPrompt: Bool) -> QuickLaunchShown  {
 }
     
     /**
+     * The line the shell's cursor is on, counted from the top of the
+     * scrollback, read after each frame; `own` when this device typed,
+     * pressed or launched moments ago. A move with neither ends the offer:
+     * the terminal is in use.
+     */
+open func cursorLine(line: UInt64, own: Bool) -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_cursor_line(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(line),
+        FfiConverterBool.lower(own),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Put away by a swipe down; it goes on hearing the line until
      * `restore` brings it back.
      */
@@ -6348,6 +6390,20 @@ open func output() -> QuickLaunchShown  {
 }
     
     /**
+     * A full repaint at `columns` x `rows`: a new size measures the
+     * prompt's line afresh.
+     */
+open func repainted(columns: UInt32, rows: UInt32)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_repainted(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(columns),
+        FfiConverterUInt32.lower(rows),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Whether a dismissal put away an offer that hasn't ended, so a flick
      * up has something to bring back.
      */
@@ -6370,6 +6426,17 @@ open func restore() -> QuickLaunchShown  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * The scrollback was replaced, or left.
+     */
+open func scrollbackReplaced()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_scrollback_replaced(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -6407,6 +6474,19 @@ open func typed(line: String) -> QuickLaunchShown  {
     uniffi_hako_core_fn_method_quicklaunch_typed(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(line),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether the pane should go on reading `cursor_line`: the offer
+     * hasn't ended.
+     */
+open func watchesScreen() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_watches_screen(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -50207,6 +50287,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_at_prompt() != 42763) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_quicklaunch_cursor_line() != 17544) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_quicklaunch_dismiss() != 13760) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -50225,10 +50308,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_output() != 21282) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_quicklaunch_repainted() != 29371) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_quicklaunch_restorable() != 54043) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_restore() != 14050) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_scrollback_replaced() != 37630) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_set_folders() != 38690) {
@@ -50238,6 +50327,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_typed() != 24044) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_watches_screen() != 15337) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_sidebarrows_archive_closing() != 24231) {
