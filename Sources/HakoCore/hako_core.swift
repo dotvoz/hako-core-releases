@@ -6112,7 +6112,8 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func atPrompt(atPrompt: Bool)  -> QuickLaunchShown
     
     /**
-     * Put away for this pane: a swipe down, or ✕.
+     * Put away by a swipe down; it goes on hearing the line until
+     * `restore` brings it back.
      */
     func dismiss()  -> QuickLaunchShown
     
@@ -6143,6 +6144,17 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
      * The pane printed what this device's typing didn't echo.
      */
     func output()  -> QuickLaunchShown
+    
+    /**
+     * Whether a dismissal put away an offer that hasn't ended, so a flick
+     * up has something to bring back.
+     */
+    func restorable()  -> Bool
+    
+    /**
+     * A flick up after a dismissal: shows again what the pane would show.
+     */
+    func restore()  -> QuickLaunchShown
     
     /**
      * A new list from the bridge; what is typed searches it at once. Read
@@ -6257,7 +6269,8 @@ open func atPrompt(atPrompt: Bool) -> QuickLaunchShown  {
 }
     
     /**
-     * Put away for this pane: a swipe down, or ✕.
+     * Put away by a swipe down; it goes on hearing the line until
+     * `restore` brings it back.
      */
 open func dismiss() -> QuickLaunchShown  {
     return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
@@ -6329,6 +6342,31 @@ open func output() -> QuickLaunchShown  {
     return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_quicklaunch_output(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a dismissal put away an offer that hasn't ended, so a flick
+     * up has something to bring back.
+     */
+open func restorable() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_restorable(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A flick up after a dismissal: shows again what the pane would show.
+     */
+open func restore() -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_restore(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -50169,7 +50207,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_at_prompt() != 42763) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_quicklaunch_dismiss() != 7420) {
+    if (uniffi_hako_core_checksum_method_quicklaunch_dismiss() != 13760) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_entered() != 39772) {
@@ -50185,6 +50223,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_output() != 21282) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_restorable() != 54043) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_restore() != 14050) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_set_folders() != 38690) {
