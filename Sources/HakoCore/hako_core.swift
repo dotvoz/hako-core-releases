@@ -6100,6 +6100,183 @@ public func FfiConverterTypePaneSkillCatalog_lift(_ handle: UInt64) throws -> Pa
 
 
 
+public protocol QuestionCarouselProtocol: AnyObject, Sendable {
+    
+    func observe(form: QuestionForm) 
+    
+    func pick(tab: Int64, option: Int64)  -> Bool
+    
+    func select(tab: Int64)  -> QuestionFormAnswer?
+    
+    func shown()  -> QuestionCarouselShown
+    
+    func submission()  -> [QuestionFormAnswer]
+    
+    func typeText(tab: Int64, text: String, cap: Int64) 
+    
+}
+open class QuestionCarousel: QuestionCarouselProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_questioncarousel(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_questioncarousel(handle, $0) }
+    }
+
+    
+
+    
+open func observe(form: QuestionForm)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_observe(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeQuestionForm_lower(form),uniffiCallStatus
+    )
+}
+}
+    
+open func pick(tab: Int64, option: Int64) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_pick(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(tab),
+        FfiConverterInt64.lower(option),uniffiCallStatus
+    )
+})
+}
+    
+open func select(tab: Int64) -> QuestionFormAnswer?  {
+    return try!  FfiConverterOptionTypeQuestionFormAnswer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_select(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(tab),uniffiCallStatus
+    )
+})
+}
+    
+open func shown() -> QuestionCarouselShown  {
+    return try!  FfiConverterTypeQuestionCarouselShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_shown(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func submission() -> [QuestionFormAnswer]  {
+    return try!  FfiConverterSequenceTypeQuestionFormAnswer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_submission(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func typeText(tab: Int64, text: String, cap: Int64)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_questioncarousel_type_text(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(tab),
+        FfiConverterString.lower(text),
+        FfiConverterInt64.lower(cap),uniffiCallStatus
+    )
+}
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionCarousel: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = QuestionCarousel
+
+    public static func lift(_ handle: UInt64) throws -> QuestionCarousel {
+        return QuestionCarousel(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: QuestionCarousel) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionCarousel {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: QuestionCarousel, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionCarousel_lift(_ handle: UInt64) throws -> QuestionCarousel {
+    return try FfiConverterTypeQuestionCarousel.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionCarousel_lower(_ value: QuestionCarousel) -> UInt64 {
+    return FfiConverterTypeQuestionCarousel.lower(value)
+}
+
+
+
+
+
+
 /**
  * One pane's quick launch.
  */
@@ -22402,22 +22579,24 @@ public struct PaneQuestion: Equatable, Hashable {
         var options: [QuestionOption]
         var selected: Count
         var submit: QuestionSubmit?
+        var form: QuestionForm?
         var occurrence: QuestionOccurrence?
         var takesTyping: Bool
 
-        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
+        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, form: QuestionForm?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
             self.paneId = paneId
             self.digest = digest
             self.text = text
             self.options = options
             self.selected = selected
             self.submit = submit
+            self.form = form
             self.occurrence = occurrence
             self.takesTyping = takesTyping
         }
 
         func copy() -> Storage {
-            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, occurrence: occurrence, takesTyping: takesTyping)
+            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, occurrence: occurrence, takesTyping: takesTyping)
         }
     }
 
@@ -22481,6 +22660,13 @@ public struct PaneQuestion: Equatable, Hashable {
             storage.submit = newValue
         }
     }
+    public var form: QuestionForm? {
+        get { storage.form }
+        set {
+            ensureUnique()
+            storage.form = newValue
+        }
+    }
     public var occurrence: QuestionOccurrence? {
         get { storage.occurrence }
         set {
@@ -22511,12 +22697,12 @@ public struct PaneQuestion: Equatable, Hashable {
          */selected: Count = 1, 
         /**
          * Present exactly on a multi-select.
-         */submit: QuestionSubmit? = nil, occurrence: QuestionOccurrence? = nil, 
+         */submit: QuestionSubmit? = nil, form: QuestionForm? = nil, occurrence: QuestionOccurrence? = nil, 
         /**
          * A field under the cursor takes words: a free-text prompt, or the
          * menu's "Type something." row selected.
          */takesTyping: Bool = false) {
-        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, occurrence: occurrence, takesTyping: takesTyping)
+        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, occurrence: occurrence, takesTyping: takesTyping)
     }
 
     public static func == (lhs: PaneQuestion, rhs: PaneQuestion) -> Bool {
@@ -22527,6 +22713,7 @@ public struct PaneQuestion: Equatable, Hashable {
             && lhs.storage.options == rhs.storage.options
             && lhs.storage.selected == rhs.storage.selected
             && lhs.storage.submit == rhs.storage.submit
+            && lhs.storage.form == rhs.storage.form
             && lhs.storage.occurrence == rhs.storage.occurrence
             && lhs.storage.takesTyping == rhs.storage.takesTyping
     }
@@ -22538,6 +22725,7 @@ public struct PaneQuestion: Equatable, Hashable {
         hasher.combine(storage.options)
         hasher.combine(storage.selected)
         hasher.combine(storage.submit)
+        hasher.combine(storage.form)
         hasher.combine(storage.occurrence)
         hasher.combine(storage.takesTyping)
     }
@@ -22560,6 +22748,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
                 options: FfiConverterSequenceTypeQuestionOption.read(from: &buf), 
                 selected: FfiConverterTypeCount.read(from: &buf), 
                 submit: FfiConverterOptionTypeQuestionSubmit.read(from: &buf), 
+                form: FfiConverterOptionTypeQuestionForm.read(from: &buf), 
                 occurrence: FfiConverterOptionTypeQuestionOccurrence.read(from: &buf), 
                 takesTyping: FfiConverterBool.read(from: &buf)
         )
@@ -22572,6 +22761,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
         FfiConverterSequenceTypeQuestionOption.write(value.options, into: &buf)
         FfiConverterTypeCount.write(value.selected, into: &buf)
         FfiConverterOptionTypeQuestionSubmit.write(value.submit, into: &buf)
+        FfiConverterOptionTypeQuestionForm.write(value.form, into: &buf)
         FfiConverterOptionTypeQuestionOccurrence.write(value.occurrence, into: &buf)
         FfiConverterBool.write(value.takesTyping, into: &buf)
     }
@@ -23546,6 +23736,332 @@ public func FfiConverterTypePullRequest_lift(_ buf: RustBuffer) throws -> PullRe
 #endif
 @Sendable public func FfiConverterTypePullRequest_lower(_ value: PullRequest) -> RustBuffer {
     return FfiConverterTypePullRequest.lower(value)
+}
+
+
+public struct QuestionCarouselShown: Equatable, Hashable {
+    public var digest: String
+    public var activeTab: Int64
+    public var tabs: [QuestionFormTab]
+    public var canSubmit: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(digest: String, activeTab: Int64, tabs: [QuestionFormTab], canSubmit: Bool) {
+        self.digest = digest
+        self.activeTab = activeTab
+        self.tabs = tabs
+        self.canSubmit = canSubmit
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuestionCarouselShown: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionCarouselShown: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionCarouselShown {
+        return
+            try QuestionCarouselShown(
+                digest: FfiConverterString.read(from: &buf), 
+                activeTab: FfiConverterInt64.read(from: &buf), 
+                tabs: FfiConverterSequenceTypeQuestionFormTab.read(from: &buf), 
+                canSubmit: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuestionCarouselShown, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.digest, into: &buf)
+        FfiConverterInt64.write(value.activeTab, into: &buf)
+        FfiConverterSequenceTypeQuestionFormTab.write(value.tabs, into: &buf)
+        FfiConverterBool.write(value.canSubmit, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionCarouselShown_lift(_ buf: RustBuffer) throws -> QuestionCarouselShown {
+    return try FfiConverterTypeQuestionCarouselShown.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionCarouselShown_lower(_ value: QuestionCarouselShown) -> RustBuffer {
+    return FfiConverterTypeQuestionCarouselShown.lower(value)
+}
+
+
+public struct QuestionForm: Equatable, Hashable {
+    public var digest: String
+    public var currentTab: Int64
+    public var submitTab: Int64
+    public var tabs: [QuestionFormTab]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(digest: String, currentTab: Int64, submitTab: Int64, tabs: [QuestionFormTab]) {
+        self.digest = digest
+        self.currentTab = currentTab
+        self.submitTab = submitTab
+        self.tabs = tabs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuestionForm: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionForm: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionForm {
+        return
+            try QuestionForm(
+                digest: FfiConverterString.read(from: &buf), 
+                currentTab: FfiConverterInt64.read(from: &buf), 
+                submitTab: FfiConverterInt64.read(from: &buf), 
+                tabs: FfiConverterSequenceTypeQuestionFormTab.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuestionForm, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.digest, into: &buf)
+        FfiConverterInt64.write(value.currentTab, into: &buf)
+        FfiConverterInt64.write(value.submitTab, into: &buf)
+        FfiConverterSequenceTypeQuestionFormTab.write(value.tabs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionForm_lift(_ buf: RustBuffer) throws -> QuestionForm {
+    return try FfiConverterTypeQuestionForm.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionForm_lower(_ value: QuestionForm) -> RustBuffer {
+    return FfiConverterTypeQuestionForm.lower(value)
+}
+
+
+public struct QuestionFormAnswer: Equatable, Hashable {
+    public var tab: Int64
+    public var options: [Int64]?
+    public var text: String?
+    public var tickOnly: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(tab: Int64, options: [Int64]?, text: String?, tickOnly: Bool) {
+        self.tab = tab
+        self.options = options
+        self.text = text
+        self.tickOnly = tickOnly
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuestionFormAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionFormAnswer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionFormAnswer {
+        return
+            try QuestionFormAnswer(
+                tab: FfiConverterInt64.read(from: &buf), 
+                options: FfiConverterOptionSequenceInt64.read(from: &buf), 
+                text: FfiConverterOptionString.read(from: &buf), 
+                tickOnly: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuestionFormAnswer, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.tab, into: &buf)
+        FfiConverterOptionSequenceInt64.write(value.options, into: &buf)
+        FfiConverterOptionString.write(value.text, into: &buf)
+        FfiConverterBool.write(value.tickOnly, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionFormAnswer_lift(_ buf: RustBuffer) throws -> QuestionFormAnswer {
+    return try FfiConverterTypeQuestionFormAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionFormAnswer_lower(_ value: QuestionFormAnswer) -> RustBuffer {
+    return FfiConverterTypeQuestionFormAnswer.lower(value)
+}
+
+
+public struct QuestionFormOption: Equatable, Hashable {
+    public var index: Int64
+    public var label: String
+    public var description: String?
+    public var freeText: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(index: Int64, label: String, description: String?, freeText: Bool) {
+        self.index = index
+        self.label = label
+        self.description = description
+        self.freeText = freeText
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuestionFormOption: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionFormOption: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionFormOption {
+        return
+            try QuestionFormOption(
+                index: FfiConverterInt64.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                freeText: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuestionFormOption, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.index, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterBool.write(value.freeText, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionFormOption_lift(_ buf: RustBuffer) throws -> QuestionFormOption {
+    return try FfiConverterTypeQuestionFormOption.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionFormOption_lower(_ value: QuestionFormOption) -> RustBuffer {
+    return FfiConverterTypeQuestionFormOption.lower(value)
+}
+
+
+public struct QuestionFormTab: Equatable, Hashable {
+    public var index: Int64
+    public var header: String
+    public var question: String?
+    public var options: [QuestionFormOption]
+    public var multiSelect: Bool
+    public var answered: Bool
+    public var picks: [Int64]?
+    public var answerText: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(index: Int64, header: String, question: String?, options: [QuestionFormOption], multiSelect: Bool, answered: Bool, picks: [Int64]?, answerText: String?) {
+        self.index = index
+        self.header = header
+        self.question = question
+        self.options = options
+        self.multiSelect = multiSelect
+        self.answered = answered
+        self.picks = picks
+        self.answerText = answerText
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension QuestionFormTab: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuestionFormTab: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuestionFormTab {
+        return
+            try QuestionFormTab(
+                index: FfiConverterInt64.read(from: &buf), 
+                header: FfiConverterString.read(from: &buf), 
+                question: FfiConverterOptionString.read(from: &buf), 
+                options: FfiConverterSequenceTypeQuestionFormOption.read(from: &buf), 
+                multiSelect: FfiConverterBool.read(from: &buf), 
+                answered: FfiConverterBool.read(from: &buf), 
+                picks: FfiConverterOptionSequenceInt64.read(from: &buf), 
+                answerText: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: QuestionFormTab, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.index, into: &buf)
+        FfiConverterString.write(value.header, into: &buf)
+        FfiConverterOptionString.write(value.question, into: &buf)
+        FfiConverterSequenceTypeQuestionFormOption.write(value.options, into: &buf)
+        FfiConverterBool.write(value.multiSelect, into: &buf)
+        FfiConverterBool.write(value.answered, into: &buf)
+        FfiConverterOptionSequenceInt64.write(value.picks, into: &buf)
+        FfiConverterOptionString.write(value.answerText, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuestionFormTab_lift(_ buf: RustBuffer) throws -> QuestionFormTab {
+    return try FfiConverterTypeQuestionFormTab.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuestionFormTab_lower(_ value: QuestionFormTab) -> RustBuffer {
+    return FfiConverterTypeQuestionFormTab.lower(value)
 }
 
 
@@ -29488,14 +30004,16 @@ public struct WelcomeAnswer: Equatable, Hashable {
     public var optionsCap: Int64?
     public var version: Int64?
     public var select: Bool
+    public var form: Bool
     public var textCap: Int64?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(optionsCap: Int64? = nil, version: Int64? = nil, select: Bool = false, textCap: Int64? = nil) {
+    public init(optionsCap: Int64? = nil, version: Int64? = nil, select: Bool = false, form: Bool = false, textCap: Int64? = nil) {
         self.optionsCap = optionsCap
         self.version = version
         self.select = select
+        self.form = form
         self.textCap = textCap
     }
 
@@ -29518,6 +30036,7 @@ public struct FfiConverterTypeWelcomeAnswer: FfiConverterRustBuffer {
                 optionsCap: FfiConverterOptionInt64.read(from: &buf), 
                 version: FfiConverterOptionInt64.read(from: &buf), 
                 select: FfiConverterBool.read(from: &buf), 
+                form: FfiConverterBool.read(from: &buf), 
                 textCap: FfiConverterOptionInt64.read(from: &buf)
         )
     }
@@ -29526,6 +30045,7 @@ public struct FfiConverterTypeWelcomeAnswer: FfiConverterRustBuffer {
         FfiConverterOptionInt64.write(value.optionsCap, into: &buf)
         FfiConverterOptionInt64.write(value.version, into: &buf)
         FfiConverterBool.write(value.select, into: &buf)
+        FfiConverterBool.write(value.form, into: &buf)
         FfiConverterOptionInt64.write(value.textCap, into: &buf)
     }
 }
@@ -39550,6 +40070,30 @@ fileprivate struct FfiConverterOptionTypeMacSnapshot: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeQuestionCarousel: FfiConverterRustBuffer {
+    typealias SwiftType = QuestionCarousel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeQuestionCarousel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeQuestionCarousel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeAgentSession: FfiConverterRustBuffer {
     typealias SwiftType = AgentSession?
 
@@ -40990,6 +41534,54 @@ fileprivate struct FfiConverterOptionTypePullRequest: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeQuestionForm: FfiConverterRustBuffer {
+    typealias SwiftType = QuestionForm?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeQuestionForm.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeQuestionForm.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeQuestionFormAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = QuestionFormAnswer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeQuestionFormAnswer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeQuestionFormAnswer.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeQuestionOccurrence: FfiConverterRustBuffer {
     typealias SwiftType = QuestionOccurrence?
 
@@ -42350,6 +42942,30 @@ fileprivate struct FfiConverterOptionTypeTitleLock: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeTitleLock.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionSequenceInt64: FfiConverterRustBuffer {
+    typealias SwiftType = [Int64]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterSequenceInt64.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterSequenceInt64.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -44417,6 +45033,81 @@ fileprivate struct FfiConverterSequenceTypePullRequest: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePullRequest.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeQuestionFormAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = [QuestionFormAnswer]
+
+    public static func write(_ value: [QuestionFormAnswer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuestionFormAnswer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuestionFormAnswer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuestionFormAnswer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuestionFormAnswer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeQuestionFormOption: FfiConverterRustBuffer {
+    typealias SwiftType = [QuestionFormOption]
+
+    public static func write(_ value: [QuestionFormOption], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuestionFormOption.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuestionFormOption] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuestionFormOption]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuestionFormOption.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeQuestionFormTab: FfiConverterRustBuffer {
+    typealias SwiftType = [QuestionFormTab]
+
+    public static func write(_ value: [QuestionFormTab], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeQuestionFormTab.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [QuestionFormTab] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [QuestionFormTab]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeQuestionFormTab.read(from: &buf))
         }
         return seq
     }
@@ -47924,6 +48615,14 @@ public func paneSkillToken(draft: String) -> String?  {
     )
 })
 }
+public func questionCarousel(form: QuestionForm) -> QuestionCarousel?  {
+    return try!  FfiConverterOptionTypeQuestionCarousel.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_question_carousel(
+        FfiConverterTypeQuestionForm_lower(form),uniffiCallStatus
+    )
+})
+}
 /**
  * The part of an agent's terminal title that names its task, or none when
  * none of it does.
@@ -49621,6 +50320,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_pane_skill_token() != 44179) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_question_carousel() != 33655) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_agent_title() != 34905) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -50282,6 +50984,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_paneskillcatalog_row_named() != 2266) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_observe() != 46949) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_pick() != 46151) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_select() != 31518) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_shown() != 21228) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_submission() != 41790) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_questioncarousel_type_text() != 9874) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_at_prompt() != 42763) {
