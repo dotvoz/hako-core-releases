@@ -9196,28 +9196,36 @@ public func FfiConverterTypeChatLineEdit_lift(_ buf: RustBuffer) throws -> ChatL
 
 
 /**
- * A link worth more than its address: a pull request or a share.
+ * A link worth more than its address: a pull request, a share, or a
+ * herdr pane the agent names by its id.
  */
 public struct ChatLinkChip: Equatable, Hashable {
     /**
-     * `pr` or `share`.
+     * `pr`, `share` or `pane`.
      */
     public var kind: String
+    /**
+     * What it opens. For a `pane`, its herdr id (`wHR:p2Q`), written as a
+     * whole word or a whole code span: the app looks it up on the Mac the
+     * chat belongs to, never another, and draws and opens it as that pane
+     * stands (open, in Recently Closed, or gone).
+     */
     public var url: String
     /**
-     * A pull request's `owner/name` and number.
+     * A pull request's `owner/name` and number; `""` and 0 otherwise.
      */
     public var repo: String
     public var number: UInt64
     /**
      * A pull request's state (`open`, `draft`, `merged`, `closed`, `""`
-     * while unknown) and Octicon; `""` for a share.
+     * while unknown) and Octicon; `""` for a share or a pane.
      */
     public var state: String
     public var icon: String
     /**
      * A pull request's title as a call gave it, or a share's as the
-     * link's words; `""` when unknown.
+     * link's words; `""` when unknown, and always for a pane, whose title
+     * the app knows.
      */
     public var title: String
 
@@ -9225,18 +9233,25 @@ public struct ChatLinkChip: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `pr` or `share`.
-         */kind: String, url: String, 
+         * `pr`, `share` or `pane`.
+         */kind: String, 
         /**
-         * A pull request's `owner/name` and number.
+         * What it opens. For a `pane`, its herdr id (`wHR:p2Q`), written as a
+         * whole word or a whole code span: the app looks it up on the Mac the
+         * chat belongs to, never another, and draws and opens it as that pane
+         * stands (open, in Recently Closed, or gone).
+         */url: String, 
+        /**
+         * A pull request's `owner/name` and number; `""` and 0 otherwise.
          */repo: String, number: UInt64, 
         /**
          * A pull request's state (`open`, `draft`, `merged`, `closed`, `""`
-         * while unknown) and Octicon; `""` for a share.
+         * while unknown) and Octicon; `""` for a share or a pane.
          */state: String, icon: String, 
         /**
          * A pull request's title as a call gave it, or a share's as the
-         * link's words; `""` when unknown.
+         * link's words; `""` when unknown, and always for a pane, whose title
+         * the app knows.
          */title: String) {
         self.kind = kind
         self.url = url
@@ -21749,6 +21764,10 @@ public struct PaneHit: Equatable, Hashable {
     public var url: String?
     public var filePath: String?
     /**
+     * A herdr pane id under the cell.
+     */
+    public var pane: PaneIdSpan?
+    /**
      * The paths the cell could be on this computer, in the order to try
      * them; the first that exists is the one. Empty unless the query asked.
      */
@@ -21773,6 +21792,9 @@ public struct PaneHit: Equatable, Hashable {
     // declare one manually.
     public init(command: PaneHitCommand?, url: String?, filePath: String?, 
         /**
+         * A herdr pane id under the cell.
+         */pane: PaneIdSpan?, 
+        /**
          * The paths the cell could be on this computer, in the order to try
          * them; the first that exists is the one. Empty unless the query asked.
          */localPaths: [String], 
@@ -21788,6 +21810,7 @@ public struct PaneHit: Equatable, Hashable {
         self.command = command
         self.url = url
         self.filePath = filePath
+        self.pane = pane
         self.localPaths = localPaths
         self.nameCandidates = nameCandidates
         self.imageLink = imageLink
@@ -21816,6 +21839,7 @@ public struct FfiConverterTypePaneHit: FfiConverterRustBuffer {
                 command: FfiConverterOptionTypePaneHitCommand.read(from: &buf), 
                 url: FfiConverterOptionString.read(from: &buf), 
                 filePath: FfiConverterOptionString.read(from: &buf), 
+                pane: FfiConverterOptionTypePaneIdSpan.read(from: &buf), 
                 localPaths: FfiConverterSequenceString.read(from: &buf), 
                 nameCandidates: FfiConverterOptionSequenceString.read(from: &buf), 
                 imageLink: FfiConverterOptionTypePaneImageLink.read(from: &buf), 
@@ -21830,6 +21854,7 @@ public struct FfiConverterTypePaneHit: FfiConverterRustBuffer {
         FfiConverterOptionTypePaneHitCommand.write(value.command, into: &buf)
         FfiConverterOptionString.write(value.url, into: &buf)
         FfiConverterOptionString.write(value.filePath, into: &buf)
+        FfiConverterOptionTypePaneIdSpan.write(value.pane, into: &buf)
         FfiConverterSequenceString.write(value.localPaths, into: &buf)
         FfiConverterOptionSequenceString.write(value.nameCandidates, into: &buf)
         FfiConverterOptionTypePaneImageLink.write(value.imageLink, into: &buf)
@@ -21996,6 +22021,68 @@ public func FfiConverterTypePaneHitQuery_lift(_ buf: RustBuffer) throws -> PaneH
 #endif
 @Sendable public func FfiConverterTypePaneHitQuery_lower(_ value: PaneHitQuery) -> RustBuffer {
     return FfiConverterTypePaneHitQuery.lower(value)
+}
+
+
+/**
+ * A herdr pane id under a cell, and the columns it covers on that row,
+ * 1-based, `end_col` one past its last.
+ */
+public struct PaneIdSpan: Equatable, Hashable {
+    public var id: String
+    public var startCol: UInt32
+    public var endCol: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, startCol: UInt32, endCol: UInt32) {
+        self.id = id
+        self.startCol = startCol
+        self.endCol = endCol
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneIdSpan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneIdSpan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneIdSpan {
+        return
+            try PaneIdSpan(
+                id: FfiConverterString.read(from: &buf), 
+                startCol: FfiConverterUInt32.read(from: &buf), 
+                endCol: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneIdSpan, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterUInt32.write(value.startCol, into: &buf)
+        FfiConverterUInt32.write(value.endCol, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneIdSpan_lift(_ buf: RustBuffer) throws -> PaneIdSpan {
+    return try FfiConverterTypePaneIdSpan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneIdSpan_lower(_ value: PaneIdSpan) -> RustBuffer {
+    return FfiConverterTypePaneIdSpan.lower(value)
 }
 
 
@@ -37930,6 +38017,14 @@ public enum PaneTap: Equatable, Hashable {
     case file(path: String
     )
     /**
+     * A herdr pane named by its id (`wHR:p2Q`) as a whole word, and the
+     * columns it covers on the tapped row, 1-based, `end_col` one past
+     * its last, for the app to underline. The app looks the id up on the
+     * pane's own Mac.
+     */
+    case pane(id: String, startCol: UInt32, endCol: UInt32
+    )
+    /**
      * A raster named without its folder, as the places it could be.
      */
     case namedImage(paths: [String]
@@ -37966,10 +38061,13 @@ public struct FfiConverterTypePaneTap: FfiConverterRustBuffer {
         case 2: return .file(path: try FfiConverterString.read(from: &buf)
         )
         
-        case 3: return .namedImage(paths: try FfiConverterSequenceString.read(from: &buf)
+        case 3: return .pane(id: try FfiConverterString.read(from: &buf), startCol: try FfiConverterUInt32.read(from: &buf), endCol: try FfiConverterUInt32.read(from: &buf)
         )
         
-        case 4: return .skill(invocation: try FfiConverterString.read(from: &buf)
+        case 4: return .namedImage(paths: try FfiConverterSequenceString.read(from: &buf)
+        )
+        
+        case 5: return .skill(invocation: try FfiConverterString.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -37990,13 +38088,20 @@ public struct FfiConverterTypePaneTap: FfiConverterRustBuffer {
             FfiConverterString.write(path, into: &buf)
             
         
-        case let .namedImage(paths):
+        case let .pane(id,startCol,endCol):
             writeInt(&buf, Int32(3))
+            FfiConverterString.write(id, into: &buf)
+            FfiConverterUInt32.write(startCol, into: &buf)
+            FfiConverterUInt32.write(endCol, into: &buf)
+            
+        
+        case let .namedImage(paths):
+            writeInt(&buf, Int32(4))
             FfiConverterSequenceString.write(paths, into: &buf)
             
         
         case let .skill(invocation):
-            writeInt(&buf, Int32(4))
+            writeInt(&buf, Int32(5))
             FfiConverterString.write(invocation, into: &buf)
             
         }
@@ -41334,6 +41439,30 @@ fileprivate struct FfiConverterOptionTypePaneGit: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePaneGit.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePaneIdSpan: FfiConverterRustBuffer {
+    typealias SwiftType = PaneIdSpan?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePaneIdSpan.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePaneIdSpan.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
