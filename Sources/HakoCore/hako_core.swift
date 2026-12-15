@@ -8790,6 +8790,11 @@ public struct ChatBlock: Equatable, Hashable {
     public var lang: String
     public var code: String
     public var table: [ChatTableRow]
+    /**
+     * A table's columns' alignment, one per column; empty for any other
+     * block.
+     */
+    public var align: [ChatAlign]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8808,7 +8813,11 @@ public struct ChatBlock: Equatable, Hashable {
          */quote: UInt32, 
         /**
          * A code block's language and text.
-         */lang: String, code: String, table: [ChatTableRow]) {
+         */lang: String, code: String, table: [ChatTableRow], 
+        /**
+         * A table's columns' alignment, one per column; empty for any other
+         * block.
+         */align: [ChatAlign] = []) {
         self.kind = kind
         self.runs = runs
         self.level = level
@@ -8818,6 +8827,7 @@ public struct ChatBlock: Equatable, Hashable {
         self.lang = lang
         self.code = code
         self.table = table
+        self.align = align
     }
 
     
@@ -8844,7 +8854,8 @@ public struct FfiConverterTypeChatBlock: FfiConverterRustBuffer {
                 quote: FfiConverterUInt32.read(from: &buf), 
                 lang: FfiConverterString.read(from: &buf), 
                 code: FfiConverterString.read(from: &buf), 
-                table: FfiConverterSequenceTypeChatTableRow.read(from: &buf)
+                table: FfiConverterSequenceTypeChatTableRow.read(from: &buf), 
+                align: FfiConverterSequenceTypeChatAlign.read(from: &buf)
         )
     }
 
@@ -8858,6 +8869,7 @@ public struct FfiConverterTypeChatBlock: FfiConverterRustBuffer {
         FfiConverterString.write(value.lang, into: &buf)
         FfiConverterString.write(value.code, into: &buf)
         FfiConverterSequenceTypeChatTableRow.write(value.table, into: &buf)
+        FfiConverterSequenceTypeChatAlign.write(value.align, into: &buf)
     }
 }
 
@@ -32383,6 +32395,90 @@ public func FfiConverterTypeCauseTone_lift(_ buf: RustBuffer) throws -> CauseTon
 
 
 /**
+ * How a table's column lines up its cells, as its delimiter row says
+ * (`:---`, `:---:`, `---:`); `None` for a plain `---`, drawn leading.
+ */
+
+public enum ChatAlign: Equatable, Hashable {
+    
+    case none
+    case left
+    case center
+    case right
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatAlign: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatAlign: FfiConverterRustBuffer {
+    typealias SwiftType = ChatAlign
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatAlign {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .none
+        
+        case 2: return .left
+        
+        case 3: return .center
+        
+        case 4: return .right
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatAlign, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .none:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .left:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .center:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .right:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatAlign_lift(_ buf: RustBuffer) throws -> ChatAlign {
+    return try FfiConverterTypeChatAlign.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatAlign_lower(_ value: ChatAlign) -> RustBuffer {
+    return FfiConverterTypeChatAlign.lower(value)
+}
+
+
+
+/**
  * What a block is.
  */
 
@@ -46044,6 +46140,31 @@ fileprivate struct FfiConverterSequenceTypeWorkspaceHead: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeWorkspaceHead.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatAlign: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatAlign]
+
+    public static func write(_ value: [ChatAlign], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatAlign.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatAlign] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatAlign]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatAlign.read(from: &buf))
         }
         return seq
     }
