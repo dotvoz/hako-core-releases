@@ -10148,13 +10148,22 @@ public struct ChatRun: Equatable, Hashable {
      * A link (or `#123`) to draw as a chip that opens its `url`.
      */
     public var chip: ChatLinkChip?
+    /**
+     * What a tap on the words opens, read as a tap on them in a pane is:
+     * a file, a picture or a command. `None` for words that name none.
+     */
+    public var refers: ChatRefers?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(text: String, bold: Bool, italic: Bool, code: Bool, strike: Bool, link: String?, 
         /**
          * A link (or `#123`) to draw as a chip that opens its `url`.
-         */chip: ChatLinkChip?) {
+         */chip: ChatLinkChip?, 
+        /**
+         * What a tap on the words opens, read as a tap on them in a pane is:
+         * a file, a picture or a command. `None` for words that name none.
+         */refers: ChatRefers? = nil) {
         self.text = text
         self.bold = bold
         self.italic = italic
@@ -10162,6 +10171,7 @@ public struct ChatRun: Equatable, Hashable {
         self.strike = strike
         self.link = link
         self.chip = chip
+        self.refers = refers
     }
 
     
@@ -10186,7 +10196,8 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
                 code: FfiConverterBool.read(from: &buf), 
                 strike: FfiConverterBool.read(from: &buf), 
                 link: FfiConverterOptionString.read(from: &buf), 
-                chip: FfiConverterOptionTypeChatLinkChip.read(from: &buf)
+                chip: FfiConverterOptionTypeChatLinkChip.read(from: &buf), 
+                refers: FfiConverterOptionTypeChatRefers.read(from: &buf)
         )
     }
 
@@ -10198,6 +10209,7 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
         FfiConverterBool.write(value.strike, into: &buf)
         FfiConverterOptionString.write(value.link, into: &buf)
         FfiConverterOptionTypeChatLinkChip.write(value.chip, into: &buf)
+        FfiConverterOptionTypeChatRefers.write(value.refers, into: &buf)
     }
 }
 
@@ -32544,6 +32556,102 @@ public func FfiConverterTypeChatPlanStatus_lift(_ buf: RustBuffer) throws -> Cha
 
 
 /**
+ * What a run's words name for a tap to open.
+ */
+
+public enum ChatRefers: Equatable, Hashable {
+    
+    /**
+     * A file by its whole path (absolute or `~/`), its citation dropped.
+     */
+    case file(path: String
+    )
+    /**
+     * A picture: its whole path, or its name without a folder, which the
+     * app looks for as it does a name a code span holds.
+     */
+    case image(name: String
+    )
+    /**
+     * A command the agent means you to type (`! command`), its bang off:
+     * the app offers it to run.
+     */
+    case command(command: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatRefers: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatRefers: FfiConverterRustBuffer {
+    typealias SwiftType = ChatRefers
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatRefers {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .file(path: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .image(name: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 3: return .command(command: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatRefers, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .file(path):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(path, into: &buf)
+            
+        
+        case let .image(name):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(name, into: &buf)
+            
+        
+        case let .command(command):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(command, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatRefers_lift(_ buf: RustBuffer) throws -> ChatRefers {
+    return try FfiConverterTypeChatRefers.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatRefers_lower(_ value: ChatRefers) -> RustBuffer {
+    return FfiConverterTypeChatRefers.lower(value)
+}
+
+
+
+/**
  * What a row is.
  */
 
@@ -42591,6 +42699,30 @@ fileprivate struct FfiConverterOptionTypeWorkspaceProject: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeWorkspaceProject.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatRefers: FfiConverterRustBuffer {
+    typealias SwiftType = ChatRefers?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatRefers.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatRefers.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
