@@ -11183,6 +11183,12 @@ public struct ComputerExtension: Equatable, Hashable {
     public var stateWord: String
     public var failing: Bool
     public var cpuText: String?
+    /**
+     * What it may do with a device's dictation (bridge 0.580.0); only
+     * when the welcome's snapshot carries `dictation`, and `None` for one
+     * that does neither.
+     */
+    public var dictation: ExtensionDictation?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -11192,7 +11198,12 @@ public struct ComputerExtension: Equatable, Hashable {
          */lastUpdate: Double?, lastError: String?, lastErrorAt: Double?, cpuPercent: Double, settings: [ExtensionSetting], facts: [FactDeclaration], actions: [ExtensionAction], 
         /**
          * `Running`, `Failed`, `Off`, …
-         */stateWord: String, failing: Bool, cpuText: String?) {
+         */stateWord: String, failing: Bool, cpuText: String?, 
+        /**
+         * What it may do with a device's dictation (bridge 0.580.0); only
+         * when the welcome's snapshot carries `dictation`, and `None` for one
+         * that does neither.
+         */dictation: ExtensionDictation? = nil) {
         self.id = id
         self.name = name
         self.version = version
@@ -11211,6 +11222,7 @@ public struct ComputerExtension: Equatable, Hashable {
         self.stateWord = stateWord
         self.failing = failing
         self.cpuText = cpuText
+        self.dictation = dictation
     }
 
     
@@ -11246,7 +11258,8 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
                 actions: FfiConverterSequenceTypeExtensionAction.read(from: &buf), 
                 stateWord: FfiConverterString.read(from: &buf), 
                 failing: FfiConverterBool.read(from: &buf), 
-                cpuText: FfiConverterOptionString.read(from: &buf)
+                cpuText: FfiConverterOptionString.read(from: &buf), 
+                dictation: FfiConverterOptionTypeExtensionDictation.read(from: &buf)
         )
     }
 
@@ -11269,6 +11282,7 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
         FfiConverterString.write(value.stateWord, into: &buf)
         FfiConverterBool.write(value.failing, into: &buf)
         FfiConverterOptionString.write(value.cpuText, into: &buf)
+        FfiConverterOptionTypeExtensionDictation.write(value.dictation, into: &buf)
     }
 }
 
@@ -13476,6 +13490,97 @@ public func FfiConverterTypeExtensionAction_lift(_ buf: RustBuffer) throws -> Ex
 #endif
 @Sendable public func FfiConverterTypeExtensionAction_lower(_ value: ExtensionAction) -> RustBuffer {
     return FfiConverterTypeExtensionAction.lower(value)
+}
+
+
+/**
+ * An extension's `dictation` (bridge 0.580.0).
+ */
+public struct ExtensionDictation: Equatable, Hashable {
+    /**
+     * It supplies prompt words, which reach a device merged per pane.
+     */
+    public var terms: Bool
+    /**
+     * It would hear corrections once granted: offer the grant's switch
+     * only then.
+     */
+    public var corrections: Bool
+    /**
+     * The transcription-reply headers it is handed with each correction.
+     */
+    public var replyHeaders: [String]
+    /**
+     * A person granted it corrections.
+     */
+    public var correctionsGranted: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * It supplies prompt words, which reach a device merged per pane.
+         */terms: Bool = false, 
+        /**
+         * It would hear corrections once granted: offer the grant's switch
+         * only then.
+         */corrections: Bool = false, 
+        /**
+         * The transcription-reply headers it is handed with each correction.
+         */replyHeaders: [String] = [], 
+        /**
+         * A person granted it corrections.
+         */correctionsGranted: Bool = false) {
+        self.terms = terms
+        self.corrections = corrections
+        self.replyHeaders = replyHeaders
+        self.correctionsGranted = correctionsGranted
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionDictation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionDictation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionDictation {
+        return
+            try ExtensionDictation(
+                terms: FfiConverterBool.read(from: &buf), 
+                corrections: FfiConverterBool.read(from: &buf), 
+                replyHeaders: FfiConverterSequenceString.read(from: &buf), 
+                correctionsGranted: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionDictation, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.terms, into: &buf)
+        FfiConverterBool.write(value.corrections, into: &buf)
+        FfiConverterSequenceString.write(value.replyHeaders, into: &buf)
+        FfiConverterBool.write(value.correctionsGranted, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionDictation_lift(_ buf: RustBuffer) throws -> ExtensionDictation {
+    return try FfiConverterTypeExtensionDictation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionDictation_lower(_ value: ExtensionDictation) -> RustBuffer {
+    return FfiConverterTypeExtensionDictation.lower(value)
 }
 
 
@@ -18338,6 +18443,11 @@ public struct LaneWelcome: Equatable, Hashable {
     public var reads: Bool
     public var decorations: WelcomeDecorations?
     public var extensions: WelcomeExtensions?
+    /**
+     * `dictation`: the limits of a dictation the extensions help with
+     * (bridge 0.580.0); `None` from a bridge that states none.
+     */
+    public var dictation: WelcomeDictation?
     public var promptIndex: Bool
     public var shellBlocks: Bool
     /**
@@ -18440,7 +18550,11 @@ public struct LaneWelcome: Equatable, Hashable {
         /**
          * `project.names`: smart project names (`name_auto`, `platform`,
          * `project_icons`' `names`, `smart_name`).
-         */projectNames: Bool = false, recheck: Bool = false, departed: Bool = false, looks: Bool = false, reads: Bool = false, decorations: WelcomeDecorations? = nil, extensions: WelcomeExtensions? = nil, promptIndex: Bool = false, shellBlocks: Bool = false, 
+         */projectNames: Bool = false, recheck: Bool = false, departed: Bool = false, looks: Bool = false, reads: Bool = false, decorations: WelcomeDecorations? = nil, extensions: WelcomeExtensions? = nil, 
+        /**
+         * `dictation`: the limits of a dictation the extensions help with
+         * (bridge 0.580.0); `None` from a bridge that states none.
+         */dictation: WelcomeDictation? = nil, promptIndex: Bool = false, shellBlocks: Bool = false, 
         /**
          * `installed_agents`: the agents whose programs the computer has
          * (bridge 0.549.0); `None` when the bridge doesn't say.
@@ -18519,6 +18633,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.reads = reads
         self.decorations = decorations
         self.extensions = extensions
+        self.dictation = dictation
         self.promptIndex = promptIndex
         self.shellBlocks = shellBlocks
         self.installedAgents = installedAgents
@@ -18608,6 +18723,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 reads: FfiConverterBool.read(from: &buf), 
                 decorations: FfiConverterOptionTypeWelcomeDecorations.read(from: &buf), 
                 extensions: FfiConverterOptionTypeWelcomeExtensions.read(from: &buf), 
+                dictation: FfiConverterOptionTypeWelcomeDictation.read(from: &buf), 
                 promptIndex: FfiConverterBool.read(from: &buf), 
                 shellBlocks: FfiConverterBool.read(from: &buf), 
                 installedAgents: FfiConverterOptionSequenceString.read(from: &buf), 
@@ -18683,6 +18799,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.reads, into: &buf)
         FfiConverterOptionTypeWelcomeDecorations.write(value.decorations, into: &buf)
         FfiConverterOptionTypeWelcomeExtensions.write(value.extensions, into: &buf)
+        FfiConverterOptionTypeWelcomeDictation.write(value.dictation, into: &buf)
         FfiConverterBool.write(value.promptIndex, into: &buf)
         FfiConverterBool.write(value.shellBlocks, into: &buf)
         FfiConverterOptionSequenceString.write(value.installedAgents, into: &buf)
@@ -21269,8 +21386,9 @@ public struct PaneDecorations: Equatable, Hashable {
         var actions: [DecorationAction]
         var facts: [PaneFact]
         var notices: [PaneNotice]
+        var dictationTerms: [String]
 
-        init(badges: [Badge], mark: PaneMark?, marks: [PaneMark], details: [DetailSection], actions: [DecorationAction], facts: [PaneFact], notices: [PaneNotice]) {
+        init(badges: [Badge], mark: PaneMark?, marks: [PaneMark], details: [DetailSection], actions: [DecorationAction], facts: [PaneFact], notices: [PaneNotice], dictationTerms: [String]) {
             self.badges = badges
             self.mark = mark
             self.marks = marks
@@ -21278,10 +21396,11 @@ public struct PaneDecorations: Equatable, Hashable {
             self.actions = actions
             self.facts = facts
             self.notices = notices
+            self.dictationTerms = dictationTerms
         }
 
         func copy() -> Storage {
-            Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices)
+            Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, dictationTerms: dictationTerms)
         }
     }
 
@@ -21349,6 +21468,18 @@ public struct PaneDecorations: Equatable, Hashable {
             storage.notices = newValue
         }
     }
+    /**
+     * The words a dictation into the pane may carry in its prompt, most
+     * useful first (bridge 0.580.0); only when the welcome's snapshot
+     * carries `dictation`.
+     */
+    public var dictationTerms: [String] {
+        get { storage.dictationTerms }
+        set {
+            ensureUnique()
+            storage.dictationTerms = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -21358,8 +21489,13 @@ public struct PaneDecorations: Equatable, Hashable {
          */mark: PaneMark? = nil, 
         /**
          * The marks behind it, newest first.
-         */marks: [PaneMark] = [], details: [DetailSection] = [], actions: [DecorationAction] = [], facts: [PaneFact] = [], notices: [PaneNotice] = []) {
-        self.storage = Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices)
+         */marks: [PaneMark] = [], details: [DetailSection] = [], actions: [DecorationAction] = [], facts: [PaneFact] = [], notices: [PaneNotice] = [], 
+        /**
+         * The words a dictation into the pane may carry in its prompt, most
+         * useful first (bridge 0.580.0); only when the welcome's snapshot
+         * carries `dictation`.
+         */dictationTerms: [String] = []) {
+        self.storage = Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, dictationTerms: dictationTerms)
     }
 
     public static func == (lhs: PaneDecorations, rhs: PaneDecorations) -> Bool {
@@ -21371,6 +21507,7 @@ public struct PaneDecorations: Equatable, Hashable {
             && lhs.storage.actions == rhs.storage.actions
             && lhs.storage.facts == rhs.storage.facts
             && lhs.storage.notices == rhs.storage.notices
+            && lhs.storage.dictationTerms == rhs.storage.dictationTerms
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -21381,6 +21518,7 @@ public struct PaneDecorations: Equatable, Hashable {
         hasher.combine(storage.actions)
         hasher.combine(storage.facts)
         hasher.combine(storage.notices)
+        hasher.combine(storage.dictationTerms)
     }
 }
 
@@ -21401,7 +21539,8 @@ public struct FfiConverterTypePaneDecorations: FfiConverterRustBuffer {
                 details: FfiConverterSequenceTypeDetailSection.read(from: &buf), 
                 actions: FfiConverterSequenceTypeDecorationAction.read(from: &buf), 
                 facts: FfiConverterSequenceTypePaneFact.read(from: &buf), 
-                notices: FfiConverterSequenceTypePaneNotice.read(from: &buf)
+                notices: FfiConverterSequenceTypePaneNotice.read(from: &buf), 
+                dictationTerms: FfiConverterSequenceString.read(from: &buf)
         )
     }
 
@@ -21413,6 +21552,7 @@ public struct FfiConverterTypePaneDecorations: FfiConverterRustBuffer {
         FfiConverterSequenceTypeDecorationAction.write(value.actions, into: &buf)
         FfiConverterSequenceTypePaneFact.write(value.facts, into: &buf)
         FfiConverterSequenceTypePaneNotice.write(value.notices, into: &buf)
+        FfiConverterSequenceString.write(value.dictationTerms, into: &buf)
     }
 }
 
@@ -30647,6 +30787,194 @@ public func FfiConverterTypeWelcomeDecorations_lift(_ buf: RustBuffer) throws ->
 #endif
 @Sendable public func FfiConverterTypeWelcomeDecorations_lower(_ value: WelcomeDecorations) -> RustBuffer {
     return FfiConverterTypeWelcomeDecorations.lower(value)
+}
+
+
+/**
+ * The welcome's `dictation` block (bridge 0.580.0, hako-bridge's lane.md,
+ * "Dictation on the lane").
+ */
+public struct WelcomeDictation: Equatable, Hashable {
+    /**
+     * What a pane's dictation terms hold at most.
+     */
+    public var terms: WelcomeDictationTerms?
+    /**
+     * What one `dictation_correction` may hold. `None` from a bridge that
+     * hands corrections to no extension: a device sends it none.
+     */
+    public var corrections: WelcomeDictationCorrections?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What a pane's dictation terms hold at most.
+         */terms: WelcomeDictationTerms? = nil, 
+        /**
+         * What one `dictation_correction` may hold. `None` from a bridge that
+         * hands corrections to no extension: a device sends it none.
+         */corrections: WelcomeDictationCorrections? = nil) {
+        self.terms = terms
+        self.corrections = corrections
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeDictation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeDictation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeDictation {
+        return
+            try WelcomeDictation(
+                terms: FfiConverterOptionTypeWelcomeDictationTerms.read(from: &buf), 
+                corrections: FfiConverterOptionTypeWelcomeDictationCorrections.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeDictation, into buf: inout [UInt8]) {
+        FfiConverterOptionTypeWelcomeDictationTerms.write(value.terms, into: &buf)
+        FfiConverterOptionTypeWelcomeDictationCorrections.write(value.corrections, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeDictation_lift(_ buf: RustBuffer) throws -> WelcomeDictation {
+    return try FfiConverterTypeWelcomeDictation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeDictation_lower(_ value: WelcomeDictation) -> RustBuffer {
+    return FfiConverterTypeWelcomeDictation.lower(value)
+}
+
+
+/**
+ * `dictation.corrections`: `dictated` and `corrected` at most `max_chars`
+ * characters each, at most `max_reply_headers` reply headers.
+ */
+public struct WelcomeDictationCorrections: Equatable, Hashable {
+    public var maxChars: UInt32
+    public var maxReplyHeaders: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(maxChars: UInt32, maxReplyHeaders: UInt32) {
+        self.maxChars = maxChars
+        self.maxReplyHeaders = maxReplyHeaders
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeDictationCorrections: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeDictationCorrections: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeDictationCorrections {
+        return
+            try WelcomeDictationCorrections(
+                maxChars: FfiConverterUInt32.read(from: &buf), 
+                maxReplyHeaders: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeDictationCorrections, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.maxChars, into: &buf)
+        FfiConverterUInt32.write(value.maxReplyHeaders, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeDictationCorrections_lift(_ buf: RustBuffer) throws -> WelcomeDictationCorrections {
+    return try FfiConverterTypeWelcomeDictationCorrections.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeDictationCorrections_lower(_ value: WelcomeDictationCorrections) -> RustBuffer {
+    return FfiConverterTypeWelcomeDictationCorrections.lower(value)
+}
+
+
+/**
+ * `dictation.terms`: at most `max` terms, each at most `max_chars`
+ * characters.
+ */
+public struct WelcomeDictationTerms: Equatable, Hashable {
+    public var max: UInt32
+    public var maxChars: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(max: UInt32, maxChars: UInt32) {
+        self.max = max
+        self.maxChars = maxChars
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeDictationTerms: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeDictationTerms: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeDictationTerms {
+        return
+            try WelcomeDictationTerms(
+                max: FfiConverterUInt32.read(from: &buf), 
+                maxChars: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeDictationTerms, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.max, into: &buf)
+        FfiConverterUInt32.write(value.maxChars, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeDictationTerms_lift(_ buf: RustBuffer) throws -> WelcomeDictationTerms {
+    return try FfiConverterTypeWelcomeDictationTerms.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeDictationTerms_lower(_ value: WelcomeDictationTerms) -> RustBuffer {
+    return FfiConverterTypeWelcomeDictationTerms.lower(value)
 }
 
 
@@ -40966,6 +41294,30 @@ fileprivate struct FfiConverterOptionTypeDictationPaneFacts: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeExtensionDictation: FfiConverterRustBuffer {
+    typealias SwiftType = ExtensionDictation?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeExtensionDictation.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeExtensionDictation.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeFactDeclaration: FfiConverterRustBuffer {
     typealias SwiftType = FactDeclaration?
 
@@ -42518,6 +42870,78 @@ fileprivate struct FfiConverterOptionTypeWelcomeDecorations: FfiConverterRustBuf
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeWelcomeDecorations.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeWelcomeDictation: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeDictation?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeDictation.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeDictation.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeWelcomeDictationCorrections: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeDictationCorrections?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeDictationCorrections.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeDictationCorrections.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeWelcomeDictationTerms: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeDictationTerms?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeDictationTerms.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeDictationTerms.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -47415,6 +47839,18 @@ public func decorationsHelloCaps() -> [String]  {
 })
 }
 /**
+ * The hello cap that asks for dictation's terms, grants and corrections
+ * (bridge 0.580.0), declared beside [`decorations_hello_caps`]. Apart from
+ * them so that only an app that sends corrections declares it.
+ */
+public func dictationHelloCaps() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_hello_caps(uniffiCallStatus
+    )
+})
+}
+/**
  * How long ago `at` was at `now`, as an extension's status says it.
  */
 public func extensionAgo(at: Double, now: Double) -> String  {
@@ -50432,6 +50868,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decorations_hello_caps() != 42298) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_hello_caps() != 63314) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_extension_ago() != 60804) {
