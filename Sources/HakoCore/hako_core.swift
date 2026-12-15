@@ -12713,6 +12713,11 @@ public struct DictationPromptInput: Equatable, Hashable {
      */
     public var glossary: [String]?
     /**
+     * The user's own words, after the glossary and before the screen's;
+     * sent with screen context off too.
+     */
+    public var customTerms: [String]
+    /**
      * The ranked identifiers ([`dictation_screen_identifiers`]).
      */
     public var vocabulary: [String]
@@ -12724,6 +12729,11 @@ public struct DictationPromptInput: Equatable, Hashable {
      * The engine's `prompt_tokens`.
      */
     public var budget: UInt32
+    /**
+     * The composer's text before the cursor, which the prompt ends on
+     * (its last words, under the budget); `None` for none.
+     */
+    public var precedingText: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -12732,6 +12742,10 @@ public struct DictationPromptInput: Equatable, Hashable {
          * `None` for Hako's own glossary ([`dictation_glossary`]).
          */glossary: [String]?, 
         /**
+         * The user's own words, after the glossary and before the screen's;
+         * sent with screen context off too.
+         */customTerms: [String] = [], 
+        /**
          * The ranked identifiers ([`dictation_screen_identifiers`]).
          */vocabulary: [String], 
         /**
@@ -12739,12 +12753,18 @@ public struct DictationPromptInput: Equatable, Hashable {
          */screenContext: Bool, 
         /**
          * The engine's `prompt_tokens`.
-         */budget: UInt32) {
+         */budget: UInt32, 
+        /**
+         * The composer's text before the cursor, which the prompt ends on
+         * (its last words, under the budget); `None` for none.
+         */precedingText: String? = nil) {
         self.facts = facts
         self.glossary = glossary
+        self.customTerms = customTerms
         self.vocabulary = vocabulary
         self.screenContext = screenContext
         self.budget = budget
+        self.precedingText = precedingText
     }
 
     
@@ -12765,18 +12785,22 @@ public struct FfiConverterTypeDictationPromptInput: FfiConverterRustBuffer {
             try DictationPromptInput(
                 facts: FfiConverterOptionTypeDictationPaneFacts.read(from: &buf), 
                 glossary: FfiConverterOptionSequenceString.read(from: &buf), 
+                customTerms: FfiConverterSequenceString.read(from: &buf), 
                 vocabulary: FfiConverterSequenceString.read(from: &buf), 
                 screenContext: FfiConverterBool.read(from: &buf), 
-                budget: FfiConverterUInt32.read(from: &buf)
+                budget: FfiConverterUInt32.read(from: &buf), 
+                precedingText: FfiConverterOptionString.read(from: &buf)
         )
     }
 
     public static func write(_ value: DictationPromptInput, into buf: inout [UInt8]) {
         FfiConverterOptionTypeDictationPaneFacts.write(value.facts, into: &buf)
         FfiConverterOptionSequenceString.write(value.glossary, into: &buf)
+        FfiConverterSequenceString.write(value.customTerms, into: &buf)
         FfiConverterSequenceString.write(value.vocabulary, into: &buf)
         FfiConverterBool.write(value.screenContext, into: &buf)
         FfiConverterUInt32.write(value.budget, into: &buf)
+        FfiConverterOptionString.write(value.precedingText, into: &buf)
     }
 }
 
