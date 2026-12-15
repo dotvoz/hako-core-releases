@@ -11736,6 +11736,99 @@ public func FfiConverterTypeDictationComputer_lift(_ buf: RustBuffer) throws -> 
 
 
 /**
+ * One fix the person made to a take before sending it.
+ */
+public struct DictationCorrection: Equatable, Hashable {
+    /**
+     * The changed words with up to two of the take's own words on each
+     * side, as the take wrote them: whole words, a slice of `dictated`.
+     */
+    public var dictated: String
+    /**
+     * The same stretch as sent: a slice of the message.
+     */
+    public var sent: String
+    /**
+     * The changed words alone as dictated, the punctuation around them
+     * trimmed.
+     */
+    public var heard: String
+    /**
+     * The changed words alone as sent, trimmed the same way.
+     */
+    public var written: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The changed words with up to two of the take's own words on each
+         * side, as the take wrote them: whole words, a slice of `dictated`.
+         */dictated: String, 
+        /**
+         * The same stretch as sent: a slice of the message.
+         */sent: String, 
+        /**
+         * The changed words alone as dictated, the punctuation around them
+         * trimmed.
+         */heard: String, 
+        /**
+         * The changed words alone as sent, trimmed the same way.
+         */written: String) {
+        self.dictated = dictated
+        self.sent = sent
+        self.heard = heard
+        self.written = written
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationCorrection: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationCorrection: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationCorrection {
+        return
+            try DictationCorrection(
+                dictated: FfiConverterString.read(from: &buf), 
+                sent: FfiConverterString.read(from: &buf), 
+                heard: FfiConverterString.read(from: &buf), 
+                written: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationCorrection, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.dictated, into: &buf)
+        FfiConverterString.write(value.sent, into: &buf)
+        FfiConverterString.write(value.heard, into: &buf)
+        FfiConverterString.write(value.written, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationCorrection_lift(_ buf: RustBuffer) throws -> DictationCorrection {
+    return try FfiConverterTypeDictationCorrection.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationCorrection_lower(_ value: DictationCorrection) -> RustBuffer {
+    return FfiConverterTypeDictationCorrection.lower(value)
+}
+
+
+/**
  * A server found on a computer.
  */
 public struct DictationFoundServer: Equatable, Hashable {
@@ -12718,6 +12811,12 @@ public struct DictationPromptInput: Equatable, Hashable {
      */
     public var customTerms: [String]
     /**
+     * The words the person's installed extensions supply for this pane,
+     * merged in order: after the custom terms and before the screen's;
+     * sent with screen context off too.
+     */
+    public var extensionTerms: [String]
+    /**
      * The ranked identifiers ([`dictation_screen_identifiers`]).
      */
     public var vocabulary: [String]
@@ -12746,6 +12845,11 @@ public struct DictationPromptInput: Equatable, Hashable {
          * sent with screen context off too.
          */customTerms: [String] = [], 
         /**
+         * The words the person's installed extensions supply for this pane,
+         * merged in order: after the custom terms and before the screen's;
+         * sent with screen context off too.
+         */extensionTerms: [String] = [], 
+        /**
          * The ranked identifiers ([`dictation_screen_identifiers`]).
          */vocabulary: [String], 
         /**
@@ -12761,6 +12865,7 @@ public struct DictationPromptInput: Equatable, Hashable {
         self.facts = facts
         self.glossary = glossary
         self.customTerms = customTerms
+        self.extensionTerms = extensionTerms
         self.vocabulary = vocabulary
         self.screenContext = screenContext
         self.budget = budget
@@ -12786,6 +12891,7 @@ public struct FfiConverterTypeDictationPromptInput: FfiConverterRustBuffer {
                 facts: FfiConverterOptionTypeDictationPaneFacts.read(from: &buf), 
                 glossary: FfiConverterOptionSequenceString.read(from: &buf), 
                 customTerms: FfiConverterSequenceString.read(from: &buf), 
+                extensionTerms: FfiConverterSequenceString.read(from: &buf), 
                 vocabulary: FfiConverterSequenceString.read(from: &buf), 
                 screenContext: FfiConverterBool.read(from: &buf), 
                 budget: FfiConverterUInt32.read(from: &buf), 
@@ -12797,6 +12903,7 @@ public struct FfiConverterTypeDictationPromptInput: FfiConverterRustBuffer {
         FfiConverterOptionTypeDictationPaneFacts.write(value.facts, into: &buf)
         FfiConverterOptionSequenceString.write(value.glossary, into: &buf)
         FfiConverterSequenceString.write(value.customTerms, into: &buf)
+        FfiConverterSequenceString.write(value.extensionTerms, into: &buf)
         FfiConverterSequenceString.write(value.vocabulary, into: &buf)
         FfiConverterBool.write(value.screenContext, into: &buf)
         FfiConverterUInt32.write(value.budget, into: &buf)
@@ -44172,6 +44279,31 @@ fileprivate struct FfiConverterSequenceTypeDictationComputer: FfiConverterRustBu
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeDictationCorrection: FfiConverterRustBuffer {
+    typealias SwiftType = [DictationCorrection]
+
+    public static func write(_ value: [DictationCorrection], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDictationCorrection.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DictationCorrection] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DictationCorrection]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDictationCorrection.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeDictationFoundServer: FfiConverterRustBuffer {
     typealias SwiftType = [DictationFoundServer]
 
@@ -47501,6 +47633,23 @@ public func dictationContentType(boundary: String) -> String  {
 })
 }
 /**
+ * Every fix the person made to `dictated`, the text a take inserted into
+ * the composer, before sending `sent`, in order; empty when nothing worth
+ * learning changed, they rewrote most of it, or it can't be found in
+ * `sent`. `inserted_at` is where the take began in the composer, in
+ * UTF-16 units (`NSRange.location`, Kotlin's `String` index).
+ */
+public func dictationCorrections(dictated: String, insertedAt: UInt32, sent: String) -> [DictationCorrection]  {
+    return try!  FfiConverterSequenceTypeDictationCorrection.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_corrections(
+        FfiConverterString.lower(dictated),
+        FfiConverterUInt32.lower(insertedAt),
+        FfiConverterString.lower(sent),uniffiCallStatus
+    )
+})
+}
+/**
  * The engine an id names; `None` for one this build doesn't know.
  */
 public func dictationEngineFromId(id: String) -> DictationEngine?  {
@@ -50334,6 +50483,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_dictation_content_type() != 4392) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_corrections() != 3282) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_dictation_engine_from_id() != 43019) {
