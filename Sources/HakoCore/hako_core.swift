@@ -8670,6 +8670,135 @@ public func FfiConverterTypeBridgeMachine_lift(_ buf: RustBuffer) throws -> Brid
 
 
 /**
+ * A sub-agent still at work: one line of the working strip under the chat.
+ */
+public struct ChatAgent: Equatable, Hashable {
+    /**
+     * Its row's id (`<call>.agent`): the row it unfolds to.
+     */
+    public var id: String
+    /**
+     * The turn that started it.
+     */
+    public var turn: String
+    /**
+     * Its agent type; `Agent` when the call names none.
+     */
+    public var name: String
+    /**
+     * What it was asked to do: the call's description.
+     */
+    public var summary: String
+    /**
+     * When its call started, in Unix seconds; 0 when unknown.
+     */
+    public var started: Int64
+    /**
+     * Its tool calls so far.
+     */
+    public var steps: UInt32
+    /**
+     * Its latest call; `None` before its first.
+     */
+    public var step: ChatToolLine?
+    /**
+     * It runs in the background, so outlives its turn.
+     */
+    public var background: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its row's id (`<call>.agent`): the row it unfolds to.
+         */id: String, 
+        /**
+         * The turn that started it.
+         */turn: String, 
+        /**
+         * Its agent type; `Agent` when the call names none.
+         */name: String, 
+        /**
+         * What it was asked to do: the call's description.
+         */summary: String, 
+        /**
+         * When its call started, in Unix seconds; 0 when unknown.
+         */started: Int64, 
+        /**
+         * Its tool calls so far.
+         */steps: UInt32, 
+        /**
+         * Its latest call; `None` before its first.
+         */step: ChatToolLine?, 
+        /**
+         * It runs in the background, so outlives its turn.
+         */background: Bool) {
+        self.id = id
+        self.turn = turn
+        self.name = name
+        self.summary = summary
+        self.started = started
+        self.steps = steps
+        self.step = step
+        self.background = background
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatAgent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatAgent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatAgent {
+        return
+            try ChatAgent(
+                id: FfiConverterString.read(from: &buf), 
+                turn: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                started: FfiConverterInt64.read(from: &buf), 
+                steps: FfiConverterUInt32.read(from: &buf), 
+                step: FfiConverterOptionTypeChatToolLine.read(from: &buf), 
+                background: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatAgent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.turn, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterInt64.write(value.started, into: &buf)
+        FfiConverterUInt32.write(value.steps, into: &buf)
+        FfiConverterOptionTypeChatToolLine.write(value.step, into: &buf)
+        FfiConverterBool.write(value.background, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatAgent_lift(_ buf: RustBuffer) throws -> ChatAgent {
+    return try FfiConverterTypeChatAgent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatAgent_lower(_ value: ChatAgent) -> RustBuffer {
+    return FfiConverterTypeChatAgent.lower(value)
+}
+
+
+/**
  * Work a call left running in the background: a chip on its line.
  */
 public struct ChatBackground: Equatable, Hashable {
@@ -10622,6 +10751,12 @@ public struct ChatUpdate: Equatable, Hashable {
      */
     public var usage: ChatUsage?
     /**
+     * The sub-agents at work now, oldest first (`Chat::agents`): each
+     * whose call runs while the pane works, and each left running in the
+     * background until its task settles.
+     */
+    public var agents: [ChatAgent]
+    /**
      * The pull requests to ask the bridge about now (`Chat::pulls_to_ask`):
      * each the rows draw with no state yet, or a `#123` guess waiting to
      * be confirmed, handed out once per follow. Send them in `chat_pulls`
@@ -10669,6 +10804,11 @@ public struct ChatUpdate: Equatable, Hashable {
          * The last turn's latest usage; `None` when it has none.
          */usage: ChatUsage?, 
         /**
+         * The sub-agents at work now, oldest first (`Chat::agents`): each
+         * whose call runs while the pane works, and each left running in the
+         * background until its task settles.
+         */agents: [ChatAgent], 
+        /**
          * The pull requests to ask the bridge about now (`Chat::pulls_to_ask`):
          * each the rows draw with no state yet, or a `#123` guess waiting to
          * be confirmed, handed out once per follow. Send them in `chat_pulls`
@@ -10685,6 +10825,7 @@ public struct ChatUpdate: Equatable, Hashable {
         self.prev = prev
         self.plan = plan
         self.usage = usage
+        self.agents = agents
         self.askPulls = askPulls
     }
 
@@ -10714,6 +10855,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
                 prev: FfiConverterString.read(from: &buf), 
                 plan: FfiConverterOptionTypeChatPlan.read(from: &buf), 
                 usage: FfiConverterOptionTypeChatUsage.read(from: &buf), 
+                agents: FfiConverterSequenceTypeChatAgent.read(from: &buf), 
                 askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf)
         )
     }
@@ -10729,6 +10871,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         FfiConverterString.write(value.prev, into: &buf)
         FfiConverterOptionTypeChatPlan.write(value.plan, into: &buf)
         FfiConverterOptionTypeChatUsage.write(value.usage, into: &buf)
+        FfiConverterSequenceTypeChatAgent.write(value.agents, into: &buf)
         FfiConverterSequenceTypeChatPullRef.write(value.askPulls, into: &buf)
     }
 }
@@ -44270,6 +44413,31 @@ fileprivate struct FfiConverterSequenceTypeBridgeMachine: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeBridgeMachine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatAgent: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatAgent]
+
+    public static func write(_ value: [ChatAgent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatAgent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatAgent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatAgent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatAgent.read(from: &buf))
         }
         return seq
     }
