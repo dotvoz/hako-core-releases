@@ -824,6 +824,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setWorking(working: Bool)  -> ChatUpdate
     
     /**
+     * The header and footer of the sub-agent whose `subagent` event is
+     * `id` (the working strip's `ChatAgent.id`, a sub-agent row's id), as
+     * this pane's chat holds it at `now` (Unix seconds). Ask again with
+     * each update of the pane's chat, and each second while it runs.
+     * `None` for an id that names no sub-agent here.
+     */
+    func subagent(id: String, now: Int64)  -> ChatSubagent?
+    
+    /**
      * Takes a `chat_body` line's body, as JSON, with the cursor it was
      * asked from. `None` for a body that isn't one or a page the rows
      * weren't waiting for.
@@ -1101,6 +1110,24 @@ open func setWorking(working: Bool) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_working(
             self.uniffiCloneHandle(),
         FfiConverterBool.lower(working),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The header and footer of the sub-agent whose `subagent` event is
+     * `id` (the working strip's `ChatAgent.id`, a sub-agent row's id), as
+     * this pane's chat holds it at `now` (Unix seconds). Ask again with
+     * each update of the pane's chat, and each second while it runs.
+     * `None` for an id that names no sub-agent here.
+     */
+open func subagent(id: String, now: Int64) -> ChatSubagent?  {
+    return try!  FfiConverterOptionTypeChatSubagent.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_subagent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterInt64.lower(now),uniffiCallStatus
     )
 })
 }
@@ -10371,6 +10398,130 @@ public func FfiConverterTypeChatRun_lift(_ buf: RustBuffer) throws -> ChatRun {
 
 
 /**
+ * A sub-agent's chat's header and footer, from its `subagent` event in the
+ * pane's chat (`ChatModel::subagent`).
+ */
+public struct ChatSubagent: Equatable, Hashable {
+    /**
+     * Its `subagent` event's id (`<call>.agent`): the `subagent` a `chat`,
+     * `chat_body` and `chat_unfollow` for its chat send.
+     */
+    public var id: String
+    /**
+     * Its agent type, after the back control in the header; `Agent` when
+     * the call names none.
+     */
+    public var name: String
+    /**
+     * What it was asked to do, after its agent type.
+     */
+    public var asked: String
+    public var status: ChatSubagentStatus
+    /**
+     * When its call started, in Unix seconds; 0 when unknown.
+     */
+    public var started: Int64
+    /**
+     * Seconds it ran, to `now` while it runs; 0 when unknown.
+     */
+    public var seconds: Int64
+    public var steps: UInt32
+    /**
+     * The footer that stands where the composer would: `Running · 2m 5s ·
+     * 14 steps`, `Done in 3m · 22 steps`, `Failed after 1m · 5 steps`.
+     */
+    public var footer: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its `subagent` event's id (`<call>.agent`): the `subagent` a `chat`,
+         * `chat_body` and `chat_unfollow` for its chat send.
+         */id: String, 
+        /**
+         * Its agent type, after the back control in the header; `Agent` when
+         * the call names none.
+         */name: String, 
+        /**
+         * What it was asked to do, after its agent type.
+         */asked: String, status: ChatSubagentStatus, 
+        /**
+         * When its call started, in Unix seconds; 0 when unknown.
+         */started: Int64, 
+        /**
+         * Seconds it ran, to `now` while it runs; 0 when unknown.
+         */seconds: Int64, steps: UInt32, 
+        /**
+         * The footer that stands where the composer would: `Running · 2m 5s ·
+         * 14 steps`, `Done in 3m · 22 steps`, `Failed after 1m · 5 steps`.
+         */footer: String) {
+        self.id = id
+        self.name = name
+        self.asked = asked
+        self.status = status
+        self.started = started
+        self.seconds = seconds
+        self.steps = steps
+        self.footer = footer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatSubagent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatSubagent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatSubagent {
+        return
+            try ChatSubagent(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                asked: FfiConverterString.read(from: &buf), 
+                status: FfiConverterTypeChatSubagentStatus.read(from: &buf), 
+                started: FfiConverterInt64.read(from: &buf), 
+                seconds: FfiConverterInt64.read(from: &buf), 
+                steps: FfiConverterUInt32.read(from: &buf), 
+                footer: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatSubagent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.asked, into: &buf)
+        FfiConverterTypeChatSubagentStatus.write(value.status, into: &buf)
+        FfiConverterInt64.write(value.started, into: &buf)
+        FfiConverterInt64.write(value.seconds, into: &buf)
+        FfiConverterUInt32.write(value.steps, into: &buf)
+        FfiConverterString.write(value.footer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatSubagent_lift(_ buf: RustBuffer) throws -> ChatSubagent {
+    return try FfiConverterTypeChatSubagent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatSubagent_lower(_ value: ChatSubagent) -> RustBuffer {
+    return FfiConverterTypeChatSubagent.lower(value)
+}
+
+
+/**
  * A table's row.
  */
 public struct ChatTableRow: Equatable, Hashable {
@@ -10764,6 +10915,12 @@ public struct ChatUpdate: Equatable, Hashable {
      * welcome's `chat.kinds` lists `pulls`.
      */
     public var askPulls: [ChatPullRef]
+    /**
+     * A sub-agent's chat whose session is no longer the pane's (a `gone`
+     * reset, `Chat::gone`): the rows stay as they were, under the words
+     * saying so (`subagent_chat_gone_words`), and nothing more comes.
+     */
+    public var gone: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -10814,7 +10971,12 @@ public struct ChatUpdate: Equatable, Hashable {
          * be confirmed, handed out once per follow. Send them in `chat_pulls`
          * lines of at most 100 while following the pane; empty unless the
          * welcome's `chat.kinds` lists `pulls`.
-         */askPulls: [ChatPullRef]) {
+         */askPulls: [ChatPullRef], 
+        /**
+         * A sub-agent's chat whose session is no longer the pane's (a `gone`
+         * reset, `Chat::gone`): the rows stay as they were, under the words
+         * saying so (`subagent_chat_gone_words`), and nothing more comes.
+         */gone: Bool) {
         self.rows = rows
         self.ids = ids
         self.changed = changed
@@ -10827,6 +10989,7 @@ public struct ChatUpdate: Equatable, Hashable {
         self.usage = usage
         self.agents = agents
         self.askPulls = askPulls
+        self.gone = gone
     }
 
     
@@ -10856,7 +11019,8 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
                 plan: FfiConverterOptionTypeChatPlan.read(from: &buf), 
                 usage: FfiConverterOptionTypeChatUsage.read(from: &buf), 
                 agents: FfiConverterSequenceTypeChatAgent.read(from: &buf), 
-                askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf)
+                askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf), 
+                gone: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -10873,6 +11037,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatUsage.write(value.usage, into: &buf)
         FfiConverterSequenceTypeChatAgent.write(value.agents, into: &buf)
         FfiConverterSequenceTypeChatPullRef.write(value.askPulls, into: &buf)
+        FfiConverterBool.write(value.gone, into: &buf)
     }
 }
 
@@ -30728,18 +30893,21 @@ public func FfiConverterTypeWelcomeCapabilities_lift(_ buf: RustBuffer) throws -
 
 
 /**
- * `chat`: the agents whose panes the bridge reads as a chat, and the event
- * kinds it sends.
+ * `chat`: the agents whose panes the bridge reads as a chat, the event
+ * kinds it sends, and the agents whose sub-agents open as chats of their
+ * own (`subagents`, bridge 0.582.0; empty from an older bridge).
  */
 public struct WelcomeChat: Equatable, Hashable {
     public var agents: [String]
     public var kinds: [String]
+    public var subagents: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(agents: [String], kinds: [String]) {
+    public init(agents: [String], kinds: [String], subagents: [String] = []) {
         self.agents = agents
         self.kinds = kinds
+        self.subagents = subagents
     }
 
     
@@ -30759,13 +30927,15 @@ public struct FfiConverterTypeWelcomeChat: FfiConverterRustBuffer {
         return
             try WelcomeChat(
                 agents: FfiConverterSequenceString.read(from: &buf), 
-                kinds: FfiConverterSequenceString.read(from: &buf)
+                kinds: FfiConverterSequenceString.read(from: &buf), 
+                subagents: FfiConverterSequenceString.read(from: &buf)
         )
     }
 
     public static func write(_ value: WelcomeChat, into buf: inout [UInt8]) {
         FfiConverterSequenceString.write(value.agents, into: &buf)
         FfiConverterSequenceString.write(value.kinds, into: &buf)
+        FfiConverterSequenceString.write(value.subagents, into: &buf)
     }
 }
 
@@ -33517,6 +33687,89 @@ public func FfiConverterTypeChatRowKind_lift(_ buf: RustBuffer) throws -> ChatRo
 #endif
 @Sendable public func FfiConverterTypeChatRowKind_lower(_ value: ChatRowKind) -> RustBuffer {
     return FfiConverterTypeChatRowKind.lower(value)
+}
+
+
+
+/**
+ * How a sub-agent opened as a chat of its own stands.
+ */
+
+public enum ChatSubagentStatus: Equatable, Hashable {
+    
+    case running
+    case done
+    case failed
+    case stopped
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatSubagentStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatSubagentStatus: FfiConverterRustBuffer {
+    typealias SwiftType = ChatSubagentStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatSubagentStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .running
+        
+        case 2: return .done
+        
+        case 3: return .failed
+        
+        case 4: return .stopped
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatSubagentStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .running:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .done:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .failed:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .stopped:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatSubagentStatus_lift(_ buf: RustBuffer) throws -> ChatSubagentStatus {
+    return try FfiConverterTypeChatSubagentStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatSubagentStatus_lower(_ value: ChatSubagentStatus) -> RustBuffer {
+    return FfiConverterTypeChatSubagentStatus.lower(value)
 }
 
 
@@ -41245,6 +41498,30 @@ fileprivate struct FfiConverterOptionTypeChatPullCard: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatSubagent: FfiConverterRustBuffer {
+    typealias SwiftType = ChatSubagent?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatSubagent.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatSubagent.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatToolLine: FfiConverterRustBuffer {
     typealias SwiftType = ChatToolLine?
 
@@ -47880,6 +48157,42 @@ public func chatUsageWords(model: String, tokens: UInt64, context: UInt64, windo
 })
 }
 /**
+ * Whether a pane's sub-agents open as chats of their own: the welcome's
+ * `chat.subagents` lists the pane's `agent`. False for a pane on a host
+ * listed over plain SSH, whose sub-agents the core doesn't read yet. A
+ * sub-agent that doesn't open keeps today's tap: its row unfolds.
+ */
+public func subagentChatCanOpen(subagents: [String], paneAgent: String, sshOnly: Bool) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_subagent_chat_can_open(
+        FfiConverterSequenceString.lower(subagents),
+        FfiConverterString.lower(paneAgent),
+        FfiConverterBool.lower(sshOnly),uniffiCallStatus
+    )
+})
+}
+/**
+ * The words over a sub-agent's chat whose session ended (`ChatUpdate.gone`).
+ */
+public func subagentChatGoneWords() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_subagent_chat_gone_words(uniffiCallStatus
+    )
+})
+}
+/**
+ * The words of the affordance on a sub-agent's row that opens its chat.
+ */
+public func subagentChatOpenWords() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_subagent_chat_open_words(uniffiCallStatus
+    )
+})
+}
+/**
  * A client message's bincode payload, unframed.
  */
 public func herdClientPayload(message: HerdClientMessage) -> Data  {
@@ -51005,6 +51318,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_chat_usage_words() != 56257) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_subagent_chat_can_open() != 33813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_subagent_chat_gone_words() != 36690) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_subagent_chat_open_words() != 1206) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_herd_client_payload() != 22533) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -51819,6 +52141,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_working() != 65506) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_subagent() != 16408) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_take_body() != 54913) {
