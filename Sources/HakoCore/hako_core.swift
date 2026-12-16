@@ -3034,6 +3034,12 @@ public protocol HostChatTrackProtocol: AnyObject, Sendable {
     func push(paneId: String, cursor: String)  -> HostChatPush?
     
     /**
+     * Why a sub-agent's reads are refused (`unknown subagent`, once a look
+     * said the pane's session doesn't hold it); `None` while they read.
+     */
+    func refusal()  -> String?
+    
+    /**
      * The next look's exec. `root` is where `~` is (the host's `$HOME`
      * when `None`); `token` (hex, random per exec) marks its parts.
      */
@@ -3046,10 +3052,22 @@ public protocol HostChatTrackProtocol: AnyObject, Sendable {
     func session()  -> String
     
     /**
+     * The `subagent` a sub-agent's track reads; `None` for a pane's.
+     */
+    func subagent()  -> String?
+    
+    /**
      * The last [`HostChatTrack::request`]'s output, or `None` when its exec
      * failed.
      */
     func take(output: Data?, now: Int64)  -> HostChatTook
+    
+    /**
+     * Whether a look now would bring more of a Claude session's
+     * sub-agents, whose steps a chat nests: a first read looks again
+     * before it answers.
+     */
+    func wantsMore()  -> Bool
     
 }
 /**
@@ -3185,6 +3203,19 @@ open func push(paneId: String, cursor: String) -> HostChatPush?  {
 }
     
     /**
+     * Why a sub-agent's reads are refused (`unknown subagent`, once a look
+     * said the pane's session doesn't hold it); `None` while they read.
+     */
+open func refusal() -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_hostchattrack_refusal(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The next look's exec. `root` is where `~` is (the host's `$HOME`
      * when `None`); `token` (hex, random per exec) marks its parts.
      */
@@ -3214,6 +3245,18 @@ open func session() -> String  {
 }
     
     /**
+     * The `subagent` a sub-agent's track reads; `None` for a pane's.
+     */
+open func subagent() -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_hostchattrack_subagent(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The last [`HostChatTrack::request`]'s output, or `None` when its exec
      * failed.
      */
@@ -3224,6 +3267,20 @@ open func take(output: Data?, now: Int64) -> HostChatTook  {
             self.uniffiCloneHandle(),
         FfiConverterOptionData.lower(output),
         FfiConverterInt64.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a look now would bring more of a Claude session's
+     * sub-agents, whose steps a chat nests: a first read looks again
+     * before it answers.
+     */
+open func wantsMore() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_hostchattrack_wants_more(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -48158,9 +48215,10 @@ public func chatUsageWords(model: String, tokens: UInt64, context: UInt64, windo
 }
 /**
  * Whether a pane's sub-agents open as chats of their own: the welcome's
- * `chat.subagents` lists the pane's `agent`. False for a pane on a host
- * listed over plain SSH, whose sub-agents the core doesn't read yet. A
- * sub-agent that doesn't open keeps today's tap: its row unfolds.
+ * `chat.subagents` lists the pane's `agent`. For a pane on a host listed
+ * over plain SSH, the agents the core reads there (claude, codex, agy),
+ * whose sub-agents `host_chat_subagent_track` reads. A sub-agent that
+ * doesn't open keeps today's tap: its row unfolds.
  */
 public func subagentChatCanOpen(subagents: [String], paneAgent: String, sshOnly: Bool) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
@@ -49150,6 +49208,21 @@ public func hostChatOutputCap() -> UInt64  {
     return try!  FfiConverterUInt64.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_host_chat_output_cap(uniffiCallStatus
+    )
+})
+}
+/**
+ * A track for one of a pane's sub-agents opened as its own chat: the
+ * `subagent` event's id the pane's chat sent (`<call>.agent`); `None` when
+ * the pane's agent has no reader here or the id is none.
+ */
+public func hostChatSubagentTrack(source: String, session: String, subagent: String) -> HostChatTrack?  {
+    return try!  FfiConverterOptionTypeHostChatTrack.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_host_chat_subagent_track(
+        FfiConverterString.lower(source),
+        FfiConverterString.lower(session),
+        FfiConverterString.lower(subagent),uniffiCallStatus
     )
 })
 }
@@ -51318,7 +51391,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_chat_usage_words() != 56257) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_subagent_chat_can_open() != 33813) {
+    if (uniffi_hako_core_checksum_func_subagent_chat_can_open() != 11811) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_subagent_chat_gone_words() != 36690) {
@@ -51571,6 +51644,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_host_chat_output_cap() != 64427) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_host_chat_subagent_track() != 59368) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_host_chat_track() != 27503) {
@@ -52266,13 +52342,22 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_hostchattrack_push() != 789) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_hostchattrack_refusal() != 2720) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_hostchattrack_request() != 53093) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_hostchattrack_session() != 32835) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_hostchattrack_subagent() != 40825) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_hostchattrack_take() != 1231) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_hostchattrack_wants_more() != 52103) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_hostattachgate_attached() != 17157) {
