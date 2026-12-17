@@ -20129,6 +20129,10 @@ public struct MacSidebar: Equatable, Hashable {
     public var hostStats: HostStats?
     public var archiveRetentionHours: Count?
     /**
+     * Its pseudo-terminals, only while their limit is near.
+     */
+    public var terminals: Terminals?
+    /**
      * The bridge resolves which panes are unread.
      */
     public var readStateKnown: Bool
@@ -20189,6 +20193,9 @@ public struct MacSidebar: Equatable, Hashable {
          * The snapshot carries its queue at all.
          */queueKnown: Bool = false, machineModel: String? = nil, machineChip: String? = nil, usage: [AgentUsage] = [], herdr: HerdrInfo? = nil, herdrStatus: String? = nil, hostStats: HostStats? = nil, archiveRetentionHours: Count? = nil, 
         /**
+         * Its pseudo-terminals, only while their limit is near.
+         */terminals: Terminals? = nil, 
+        /**
          * The bridge resolves which panes are unread.
          */readStateKnown: Bool = false, 
         /**
@@ -20239,6 +20246,7 @@ public struct MacSidebar: Equatable, Hashable {
         self.herdrStatus = herdrStatus
         self.hostStats = hostStats
         self.archiveRetentionHours = archiveRetentionHours
+        self.terminals = terminals
         self.readStateKnown = readStateKnown
         self.moves = moves
         self.backends = backends
@@ -20287,6 +20295,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
                 herdrStatus: FfiConverterOptionString.read(from: &buf), 
                 hostStats: FfiConverterOptionTypeHostStats.read(from: &buf), 
                 archiveRetentionHours: FfiConverterOptionTypeCount.read(from: &buf), 
+                terminals: FfiConverterOptionTypeTerminals.read(from: &buf), 
                 readStateKnown: FfiConverterBool.read(from: &buf), 
                 moves: FfiConverterSequenceTypePaneMove.read(from: &buf), 
                 backends: FfiConverterOptionSequenceTypeLaneBackend.read(from: &buf), 
@@ -20321,6 +20330,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.herdrStatus, into: &buf)
         FfiConverterOptionTypeHostStats.write(value.hostStats, into: &buf)
         FfiConverterOptionTypeCount.write(value.archiveRetentionHours, into: &buf)
+        FfiConverterOptionTypeTerminals.write(value.terminals, into: &buf)
         FfiConverterBool.write(value.readStateKnown, into: &buf)
         FfiConverterSequenceTypePaneMove.write(value.moves, into: &buf)
         FfiConverterOptionSequenceTypeLaneBackend.write(value.backends, into: &buf)
@@ -30621,6 +30631,384 @@ public func FfiConverterTypeTabLayoutSplit_lift(_ buf: RustBuffer) throws -> Tab
 
 
 /**
+ * A pane the window's list offers.
+ */
+public struct TerminalCandidate: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var project: String?
+    public var agent: String?
+    public var since: Timestamp?
+    /**
+     * Whether Recently Closed can bring its session back.
+     */
+    public var resumable: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, project: String?, agent: String?, since: Timestamp?, 
+        /**
+         * Whether Recently Closed can bring its session back.
+         */resumable: Bool) {
+        self.id = id
+        self.name = name
+        self.project = project
+        self.agent = agent
+        self.since = since
+        self.resumable = resumable
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TerminalCandidate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalCandidate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalCandidate {
+        return
+            try TerminalCandidate(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                project: FfiConverterOptionString.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                since: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                resumable: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TerminalCandidate, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.project, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.since, into: &buf)
+        FfiConverterBool.write(value.resumable, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalCandidate_lift(_ buf: RustBuffer) throws -> TerminalCandidate {
+    return try FfiConverterTypeTerminalCandidate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalCandidate_lower(_ value: TerminalCandidate) -> RustBuffer {
+    return FfiConverterTypeTerminalCandidate.lower(value)
+}
+
+
+/**
+ * A program and how many terminals it holds.
+ */
+public struct TerminalHolder: Equatable, Hashable {
+    public var name: String
+    public var count: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, count: Count) {
+        self.name = name
+        self.count = count
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TerminalHolder: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalHolder: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalHolder {
+        return
+            try TerminalHolder(
+                name: FfiConverterString.read(from: &buf), 
+                count: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TerminalHolder, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeCount.write(value.count, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalHolder_lift(_ buf: RustBuffer) throws -> TerminalHolder {
+    return try FfiConverterTypeTerminalHolder.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalHolder_lower(_ value: TerminalHolder) -> RustBuffer {
+    return FfiConverterTypeTerminalHolder.lower(value)
+}
+
+
+/**
+ * A meter's marks of each kind, in the order drawn; the rest are free.
+ */
+public struct TerminalMeter: Equatable, Hashable {
+    public var other: Count
+    public var `open`: Count
+    public var archived: Count
+    public var closing: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(other: Count, `open`: Count, archived: Count, closing: Count) {
+        self.other = other
+        self.`open` = `open`
+        self.archived = archived
+        self.closing = closing
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TerminalMeter: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalMeter: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalMeter {
+        return
+            try TerminalMeter(
+                other: FfiConverterTypeCount.read(from: &buf), 
+                open: FfiConverterTypeCount.read(from: &buf), 
+                archived: FfiConverterTypeCount.read(from: &buf), 
+                closing: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TerminalMeter, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.other, into: &buf)
+        FfiConverterTypeCount.write(value.`open`, into: &buf)
+        FfiConverterTypeCount.write(value.archived, into: &buf)
+        FfiConverterTypeCount.write(value.closing, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalMeter_lift(_ buf: RustBuffer) throws -> TerminalMeter {
+    return try FfiConverterTypeTerminalMeter.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalMeter_lower(_ value: TerminalMeter) -> RustBuffer {
+    return FfiConverterTypeTerminalMeter.lower(value)
+}
+
+
+/**
+ * The window a computer out of terminals shows: its words, its numbers and
+ * its panes.
+ */
+public struct TerminalRelief: Equatable, Hashable {
+    public var title: String
+    public var detail: String
+    public var offer: TerminalOffer
+    /**
+     * The panes the one-tap button closes, oldest first; empty without one.
+     */
+    public var close: [String]
+    public var closeTitle: String?
+    /**
+     * The panes Choose Panes lists, oldest first.
+     */
+    public var candidates: [TerminalCandidate]
+    public var used: Count
+    public var max: Count
+    public var archived: Count
+    public var `open`: Count
+    public var other: Count
+    /**
+     * Who holds `other`, most first.
+     */
+    public var holders: [TerminalHolder]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, detail: String, offer: TerminalOffer, 
+        /**
+         * The panes the one-tap button closes, oldest first; empty without one.
+         */close: [String], closeTitle: String?, 
+        /**
+         * The panes Choose Panes lists, oldest first.
+         */candidates: [TerminalCandidate], used: Count, max: Count, archived: Count, `open`: Count, other: Count, 
+        /**
+         * Who holds `other`, most first.
+         */holders: [TerminalHolder]) {
+        self.title = title
+        self.detail = detail
+        self.offer = offer
+        self.close = close
+        self.closeTitle = closeTitle
+        self.candidates = candidates
+        self.used = used
+        self.max = max
+        self.archived = archived
+        self.`open` = `open`
+        self.other = other
+        self.holders = holders
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TerminalRelief: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalRelief: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalRelief {
+        return
+            try TerminalRelief(
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf), 
+                offer: FfiConverterTypeTerminalOffer.read(from: &buf), 
+                close: FfiConverterSequenceString.read(from: &buf), 
+                closeTitle: FfiConverterOptionString.read(from: &buf), 
+                candidates: FfiConverterSequenceTypeTerminalCandidate.read(from: &buf), 
+                used: FfiConverterTypeCount.read(from: &buf), 
+                max: FfiConverterTypeCount.read(from: &buf), 
+                archived: FfiConverterTypeCount.read(from: &buf), 
+                open: FfiConverterTypeCount.read(from: &buf), 
+                other: FfiConverterTypeCount.read(from: &buf), 
+                holders: FfiConverterSequenceTypeTerminalHolder.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TerminalRelief, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+        FfiConverterTypeTerminalOffer.write(value.offer, into: &buf)
+        FfiConverterSequenceString.write(value.close, into: &buf)
+        FfiConverterOptionString.write(value.closeTitle, into: &buf)
+        FfiConverterSequenceTypeTerminalCandidate.write(value.candidates, into: &buf)
+        FfiConverterTypeCount.write(value.used, into: &buf)
+        FfiConverterTypeCount.write(value.max, into: &buf)
+        FfiConverterTypeCount.write(value.archived, into: &buf)
+        FfiConverterTypeCount.write(value.`open`, into: &buf)
+        FfiConverterTypeCount.write(value.other, into: &buf)
+        FfiConverterSequenceTypeTerminalHolder.write(value.holders, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalRelief_lift(_ buf: RustBuffer) throws -> TerminalRelief {
+    return try FfiConverterTypeTerminalRelief.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalRelief_lower(_ value: TerminalRelief) -> RustBuffer {
+    return FfiConverterTypeTerminalRelief.lower(value)
+}
+
+
+/**
+ * A computer's pseudo-terminals against its limit.
+ */
+public struct Terminals: Equatable, Hashable {
+    public var used: Count
+    public var max: Count
+    public var apps: [TerminalHolder]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(used: Count, max: Count, apps: [TerminalHolder] = []) {
+        self.used = used
+        self.max = max
+        self.apps = apps
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Terminals: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminals: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Terminals {
+        return
+            try Terminals(
+                used: FfiConverterTypeCount.read(from: &buf), 
+                max: FfiConverterTypeCount.read(from: &buf), 
+                apps: FfiConverterSequenceTypeTerminalHolder.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Terminals, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.used, into: &buf)
+        FfiConverterTypeCount.write(value.max, into: &buf)
+        FfiConverterSequenceTypeTerminalHolder.write(value.apps, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminals_lift(_ buf: RustBuffer) throws -> Terminals {
+    return try FfiConverterTypeTerminals.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminals_lower(_ value: Terminals) -> RustBuffer {
+    return FfiConverterTypeTerminals.lower(value)
+}
+
+
+/**
  * A tone as an extension names it, and how it draws: its ink on a dark
  * and a light ground (an exact colour mixed until it holds 3:1 against
  * black or white; a named tone follows the ground by itself), and the
@@ -40812,6 +41200,169 @@ public func FfiConverterTypeSshCertificateError_lift(_ buf: RustBuffer) throws -
 
 
 /**
+ * Which panes the window offers: archived ones; idle ones for the person to
+ * pick, with none archived; or none, other programs holding the terminals.
+ */
+
+public enum TerminalOffer: Equatable, Hashable {
+    
+    case archived
+    case idle
+    case otherApps
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TerminalOffer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalOffer: FfiConverterRustBuffer {
+    typealias SwiftType = TerminalOffer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalOffer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .archived
+        
+        case 2: return .idle
+        
+        case 3: return .otherApps
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TerminalOffer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .archived:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .idle:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .otherApps:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalOffer_lift(_ buf: RustBuffer) throws -> TerminalOffer {
+    return try FfiConverterTypeTerminalOffer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalOffer_lower(_ value: TerminalOffer) -> RustBuffer {
+    return FfiConverterTypeTerminalOffer.lower(value)
+}
+
+
+
+/**
+ * What was being opened when the computer had no terminal for it.
+ */
+
+public enum TerminalOpening: Equatable, Hashable {
+    
+    /**
+     * Nothing: the sidebar's early warning.
+     */
+    case nothing
+    case terminal
+    case session
+    case task
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TerminalOpening: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTerminalOpening: FfiConverterRustBuffer {
+    typealias SwiftType = TerminalOpening
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TerminalOpening {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .nothing
+        
+        case 2: return .terminal
+        
+        case 3: return .session
+        
+        case 4: return .task
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TerminalOpening, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .nothing:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .terminal:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .session:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .task:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTerminalOpening_lift(_ buf: RustBuffer) throws -> TerminalOpening {
+    return try FfiConverterTypeTerminalOpening.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTerminalOpening_lower(_ value: TerminalOpening) -> RustBuffer {
+    return FfiConverterTypeTerminalOpening.lower(value)
+}
+
+
+
+/**
  * Why a computer's smart titles leave a pane's title alone.
  */
 
@@ -43341,6 +43892,30 @@ fileprivate struct FfiConverterOptionTypeTabLayout: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeTabLayout.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeTerminals: FfiConverterRustBuffer {
+    typealias SwiftType = Terminals?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeTerminals.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeTerminals.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -47257,6 +47832,56 @@ fileprivate struct FfiConverterSequenceTypeTabLayoutSplit: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeTabLayoutSplit.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTerminalCandidate: FfiConverterRustBuffer {
+    typealias SwiftType = [TerminalCandidate]
+
+    public static func write(_ value: [TerminalCandidate], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTerminalCandidate.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TerminalCandidate] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TerminalCandidate]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTerminalCandidate.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTerminalHolder: FfiConverterRustBuffer {
+    typealias SwiftType = [TerminalHolder]
+
+    public static func write(_ value: [TerminalHolder], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTerminalHolder.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TerminalHolder] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TerminalHolder]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTerminalHolder.read(from: &buf))
         }
         return seq
     }
@@ -51405,6 +52030,62 @@ public func macSnapshot(sidebar: MacSidebar) -> MacSnapshot  {
 })
 }
 /**
+ * The count an open's error carries (`error.terminals`), from that object's
+ * JSON; none when it isn't one.
+ */
+public func decodeTerminals(json: Data) -> Terminals?  {
+    return try!  FfiConverterOptionTypeTerminals.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_decode_terminals(
+        FfiConverterData.lower(json),uniffiCallStatus
+    )
+})
+}
+/**
+ * How a meter of `cells` marks draws `relief` with `closing` panes picked to
+ * close.
+ */
+public func terminalMeter(relief: TerminalRelief, cells: Count, closing: Count) -> TerminalMeter  {
+    return try!  FfiConverterTypeTerminalMeter_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_terminal_meter(
+        FfiConverterTypeTerminalRelief_lower(relief),
+        FfiConverterTypeCount_lower(cells),
+        FfiConverterTypeCount_lower(closing),uniffiCallStatus
+    )
+})
+}
+/**
+ * What to say and offer for `host`, out of terminals or nearly. `rows` are
+ * the sidebar's as arranged, its Archives made and no fold hiding any;
+ * `name` is the computer's as the app shows it.
+ */
+public func terminalRelief(rows: [SidebarRow], host: String, name: String, linux: Bool, terminals: Terminals, opening: TerminalOpening) -> TerminalRelief  {
+    return try!  FfiConverterTypeTerminalRelief_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_terminal_relief(
+        FfiConverterSequenceTypeSidebarRow.lower(rows),
+        FfiConverterString.lower(host),
+        FfiConverterString.lower(name),
+        FfiConverterBool.lower(linux),
+        FfiConverterTypeTerminals_lower(terminals),
+        FfiConverterTypeTerminalOpening_lower(opening),uniffiCallStatus
+    )
+})
+}
+/**
+ * The sidebar's line under a computer near its limit: the note row an app
+ * may draw as a warning of its own.
+ */
+public func terminalsNearNote(terminals: Terminals) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_terminals_near_note(
+        FfiConverterTypeTerminals_lower(terminals),uniffiCallStatus
+    )
+})
+}
+/**
  * `cert-authority ssh-ed25519 <base64> <comment>` for a raw 32-byte Ed25519
  * key: the owner key with [`ssh_owner_comment`], a delegated device's key
  * with [`ssh_delegate_comment`].
@@ -52346,6 +53027,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_mac_snapshot() != 27310) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_decode_terminals() != 9987) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_terminal_meter() != 36543) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_terminal_relief() != 54031) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_terminals_near_note() != 32528) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_ssh_cert_authority_line() != 19556) {
