@@ -10455,6 +10455,68 @@ public func FfiConverterTypeChatRun_lift(_ buf: RustBuffer) throws -> ChatRun {
 
 
 /**
+ * A call that never ran: who stopped it, the words for that, and the
+ * reason given (`""` for none).
+ */
+public struct ChatStop: Equatable, Hashable {
+    public var by: ChatStopBy
+    public var words: String
+    public var reason: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(by: ChatStopBy, words: String, reason: String) {
+        self.by = by
+        self.words = words
+        self.reason = reason
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatStop: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatStop: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatStop {
+        return
+            try ChatStop(
+                by: FfiConverterTypeChatStopBy.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatStop, into buf: inout [UInt8]) {
+        FfiConverterTypeChatStopBy.write(value.by, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterString.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatStop_lift(_ buf: RustBuffer) throws -> ChatStop {
+    return try FfiConverterTypeChatStop.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatStop_lower(_ value: ChatStop) -> RustBuffer {
+    return FfiConverterTypeChatStop.lower(value)
+}
+
+
+/**
  * A sub-agent's chat's header and footer, from its `subagent` event in the
  * pane's chat (`ChatModel::subagent`).
  */
@@ -10659,6 +10721,20 @@ public struct ChatToolLine: Equatable, Hashable {
      */
     public var tap: ChatTap
     /**
+     * What the agent wrote its shell command is for: the line's title,
+     * with `summary` shown beside the output; `""` for none.
+     */
+    public var about: String
+    /**
+     * What stopped the call before it ran; `None` for one that ran.
+     */
+    public var stop: ChatStop?
+    /**
+     * Why a call that ran failed, in one line; `""` when its output
+     * doesn't say.
+     */
+    public var why: String
+    /**
      * A shell call's folder: a quiet suffix to `summary`; `""` for none.
      */
     public var folder: String
@@ -10695,6 +10771,17 @@ public struct ChatToolLine: Equatable, Hashable {
          * [`ChatModel::toggle`] the line's id to show or hide it.
          */tap: ChatTap, 
         /**
+         * What the agent wrote its shell command is for: the line's title,
+         * with `summary` shown beside the output; `""` for none.
+         */about: String, 
+        /**
+         * What stopped the call before it ran; `None` for one that ran.
+         */stop: ChatStop?, 
+        /**
+         * Why a call that ran failed, in one line; `""` when its output
+         * doesn't say.
+         */why: String, 
+        /**
          * A shell call's folder: a quiet suffix to `summary`; `""` for none.
          */folder: String, 
         /**
@@ -10716,6 +10803,9 @@ public struct ChatToolLine: Equatable, Hashable {
         self.status = status
         self.output = output
         self.tap = tap
+        self.about = about
+        self.stop = stop
+        self.why = why
         self.folder = folder
         self.exit = exit
         self.note = note
@@ -10746,6 +10836,9 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
                 status: FfiConverterTypeChatToolStatus.read(from: &buf), 
                 output: FfiConverterString.read(from: &buf), 
                 tap: FfiConverterTypeChatTap.read(from: &buf), 
+                about: FfiConverterString.read(from: &buf), 
+                stop: FfiConverterOptionTypeChatStop.read(from: &buf), 
+                why: FfiConverterString.read(from: &buf), 
                 folder: FfiConverterString.read(from: &buf), 
                 exit: FfiConverterOptionInt32.read(from: &buf), 
                 note: FfiConverterString.read(from: &buf), 
@@ -10762,6 +10855,9 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
         FfiConverterTypeChatToolStatus.write(value.status, into: &buf)
         FfiConverterString.write(value.output, into: &buf)
         FfiConverterTypeChatTap.write(value.tap, into: &buf)
+        FfiConverterString.write(value.about, into: &buf)
+        FfiConverterOptionTypeChatStop.write(value.stop, into: &buf)
+        FfiConverterString.write(value.why, into: &buf)
         FfiConverterString.write(value.folder, into: &buf)
         FfiConverterOptionInt32.write(value.exit, into: &buf)
         FfiConverterString.write(value.note, into: &buf)
@@ -33749,6 +33845,96 @@ public func FfiConverterTypeChatRowKind_lift(_ buf: RustBuffer) throws -> ChatRo
 
 
 /**
+ * Who stopped a call before it ran.
+ */
+
+public enum ChatStopBy: Equatable, Hashable {
+    
+    case hook
+    case agent
+    case rule
+    case auto
+    case person
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatStopBy: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatStopBy: FfiConverterRustBuffer {
+    typealias SwiftType = ChatStopBy
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatStopBy {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .hook
+        
+        case 2: return .agent
+        
+        case 3: return .rule
+        
+        case 4: return .auto
+        
+        case 5: return .person
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatStopBy, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .hook:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .agent:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .rule:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .auto:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .person:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatStopBy_lift(_ buf: RustBuffer) throws -> ChatStopBy {
+    return try FfiConverterTypeChatStopBy.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatStopBy_lower(_ value: ChatStopBy) -> RustBuffer {
+    return FfiConverterTypeChatStopBy.lower(value)
+}
+
+
+
+/**
  * How a sub-agent opened as a chat of its own stands.
  */
 
@@ -41547,6 +41733,30 @@ fileprivate struct FfiConverterOptionTypeChatPullCard: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeChatPullCard.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatStop: FfiConverterRustBuffer {
+    typealias SwiftType = ChatStop?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatStop.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatStop.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
