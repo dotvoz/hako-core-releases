@@ -19316,6 +19316,108 @@ public func FfiConverterTypeLaneWelcome_lift(_ buf: RustBuffer) throws -> LaneWe
 
 
 /**
+ * One paired computer, as Home's composer sees it: what its live welcome
+ * says, and what it said when it was last connected.
+ */
+public struct LauncherComputer: Equatable, Hashable {
+    /**
+     * Whether its live welcome's `open.kinds` offers `task`; `None` while
+     * it has no live welcome (offline, or not welcomed yet).
+     */
+    public var offersTask: Bool?
+    /**
+     * The live welcome's task catalog (`open.task`).
+     */
+    public var catalog: WelcomeTaskCatalog?
+    /**
+     * The live welcome's `installed_agents`.
+     */
+    public var installed: [String]?
+    /**
+     * The task catalog it carried when last connected.
+     */
+    public var rememberedCatalog: WelcomeTaskCatalog?
+    /**
+     * The `installed_agents` it carried when last connected.
+     */
+    public var rememberedInstalled: [String]?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether its live welcome's `open.kinds` offers `task`; `None` while
+         * it has no live welcome (offline, or not welcomed yet).
+         */offersTask: Bool? = nil, 
+        /**
+         * The live welcome's task catalog (`open.task`).
+         */catalog: WelcomeTaskCatalog? = nil, 
+        /**
+         * The live welcome's `installed_agents`.
+         */installed: [String]? = nil, 
+        /**
+         * The task catalog it carried when last connected.
+         */rememberedCatalog: WelcomeTaskCatalog? = nil, 
+        /**
+         * The `installed_agents` it carried when last connected.
+         */rememberedInstalled: [String]? = nil) {
+        self.offersTask = offersTask
+        self.catalog = catalog
+        self.installed = installed
+        self.rememberedCatalog = rememberedCatalog
+        self.rememberedInstalled = rememberedInstalled
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LauncherComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLauncherComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LauncherComputer {
+        return
+            try LauncherComputer(
+                offersTask: FfiConverterOptionBool.read(from: &buf), 
+                catalog: FfiConverterOptionTypeWelcomeTaskCatalog.read(from: &buf), 
+                installed: FfiConverterOptionSequenceString.read(from: &buf), 
+                rememberedCatalog: FfiConverterOptionTypeWelcomeTaskCatalog.read(from: &buf), 
+                rememberedInstalled: FfiConverterOptionSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LauncherComputer, into buf: inout [UInt8]) {
+        FfiConverterOptionBool.write(value.offersTask, into: &buf)
+        FfiConverterOptionTypeWelcomeTaskCatalog.write(value.catalog, into: &buf)
+        FfiConverterOptionSequenceString.write(value.installed, into: &buf)
+        FfiConverterOptionTypeWelcomeTaskCatalog.write(value.rememberedCatalog, into: &buf)
+        FfiConverterOptionSequenceString.write(value.rememberedInstalled, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLauncherComputer_lift(_ buf: RustBuffer) throws -> LauncherComputer {
+    return try FfiConverterTypeLauncherComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLauncherComputer_lower(_ value: LauncherComputer) -> RustBuffer {
+    return FfiConverterTypeLauncherComputer.lower(value)
+}
+
+
+/**
  * One paired computer as a link is matched against it: its record's key,
  * the bridge install id it pinned, its hostname and its aliases.
  */
@@ -39902,6 +40004,93 @@ public func FfiConverterTypePaneWrapping_lift(_ buf: RustBuffer) throws -> PaneW
 
 
 /**
+ * The one permission mode Home's composer and Quick Launch start agents
+ * in, which Settings › Agents keeps (`launcher_permission_key`).
+ */
+
+public enum PermissionMode: Equatable, Hashable {
+    
+    /**
+     * The agent runs what it judges safe and asks about the rest.
+     */
+    case auto
+    /**
+     * Skip permissions: the agent runs commands and edits files without
+     * asking, where it allows that.
+     */
+    case bypass
+    /**
+     * Nothing passed: the agent's own settings decide.
+     */
+    case agent
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension PermissionMode: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePermissionMode: FfiConverterRustBuffer {
+    typealias SwiftType = PermissionMode
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PermissionMode {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .auto
+        
+        case 2: return .bypass
+        
+        case 3: return .agent
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PermissionMode, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .auto:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .bypass:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .agent:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePermissionMode_lift(_ buf: RustBuffer) throws -> PermissionMode {
+    return try FfiConverterTypePermissionMode.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePermissionMode_lower(_ value: PermissionMode) -> RustBuffer {
+    return FfiConverterTypePermissionMode.lower(value)
+}
+
+
+
+/**
  * The mark beside a heading whose name another heading on its computer
  * shares (hako-model `project_names`).
  */
@@ -44524,6 +44713,30 @@ fileprivate struct FfiConverterOptionTypeWelcomeSsh: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeWelcomeTaskAgent: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeTaskAgent?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeTaskAgent.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeTaskAgent.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeWelcomeTaskCatalog: FfiConverterRustBuffer {
     typealias SwiftType = WelcomeTaskCatalog?
 
@@ -46590,6 +46803,31 @@ fileprivate struct FfiConverterSequenceTypeLaneBackend: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeLauncherComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [LauncherComputer]
+
+    public static func write(_ value: [LauncherComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLauncherComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LauncherComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LauncherComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLauncherComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeLinkHost: FfiConverterRustBuffer {
     typealias SwiftType = [LinkHost]
 
@@ -48240,6 +48478,31 @@ fileprivate struct FfiConverterSequenceTypeHerdServerMessage: FfiConverterRustBu
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePermissionMode: FfiConverterRustBuffer {
+    typealias SwiftType = [PermissionMode]
+
+    public static func write(_ value: [PermissionMode], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePermissionMode.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PermissionMode] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PermissionMode]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePermissionMode.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSidebarRow: FfiConverterRustBuffer {
     typealias SwiftType = [SidebarRow]
 
@@ -48998,15 +49261,19 @@ public func agentLinkStartFailed(start: AgentLinkStart) -> AgentLinkCompose  {
  * What a routed agent link starts on `choices.host`, against Home's
  * `choices` there (on the link's computer when it names one) and that
  * computer's `catalog` from its latest welcome (`None` from a bridge
- * without one, which starts any agent as named).
+ * without one, which starts any agent as named). `offered`, when the app
+ * knows it, is the agents Home offers there (`launcher_home_agents`): the
+ * link's agent must be one of them, and a link naming none starts Home's
+ * agent while it is offered, else the first offered.
  */
-public func resolveAgentLink(link: AgentLinkParams, choices: AgentLinkChoices, catalog: WelcomeTaskCatalog?) -> AgentLinkOutcome  {
+public func resolveAgentLink(link: AgentLinkParams, choices: AgentLinkChoices, catalog: WelcomeTaskCatalog?, offered: [String]? = nil) -> AgentLinkOutcome  {
     return try!  FfiConverterTypeAgentLinkOutcome_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_resolve_agent_link(
         FfiConverterTypeAgentLinkParams_lower(link),
         FfiConverterTypeAgentLinkChoices_lower(choices),
-        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),uniffiCallStatus
+        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),
+        FfiConverterOptionSequenceString.lower(offered),uniffiCallStatus
     )
 })
 }
@@ -50630,6 +50897,239 @@ public func keyEncodingLimits() -> KeyEncodingLimits  {
     return try!  FfiConverterTypeKeyEncodingLimits_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_key_encoding_limits(uniffiCallStatus
+    )
+})
+}
+/**
+ * The catalog Home reads models, efforts and permissions from on
+ * `computer`: the live welcome's, else the remembered one.
+ */
+public func launcherComputerCatalog(computer: LauncherComputer) -> WelcomeTaskCatalog?  {
+    return try!  FfiConverterOptionTypeWelcomeTaskCatalog.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_computer_catalog(
+        FfiConverterTypeLauncherComputer_lower(computer),uniffiCallStatus
+    )
+})
+}
+/**
+ * The agents Home offers on `computer`: its catalog's agents it has
+ * installed, each list the live welcome's or else the remembered one;
+ * none from a computer that doesn't offer `task`.
+ */
+public func launcherComputerHomeAgents(computer: LauncherComputer) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_computer_home_agents(
+        FfiConverterTypeLauncherComputer_lower(computer),uniffiCallStatus
+    )
+})
+}
+/**
+ * The agents Home offers on a computer whose task catalog (`open.task`)
+ * and `installed_agents` are these, in the catalog's order: each one the
+ * catalog lists that the computer has installed. Either unknown, none.
+ */
+public func launcherHomeAgents(catalog: WelcomeTaskCatalog?, installed: [String]?) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_home_agents(
+        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),
+        FfiConverterOptionSequenceString.lower(installed),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether Home's composer shows: some paired computer offers `task` and
+ * Home offers an agent there, an offline one by what it said when last
+ * connected.
+ */
+public func launcherHomeShows(computers: [LauncherComputer]) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_home_shows(
+        FfiConverterSequenceTypeLauncherComputer.lower(computers),uniffiCallStatus
+    )
+})
+}
+/**
+ * Where Settings keeps the mode, as its word (`permission_mode_word`).
+ */
+public func launcherPermissionKey() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_permission_key(uniffiCallStatus
+    )
+})
+}
+/**
+ * The agent a surface offering `offered` stays on: `picked` while it is
+ * offered, else the first offered; `None` when nothing is.
+ */
+public func launcherPicked(offered: [String], picked: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_picked(
+        FfiConverterSequenceString.lower(offered),
+        FfiConverterString.lower(picked),uniffiCallStatus
+    )
+})
+}
+/**
+ * The `permission` a task sends for the permission mode's wire word
+ * (`auto`, `bypassPermissions`, or "" for the agent's own settings) on an
+ * agent whose catalog entry is `agent`: the word where the entry lists
+ * it, else none, which starts the agent on its own settings.
+ */
+public func launcherTaskPermission(permission: String, agent: WelcomeTaskAgent?) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_launcher_task_permission(
+        FfiConverterString.lower(permission),
+        FfiConverterOptionTypeWelcomeTaskAgent.lower(agent),uniffiCallStatus
+    )
+})
+}
+/**
+ * The mode for someone who set the settings it replaces, read once: Skip
+ * when Quick Launch's Skip permissions (`quick-launch.skip-permissions`)
+ * was on, else the one Home's box would have opened on, else Auto.
+ */
+public func permissionModeMigrated(skipPermissions: Bool?, homePermission: String?) -> PermissionMode  {
+    return try!  FfiConverterTypePermissionMode_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_mode_migrated(
+        FfiConverterOptionBool.lower(skipPermissions),
+        FfiConverterOptionString.lower(homePermission),uniffiCallStatus
+    )
+})
+}
+/**
+ * The mode as a picker names it.
+ */
+public func permissionModeName(mode: PermissionMode) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_mode_name(
+        FfiConverterTypePermissionMode_lower(mode),uniffiCallStatus
+    )
+})
+}
+/**
+ * The mode Settings keeps as `word`: Auto when it keeps none, or a word no
+ * mode has.
+ */
+public func permissionModeRead(word: String?) -> PermissionMode  {
+    return try!  FfiConverterTypePermissionMode_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_mode_read(
+        FfiConverterOptionString.lower(word),uniffiCallStatus
+    )
+})
+}
+/**
+ * The mode's word on the wire (a task's `permission`, the catalog's
+ * `permissions`) and in Settings: `auto`, `bypassPermissions`, or "" for
+ * the agent's own settings.
+ */
+public func permissionModeWord(mode: PermissionMode) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_mode_word(
+        FfiConverterTypePermissionMode_lower(mode),uniffiCallStatus
+    )
+})
+}
+/**
+ * The modes, in the pickers' order.
+ */
+public func permissionModes() -> [PermissionMode]  {
+    return try!  FfiConverterSequenceTypePermissionMode.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_modes(uniffiCallStatus
+    )
+})
+}
+/**
+ * The agent Quick Launch stays on: `picked` while its row shows it or it
+ * is one of the computer's `local` models (`agent@model`), else the first
+ * of `agents`.
+ */
+public func quickLaunchAgent(agents: [String], more: Bool, local: [String], picked: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_agent(
+        FfiConverterSequenceString.lower(agents),
+        FfiConverterBool.lower(more),
+        FfiConverterSequenceString.lower(local),
+        FfiConverterString.lower(picked),uniffiCallStatus
+    )
+})
+}
+/**
+ * The agents Quick Launch offers on a computer, Claude Code and Codex
+ * first: those `installed` names, when it names any herdr runs; else the
+ * ones its task catalog lists, the same two first, and those two on a
+ * bridge without one.
+ */
+public func quickLaunchAgents(catalog: WelcomeTaskCatalog?, installed: [String]?) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_agents(
+        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),
+        FfiConverterOptionSequenceString.lower(installed),uniffiCallStatus
+    )
+})
+}
+/**
+ * The command Quick Launch types to start `pick` (an agent's id, or a
+ * local model's `agent@model`) in `mode`: its program, the agent's own
+ * flags for the mode (none where it has none), and a local model's
+ * `--model`. The pane's launch puts it after `cd <folder> &&`.
+ */
+public func quickLaunchCommand(pick: String, mode: PermissionMode) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_command(
+        FfiConverterString.lower(pick),
+        FfiConverterTypePermissionMode_lower(mode),uniffiCallStatus
+    )
+})
+}
+/**
+ * More's menu: every agent herdr runs that `shown` lacks, in its order.
+ */
+public func quickLaunchMore(shown: [String]) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_more(
+        FfiConverterSequenceString.lower(shown),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether Quick Launch offers More, every other agent herdr runs: only
+ * where the computer doesn't say which agents it has.
+ */
+public func quickLaunchOffersMore(installed: [String]?) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_offers_more(
+        FfiConverterOptionSequenceString.lower(installed),uniffiCallStatus
+    )
+})
+}
+/**
+ * Quick Launch's agent chips: `agents`, then one picked from More while
+ * More is offered.
+ */
+public func quickLaunchShown(agents: [String], picked: String, more: Bool) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_shown(
+        FfiConverterSequenceString.lower(agents),
+        FfiConverterString.lower(picked),
+        FfiConverterBool.lower(more),uniffiCallStatus
     )
 })
 }
@@ -52270,7 +52770,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_agent_link_start_failed() != 58799) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_resolve_agent_link() != 41015) {
+    if (uniffi_hako_core_checksum_func_resolve_agent_link() != 1829) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_notice_words() != 59393) {
@@ -52685,6 +53185,60 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_key_encoding_limits() != 39303) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_computer_catalog() != 31580) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_computer_home_agents() != 8939) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_home_agents() != 43506) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_home_shows() != 7450) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_permission_key() != 36964) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_picked() != 25657) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_launcher_task_permission() != 27080) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_permission_mode_migrated() != 55456) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_permission_mode_name() != 63170) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_permission_mode_read() != 63350) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_permission_mode_word() != 24034) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_permission_modes() != 30841) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_agent() != 42485) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_agents() != 52932) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_command() != 48559) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_more() != 47964) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_offers_more() != 54993) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_shown() != 13785) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_agent_link() != 61119) {
