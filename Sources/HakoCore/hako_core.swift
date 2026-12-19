@@ -5540,6 +5540,335 @@ public func FfiConverterTypeMacSnapshot_lift(_ handle: UInt64) throws -> MacSnap
 
 
 /**
+ * A pane's model and effort, as its chip keeps them. It starts with the lane
+ * down: say [`ModelChip::set_connected`]. Every call that changes something
+ * is followed by a fresh [`ModelChip::shown`], and [`ModelChip::wake_at`]
+ * says when to [`ModelChip::tick`] with nothing else to bring one.
+ */
+public protocol ModelChipProtocol: AnyObject, Sendable {
+    
+    /**
+     * Yes to `question`.
+     */
+    func agree(uuid: String, now: Timestamp)  -> SetModelPick?
+    
+    /**
+     * The answer to the pick `uuid` was. A stale one changes nothing.
+     */
+    func answered(uuid: String, answer: SetModelAnswer, now: Timestamp) 
+    
+    /**
+     * Puts `failure` or `question` away.
+     */
+    func dismiss() 
+    
+    /**
+     * A level picked. Sends nothing when none comes back.
+     */
+    func pickEffort(level: String, uuid: String, now: Timestamp)  -> SetModelPick?
+    
+    /**
+     * A model picked by its menu id. Sends nothing when none comes back:
+     * the chip may ask first (`question`).
+     */
+    func pickModel(id: String, uuid: String, now: Timestamp)  -> SetModelPick?
+    
+    /**
+     * The lane came up or went down; down drops every pick.
+     */
+    func setConnected(connected: Bool) 
+    
+    /**
+     * None for a pane with no chip.
+     */
+    func shown(now: Timestamp)  -> ModelChipShown?
+    
+    /**
+     * Time passed ([`ModelChip::wake_at`]).
+     */
+    func tick(now: Timestamp) 
+    
+    /**
+     * Try again on `failure`.
+     */
+    func tryAgain(uuid: String, now: Timestamp)  -> SetModelPick?
+    
+    /**
+     * What the pane says now, on each snapshot and welcome.
+     */
+    func update(pane: ModelChipPane, now: Timestamp) 
+    
+    /**
+     * When `shown` next changes by itself; none while nothing will.
+     */
+    func wakeAt(now: Timestamp)  -> Timestamp?
+    
+}
+/**
+ * A pane's model and effort, as its chip keeps them. It starts with the lane
+ * down: say [`ModelChip::set_connected`]. Every call that changes something
+ * is followed by a fresh [`ModelChip::shown`], and [`ModelChip::wake_at`]
+ * says when to [`ModelChip::tick`] with nothing else to bring one.
+ */
+open class ModelChip: ModelChipProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_modelchip(self.handle, $0) }
+    }
+public convenience init() {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_modelchip_new(uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_modelchip(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * Yes to `question`.
+     */
+open func agree(uuid: String, now: Timestamp) -> SetModelPick?  {
+    return try!  FfiConverterOptionTypeSetModelPick.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_agree(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The answer to the pick `uuid` was. A stale one changes nothing.
+     */
+open func answered(uuid: String, answer: SetModelAnswer, now: Timestamp)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_answered(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeSetModelAnswer_lower(answer),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Puts `failure` or `question` away.
+     */
+open func dismiss()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_dismiss(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * A level picked. Sends nothing when none comes back.
+     */
+open func pickEffort(level: String, uuid: String, now: Timestamp) -> SetModelPick?  {
+    return try!  FfiConverterOptionTypeSetModelPick.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_pick_effort(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(level),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A model picked by its menu id. Sends nothing when none comes back:
+     * the chip may ask first (`question`).
+     */
+open func pickModel(id: String, uuid: String, now: Timestamp) -> SetModelPick?  {
+    return try!  FfiConverterOptionTypeSetModelPick.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_pick_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The lane came up or went down; down drops every pick.
+     */
+open func setConnected(connected: Bool)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_set_connected(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(connected),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * None for a pane with no chip.
+     */
+open func shown(now: Timestamp) -> ModelChipShown?  {
+    return try!  FfiConverterOptionTypeModelChipShown.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_shown(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Time passed ([`ModelChip::wake_at`]).
+     */
+open func tick(now: Timestamp)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_tick(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Try again on `failure`.
+     */
+open func tryAgain(uuid: String, now: Timestamp) -> SetModelPick?  {
+    return try!  FfiConverterOptionTypeSetModelPick.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_try_again(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the pane says now, on each snapshot and welcome.
+     */
+open func update(pane: ModelChipPane, now: Timestamp)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_update(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeModelChipPane_lower(pane),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * When `shown` next changes by itself; none while nothing will.
+     */
+open func wakeAt(now: Timestamp) -> Timestamp?  {
+    return try!  FfiConverterOptionTypeTimestamp.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_modelchip_wake_at(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChip: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = ModelChip
+
+    public static func lift(_ handle: UInt64) throws -> ModelChip {
+        return ModelChip(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: ModelChip) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChip {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: ModelChip, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChip_lift(_ handle: UInt64) throws -> ModelChip {
+    return try FfiConverterTypeModelChip.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChip_lower(_ value: ModelChip) -> UInt64 {
+    return FfiConverterTypeModelChip.lower(value)
+}
+
+
+
+
+
+
+/**
  * What this device has read (hako-apple's `PaneSeen`): the panes on screen
  * and how long each has been in view, the completions read and the panes
  * marked unread, and each completion's first read. Clocks are the
@@ -7879,8 +8208,10 @@ public struct AgentSession: Equatable, Hashable {
         var resumeText: String
         var contextShare: Double?
         var loops: [SessionLoop]
+        var nextModel: String?
+        var nextEffort: String?
 
-        init(id: String?, model: String?, permissionMode: String?, contextTokens: Count?, contextWindow: Count?, startedAt: Timestamp?, prompt: String?, promptAt: Timestamp?, error: String?, errorAt: Timestamp?, resumeOffer: Bool, resumeCommand: String?, pulls: [PullRequest], effort: String?, context1m: Bool, cacheHit: Double?, cacheCold: Bool, cacheWarmUntil: Timestamp?, cacheTtl: Count?, resumeAt: Timestamp?, resumeCancelled: Bool, pullLinks: [PullLink], resumeText: String, contextShare: Double?, loops: [SessionLoop]) {
+        init(id: String?, model: String?, permissionMode: String?, contextTokens: Count?, contextWindow: Count?, startedAt: Timestamp?, prompt: String?, promptAt: Timestamp?, error: String?, errorAt: Timestamp?, resumeOffer: Bool, resumeCommand: String?, pulls: [PullRequest], effort: String?, context1m: Bool, cacheHit: Double?, cacheCold: Bool, cacheWarmUntil: Timestamp?, cacheTtl: Count?, resumeAt: Timestamp?, resumeCancelled: Bool, pullLinks: [PullLink], resumeText: String, contextShare: Double?, loops: [SessionLoop], nextModel: String?, nextEffort: String?) {
             self.id = id
             self.model = model
             self.permissionMode = permissionMode
@@ -7906,10 +8237,12 @@ public struct AgentSession: Equatable, Hashable {
             self.resumeText = resumeText
             self.contextShare = contextShare
             self.loops = loops
+            self.nextModel = nextModel
+            self.nextEffort = nextEffort
         }
 
         func copy() -> Storage {
-            Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops)
+            Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops, nextModel: nextModel, nextEffort: nextEffort)
         }
     }
 
@@ -8132,6 +8465,26 @@ public struct AgentSession: Equatable, Hashable {
             storage.loops = newValue
         }
     }
+    /**
+     * What was picked for the session and no request has used yet; `model`
+     * and `effort` stay the last request's. An empty `next_effort` is a
+     * level that changed without saying to what, none is no change.
+     * [`ModelChip`] reads them.
+     */
+    public var nextModel: String? {
+        get { storage.nextModel }
+        set {
+            ensureUnique()
+            storage.nextModel = newValue
+        }
+    }
+    public var nextEffort: String? {
+        get { storage.nextEffort }
+        set {
+            ensureUnique()
+            storage.nextEffort = newValue
+        }
+    }
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8170,8 +8523,14 @@ public struct AgentSession: Equatable, Hashable {
         /**
          * Its scheduled loops: cron jobs and a self-paced `/loop`'s wakeup,
          * as the bridge listed them. Empty from a bridge that doesn't read them.
-         */loops: [SessionLoop] = []) {
-        self.storage = Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops)
+         */loops: [SessionLoop] = [], 
+        /**
+         * What was picked for the session and no request has used yet; `model`
+         * and `effort` stay the last request's. An empty `next_effort` is a
+         * level that changed without saying to what, none is no change.
+         * [`ModelChip`] reads them.
+         */nextModel: String? = nil, nextEffort: String? = nil) {
+        self.storage = Storage(id: id, model: model, permissionMode: permissionMode, contextTokens: contextTokens, contextWindow: contextWindow, startedAt: startedAt, prompt: prompt, promptAt: promptAt, error: error, errorAt: errorAt, resumeOffer: resumeOffer, resumeCommand: resumeCommand, pulls: pulls, effort: effort, context1m: context1m, cacheHit: cacheHit, cacheCold: cacheCold, cacheWarmUntil: cacheWarmUntil, cacheTtl: cacheTtl, resumeAt: resumeAt, resumeCancelled: resumeCancelled, pullLinks: pullLinks, resumeText: resumeText, contextShare: contextShare, loops: loops, nextModel: nextModel, nextEffort: nextEffort)
     }
 
     public static func == (lhs: AgentSession, rhs: AgentSession) -> Bool {
@@ -8201,6 +8560,8 @@ public struct AgentSession: Equatable, Hashable {
             && lhs.storage.resumeText == rhs.storage.resumeText
             && lhs.storage.contextShare == rhs.storage.contextShare
             && lhs.storage.loops == rhs.storage.loops
+            && lhs.storage.nextModel == rhs.storage.nextModel
+            && lhs.storage.nextEffort == rhs.storage.nextEffort
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -8229,6 +8590,8 @@ public struct AgentSession: Equatable, Hashable {
         hasher.combine(storage.resumeText)
         hasher.combine(storage.contextShare)
         hasher.combine(storage.loops)
+        hasher.combine(storage.nextModel)
+        hasher.combine(storage.nextEffort)
     }
 }
 
@@ -8267,7 +8630,9 @@ public struct FfiConverterTypeAgentSession: FfiConverterRustBuffer {
                 pullLinks: FfiConverterSequenceTypePullLink.read(from: &buf), 
                 resumeText: FfiConverterString.read(from: &buf), 
                 contextShare: FfiConverterOptionDouble.read(from: &buf), 
-                loops: FfiConverterSequenceTypeSessionLoop.read(from: &buf)
+                loops: FfiConverterSequenceTypeSessionLoop.read(from: &buf), 
+                nextModel: FfiConverterOptionString.read(from: &buf), 
+                nextEffort: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -8297,6 +8662,8 @@ public struct FfiConverterTypeAgentSession: FfiConverterRustBuffer {
         FfiConverterString.write(value.resumeText, into: &buf)
         FfiConverterOptionDouble.write(value.contextShare, into: &buf)
         FfiConverterSequenceTypeSessionLoop.write(value.loops, into: &buf)
+        FfiConverterOptionString.write(value.nextModel, into: &buf)
+        FfiConverterOptionString.write(value.nextEffort, into: &buf)
     }
 }
 
@@ -18930,6 +19297,12 @@ public struct LaneWelcome: Equatable, Hashable {
      * `approve` and `interrupt`, and a `send` steers their turn.
      */
     public var control: WelcomeControl?
+    /**
+     * `switch`: for each agent, what of a running session `set_model`
+     * changes (`model`, `effort`); none from a bridge without it, and none
+     * for a pane whose backend can't.
+     */
+    public var `switch`: [String: [String]]?
     public var changes: Bool
     public var commits: Bool
     public var pullChanges: Bool
@@ -19030,7 +19403,12 @@ public struct LaneWelcome: Equatable, Hashable {
         /**
          * `control`: the Codex panes whose app-server the bridge joined take
          * `approve` and `interrupt`, and a `send` steers their turn.
-         */control: WelcomeControl? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
+         */control: WelcomeControl? = nil, 
+        /**
+         * `switch`: for each agent, what of a running session `set_model`
+         * changes (`model`, `effort`); none from a bridge without it, and none
+         * for a pane whose backend can't.
+         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
          * `draft.images`.
          */draftImages: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, 
@@ -19101,6 +19479,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.localModels = localModels
         self.chat = chat
         self.control = control
+        self.`switch` = `switch`
         self.changes = changes
         self.commits = commits
         self.pullChanges = pullChanges
@@ -19191,6 +19570,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 localModels: FfiConverterSequenceTypeWelcomeLocalModel.read(from: &buf), 
                 chat: FfiConverterOptionTypeWelcomeChat.read(from: &buf), 
                 control: FfiConverterOptionTypeWelcomeControl.read(from: &buf), 
+                switch: FfiConverterOptionDictionaryStringSequenceString.read(from: &buf), 
                 changes: FfiConverterBool.read(from: &buf), 
                 commits: FfiConverterBool.read(from: &buf), 
                 pullChanges: FfiConverterBool.read(from: &buf), 
@@ -19267,6 +19647,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterSequenceTypeWelcomeLocalModel.write(value.localModels, into: &buf)
         FfiConverterOptionTypeWelcomeChat.write(value.chat, into: &buf)
         FfiConverterOptionTypeWelcomeControl.write(value.control, into: &buf)
+        FfiConverterOptionDictionaryStringSequenceString.write(value.`switch`, into: &buf)
         FfiConverterBool.write(value.changes, into: &buf)
         FfiConverterBool.write(value.commits, into: &buf)
         FfiConverterBool.write(value.pullChanges, into: &buf)
@@ -21110,6 +21491,518 @@ public func FfiConverterTypeMarkLink_lift(_ buf: RustBuffer) throws -> MarkLink 
 #endif
 @Sendable public func FfiConverterTypeMarkLink_lower(_ value: MarkLink) -> RustBuffer {
     return FfiConverterTypeMarkLink.lower(value)
+}
+
+
+/**
+ * Why nothing can be picked now, in place of the popover's pages.
+ */
+public struct ModelChipBlocked: Equatable, Hashable {
+    public var title: String
+    public var detail: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, detail: String) {
+        self.title = title
+        self.detail = detail
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipBlocked: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipBlocked: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipBlocked {
+        return
+            try ModelChipBlocked(
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipBlocked, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipBlocked_lift(_ buf: RustBuffer) throws -> ModelChipBlocked {
+    return try FfiConverterTypeModelChipBlocked.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipBlocked_lower(_ value: ModelChipBlocked) -> RustBuffer {
+    return FfiConverterTypeModelChipBlocked.lower(value)
+}
+
+
+/**
+ * A pick that didn't hold, said until the next one or a dismissal.
+ */
+public struct ModelChipFailure: Equatable, Hashable {
+    public var reason: SwitchRefusal
+    public var words: String
+    /**
+     * Offer Try again ([`ModelChip::try_again`]).
+     */
+    public var retry: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(reason: SwitchRefusal, words: String, 
+        /**
+         * Offer Try again ([`ModelChip::try_again`]).
+         */retry: Bool) {
+        self.reason = reason
+        self.words = words
+        self.retry = retry
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipFailure: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipFailure: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipFailure {
+        return
+            try ModelChipFailure(
+                reason: FfiConverterTypeSwitchRefusal.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf), 
+                retry: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipFailure, into buf: inout [UInt8]) {
+        FfiConverterTypeSwitchRefusal.write(value.reason, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterBool.write(value.retry, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipFailure_lift(_ buf: RustBuffer) throws -> ModelChipFailure {
+    return try FfiConverterTypeModelChipFailure.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipFailure_lower(_ value: ModelChipFailure) -> RustBuffer {
+    return FfiConverterTypeModelChipFailure.lower(value)
+}
+
+
+/**
+ * One model in the menu; `id` is what [`ModelChip::pick_model`] takes.
+ */
+public struct ModelChipModel: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var picked: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, picked: Bool) {
+        self.id = id
+        self.name = name
+        self.picked = picked
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipModel {
+        return
+            try ModelChipModel(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                picked: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.picked, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipModel_lift(_ buf: RustBuffer) throws -> ModelChipModel {
+    return try FfiConverterTypeModelChipModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipModel_lower(_ value: ModelChipModel) -> RustBuffer {
+    return FfiConverterTypeModelChipModel.lower(value)
+}
+
+
+/**
+ * What the chip reads of its pane.
+ */
+public struct ModelChipPane: Equatable, Hashable {
+    public var paneId: String
+    public var agent: String?
+    public var session: AgentSession?
+    /**
+     * What the pane's own narrowed welcome names for its agent under
+     * `switch`; empty hides the chip.
+     */
+    public var offers: [String]
+    /**
+     * The agent's entry in the welcome's task catalog.
+     */
+    public var catalog: WelcomeTaskAgent?
+    /**
+     * What the agent's banner on the screen says it runs, for a session
+     * that has asked for nothing yet.
+     */
+    public var bannerModel: String?
+    public var bannerEffort: String?
+    /**
+     * The pane is blocked on a question of its agent's, and has no
+     * `control` (a joined Codex is switched past its screen).
+     */
+    public var asking: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(paneId: String, agent: String?, session: AgentSession? = nil, 
+        /**
+         * What the pane's own narrowed welcome names for its agent under
+         * `switch`; empty hides the chip.
+         */offers: [String] = [], 
+        /**
+         * The agent's entry in the welcome's task catalog.
+         */catalog: WelcomeTaskAgent? = nil, 
+        /**
+         * What the agent's banner on the screen says it runs, for a session
+         * that has asked for nothing yet.
+         */bannerModel: String? = nil, bannerEffort: String? = nil, 
+        /**
+         * The pane is blocked on a question of its agent's, and has no
+         * `control` (a joined Codex is switched past its screen).
+         */asking: Bool = false) {
+        self.paneId = paneId
+        self.agent = agent
+        self.session = session
+        self.offers = offers
+        self.catalog = catalog
+        self.bannerModel = bannerModel
+        self.bannerEffort = bannerEffort
+        self.asking = asking
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipPane: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipPane: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipPane {
+        return
+            try ModelChipPane(
+                paneId: FfiConverterString.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                session: FfiConverterOptionTypeAgentSession.read(from: &buf), 
+                offers: FfiConverterSequenceString.read(from: &buf), 
+                catalog: FfiConverterOptionTypeWelcomeTaskAgent.read(from: &buf), 
+                bannerModel: FfiConverterOptionString.read(from: &buf), 
+                bannerEffort: FfiConverterOptionString.read(from: &buf), 
+                asking: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipPane, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterOptionTypeAgentSession.write(value.session, into: &buf)
+        FfiConverterSequenceString.write(value.offers, into: &buf)
+        FfiConverterOptionTypeWelcomeTaskAgent.write(value.catalog, into: &buf)
+        FfiConverterOptionString.write(value.bannerModel, into: &buf)
+        FfiConverterOptionString.write(value.bannerEffort, into: &buf)
+        FfiConverterBool.write(value.asking, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipPane_lift(_ buf: RustBuffer) throws -> ModelChipPane {
+    return try FfiConverterTypeModelChipPane.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipPane_lower(_ value: ModelChipPane) -> RustBuffer {
+    return FfiConverterTypeModelChipPane.lower(value)
+}
+
+
+/**
+ * What the person agrees to before a pick is made ([`ModelChip::agree`];
+ * [`ModelChip::dismiss`] for no): the chip's own question about the cache,
+ * or the agent's.
+ */
+public struct ModelChipQuestion: Equatable, Hashable {
+    public var title: String
+    public var detail: String
+    /**
+     * The button that agrees: `Switch`, `Change`.
+     */
+    public var agree: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, detail: String, 
+        /**
+         * The button that agrees: `Switch`, `Change`.
+         */agree: String) {
+        self.title = title
+        self.detail = detail
+        self.agree = agree
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipQuestion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipQuestion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipQuestion {
+        return
+            try ModelChipQuestion(
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf), 
+                agree: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipQuestion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+        FfiConverterString.write(value.agree, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipQuestion_lift(_ buf: RustBuffer) throws -> ModelChipQuestion {
+    return try FfiConverterTypeModelChipQuestion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipQuestion_lower(_ value: ModelChipQuestion) -> RustBuffer {
+    return FfiConverterTypeModelChipQuestion.lower(value)
+}
+
+
+/**
+ * What the chip and its popover draw.
+ */
+public struct ModelChipShown: Equatable, Hashable {
+    /**
+     * `Opus 5.5`; `Model` while nothing says (`known`).
+     */
+    public var model: String
+    /**
+     * Short of room: `6.2 Sol` for `GPT-6.2-Sol`, then `Sol`.
+     */
+    public var modelCompact: String
+    public var modelShort: String
+    public var known: Bool
+    /**
+     * The level's wire word, and as the chip says it, whole and short. None
+     * while it isn't known, and for a model that takes none.
+     */
+    public var effort: String?
+    public var effortName: String?
+    public var effortShort: String?
+    /**
+     * A pick is out, and has been for about a second.
+     */
+    public var switching: Bool
+    public var slow: Bool
+    /**
+     * Empty where the model can't be switched.
+     */
+    public var models: [ModelChipModel]
+    /**
+     * Lowest first; empty hides the slider.
+     */
+    public var levels: [String]
+    public var failure: ModelChipFailure?
+    public var question: ModelChipQuestion?
+    public var blocked: ModelChipBlocked?
+    public var spoken: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `Opus 5.5`; `Model` while nothing says (`known`).
+         */model: String, 
+        /**
+         * Short of room: `6.2 Sol` for `GPT-6.2-Sol`, then `Sol`.
+         */modelCompact: String, modelShort: String, known: Bool, 
+        /**
+         * The level's wire word, and as the chip says it, whole and short. None
+         * while it isn't known, and for a model that takes none.
+         */effort: String?, effortName: String?, effortShort: String?, 
+        /**
+         * A pick is out, and has been for about a second.
+         */switching: Bool, slow: Bool, 
+        /**
+         * Empty where the model can't be switched.
+         */models: [ModelChipModel], 
+        /**
+         * Lowest first; empty hides the slider.
+         */levels: [String], failure: ModelChipFailure?, question: ModelChipQuestion?, blocked: ModelChipBlocked?, spoken: String) {
+        self.model = model
+        self.modelCompact = modelCompact
+        self.modelShort = modelShort
+        self.known = known
+        self.effort = effort
+        self.effortName = effortName
+        self.effortShort = effortShort
+        self.switching = switching
+        self.slow = slow
+        self.models = models
+        self.levels = levels
+        self.failure = failure
+        self.question = question
+        self.blocked = blocked
+        self.spoken = spoken
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ModelChipShown: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeModelChipShown: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ModelChipShown {
+        return
+            try ModelChipShown(
+                model: FfiConverterString.read(from: &buf), 
+                modelCompact: FfiConverterString.read(from: &buf), 
+                modelShort: FfiConverterString.read(from: &buf), 
+                known: FfiConverterBool.read(from: &buf), 
+                effort: FfiConverterOptionString.read(from: &buf), 
+                effortName: FfiConverterOptionString.read(from: &buf), 
+                effortShort: FfiConverterOptionString.read(from: &buf), 
+                switching: FfiConverterBool.read(from: &buf), 
+                slow: FfiConverterBool.read(from: &buf), 
+                models: FfiConverterSequenceTypeModelChipModel.read(from: &buf), 
+                levels: FfiConverterSequenceString.read(from: &buf), 
+                failure: FfiConverterOptionTypeModelChipFailure.read(from: &buf), 
+                question: FfiConverterOptionTypeModelChipQuestion.read(from: &buf), 
+                blocked: FfiConverterOptionTypeModelChipBlocked.read(from: &buf), 
+                spoken: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ModelChipShown, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterString.write(value.modelCompact, into: &buf)
+        FfiConverterString.write(value.modelShort, into: &buf)
+        FfiConverterBool.write(value.known, into: &buf)
+        FfiConverterOptionString.write(value.effort, into: &buf)
+        FfiConverterOptionString.write(value.effortName, into: &buf)
+        FfiConverterOptionString.write(value.effortShort, into: &buf)
+        FfiConverterBool.write(value.switching, into: &buf)
+        FfiConverterBool.write(value.slow, into: &buf)
+        FfiConverterSequenceTypeModelChipModel.write(value.models, into: &buf)
+        FfiConverterSequenceString.write(value.levels, into: &buf)
+        FfiConverterOptionTypeModelChipFailure.write(value.failure, into: &buf)
+        FfiConverterOptionTypeModelChipQuestion.write(value.question, into: &buf)
+        FfiConverterOptionTypeModelChipBlocked.write(value.blocked, into: &buf)
+        FfiConverterString.write(value.spoken, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeModelChipShown_lift(_ buf: RustBuffer) throws -> ModelChipShown {
+    return try FfiConverterTypeModelChipShown.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeModelChipShown_lower(_ value: ModelChipShown) -> RustBuffer {
+    return FfiConverterTypeModelChipShown.lower(value)
 }
 
 
@@ -26498,6 +27391,139 @@ public func FfiConverterTypeSessionLoop_lift(_ buf: RustBuffer) throws -> Sessio
 #endif
 @Sendable public func FfiConverterTypeSessionLoop_lower(_ value: SessionLoop) -> RustBuffer {
     return FfiConverterTypeSessionLoop.lower(value)
+}
+
+
+/**
+ * One `set_model` to send, on the lane the pane is on. Its answer goes to
+ * [`ModelChip::answered`].
+ */
+public struct SetModelPick: Equatable, Hashable {
+    /**
+     * The line's `id` and `uuid` both, as the app gave it.
+     */
+    public var uuid: String
+    public var paneId: String
+    public var model: String?
+    public var effort: String?
+    public var consent: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The line's `id` and `uuid` both, as the app gave it.
+         */uuid: String, paneId: String, model: String?, effort: String?, consent: Bool) {
+        self.uuid = uuid
+        self.paneId = paneId
+        self.model = model
+        self.effort = effort
+        self.consent = consent
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SetModelPick: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSetModelPick: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SetModelPick {
+        return
+            try SetModelPick(
+                uuid: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                model: FfiConverterOptionString.read(from: &buf), 
+                effort: FfiConverterOptionString.read(from: &buf), 
+                consent: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SetModelPick, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterOptionString.write(value.model, into: &buf)
+        FfiConverterOptionString.write(value.effort, into: &buf)
+        FfiConverterBool.write(value.consent, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSetModelPick_lift(_ buf: RustBuffer) throws -> SetModelPick {
+    return try FfiConverterTypeSetModelPick.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSetModelPick_lower(_ value: SetModelPick) -> RustBuffer {
+    return FfiConverterTypeSetModelPick.lower(value)
+}
+
+
+/**
+ * The answer to the pick `uuid` was.
+ */
+public struct SetModelReply: Equatable, Hashable {
+    public var uuid: String
+    public var answer: SetModelAnswer
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, answer: SetModelAnswer) {
+        self.uuid = uuid
+        self.answer = answer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SetModelReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSetModelReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SetModelReply {
+        return
+            try SetModelReply(
+                uuid: FfiConverterString.read(from: &buf), 
+                answer: FfiConverterTypeSetModelAnswer.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SetModelReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterTypeSetModelAnswer.write(value.answer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSetModelReply_lift(_ buf: RustBuffer) throws -> SetModelReply {
+    return try FfiConverterTypeSetModelReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSetModelReply_lower(_ value: SetModelReply) -> RustBuffer {
+    return FfiConverterTypeSetModelReply.lower(value)
 }
 
 
@@ -33134,14 +34160,24 @@ public struct WelcomeTaskModel: Equatable, Hashable {
     public var name: String
     public var efforts: [String]?
     public var defaultEffort: String?
+    /**
+     * The full id an alias runs now (`opus` → `claude-opus-5-5`), as a
+     * session's `model` is spelled.
+     */
+    public var resolvesTo: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, efforts: [String]? = nil, defaultEffort: String? = nil) {
+    public init(id: String, name: String, efforts: [String]? = nil, defaultEffort: String? = nil, 
+        /**
+         * The full id an alias runs now (`opus` → `claude-opus-5-5`), as a
+         * session's `model` is spelled.
+         */resolvesTo: String? = nil) {
         self.id = id
         self.name = name
         self.efforts = efforts
         self.defaultEffort = defaultEffort
+        self.resolvesTo = resolvesTo
     }
 
     
@@ -33163,7 +34199,8 @@ public struct FfiConverterTypeWelcomeTaskModel: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
                 efforts: FfiConverterOptionSequenceString.read(from: &buf), 
-                defaultEffort: FfiConverterOptionString.read(from: &buf)
+                defaultEffort: FfiConverterOptionString.read(from: &buf), 
+                resolvesTo: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -33172,6 +34209,7 @@ public struct FfiConverterTypeWelcomeTaskModel: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterOptionSequenceString.write(value.efforts, into: &buf)
         FfiConverterOptionString.write(value.defaultEffort, into: &buf)
+        FfiConverterOptionString.write(value.resolvesTo, into: &buf)
     }
 }
 
@@ -40760,6 +41798,89 @@ public func FfiConverterTypeServerState_lift(_ buf: RustBuffer) throws -> Server
 
 
 /**
+ * How a pick ended: the line's `ack`, or its `error`.
+ */
+
+public enum SetModelAnswer: Equatable, Hashable {
+    
+    /**
+     * What the session runs next, each none when it isn't known.
+     */
+    case switched(model: String?, effort: String?
+    )
+    case refused(reason: SwitchRefusal, 
+        /**
+         * The bridge's sentence; empty when it gave none.
+         */words: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SetModelAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSetModelAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = SetModelAnswer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SetModelAnswer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .switched(model: try FfiConverterOptionString.read(from: &buf), effort: try FfiConverterOptionString.read(from: &buf)
+        )
+        
+        case 2: return .refused(reason: try FfiConverterTypeSwitchRefusal.read(from: &buf), words: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SetModelAnswer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .switched(model,effort):
+            writeInt(&buf, Int32(1))
+            FfiConverterOptionString.write(model, into: &buf)
+            FfiConverterOptionString.write(effort, into: &buf)
+            
+        
+        case let .refused(reason,words):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeSwitchRefusal.write(reason, into: &buf)
+            FfiConverterString.write(words, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSetModelAnswer_lift(_ buf: RustBuffer) throws -> SetModelAnswer {
+    return try FfiConverterTypeSetModelAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSetModelAnswer_lower(_ value: SetModelAnswer) -> RustBuffer {
+    return FfiConverterTypeSetModelAnswer.lower(value)
+}
+
+
+
+/**
  * The control a setting edits with, and what it shows.
  */
 
@@ -41386,6 +42507,120 @@ public func FfiConverterTypeSshCertificateError_lift(_ buf: RustBuffer) throws -
 @Sendable public func FfiConverterTypeSshCertificateError_lower(_ value: SshCertificateError) -> RustBuffer {
     return FfiConverterTypeSshCertificateError.lower(value)
 }
+
+
+/**
+ * Why a switch was refused (the bridge's `reason`).
+ */
+
+public enum SwitchRefusal: Equatable, Hashable {
+    
+    case questionOpen
+    case draft
+    case needsConsent
+    case asks
+    case pinned
+    case unknownValue
+    /**
+     * Anything else, a word a later bridge adds included.
+     */
+    case refused
+    case noAnswer
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SwitchRefusal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSwitchRefusal: FfiConverterRustBuffer {
+    typealias SwiftType = SwitchRefusal
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwitchRefusal {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .questionOpen
+        
+        case 2: return .draft
+        
+        case 3: return .needsConsent
+        
+        case 4: return .asks
+        
+        case 5: return .pinned
+        
+        case 6: return .unknownValue
+        
+        case 7: return .refused
+        
+        case 8: return .noAnswer
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SwitchRefusal, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .questionOpen:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .draft:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .needsConsent:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .asks:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .pinned:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .unknownValue:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .refused:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .noAnswer:
+            writeInt(&buf, Int32(8))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSwitchRefusal_lift(_ buf: RustBuffer) throws -> SwitchRefusal {
+    return try FfiConverterTypeSwitchRefusal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSwitchRefusal_lower(_ value: SwitchRefusal) -> RustBuffer {
+    return FfiConverterTypeSwitchRefusal.lower(value)
+}
+
 
 
 /**
@@ -43369,6 +44604,102 @@ fileprivate struct FfiConverterOptionTypeMarkLink: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeModelChipBlocked: FfiConverterRustBuffer {
+    typealias SwiftType = ModelChipBlocked?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeModelChipBlocked.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeModelChipBlocked.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeModelChipFailure: FfiConverterRustBuffer {
+    typealias SwiftType = ModelChipFailure?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeModelChipFailure.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeModelChipFailure.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeModelChipQuestion: FfiConverterRustBuffer {
+    typealias SwiftType = ModelChipQuestion?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeModelChipQuestion.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeModelChipQuestion.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeModelChipShown: FfiConverterRustBuffer {
+    typealias SwiftType = ModelChipShown?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeModelChipShown.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeModelChipShown.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeModelMark: FfiConverterRustBuffer {
     typealias SwiftType = ModelMark?
 
@@ -43889,6 +45220,54 @@ fileprivate struct FfiConverterOptionTypeQueuedMessage: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeQueuedMessage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSetModelPick: FfiConverterRustBuffer {
+    typealias SwiftType = SetModelPick?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSetModelPick.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSetModelPick.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSetModelReply: FfiConverterRustBuffer {
+    typealias SwiftType = SetModelReply?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSetModelReply.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSetModelReply.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -45505,6 +46884,30 @@ fileprivate struct FfiConverterOptionSequenceTypeWelcomePluginAction: FfiConvert
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionDictionaryStringSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String: [String]]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterDictionaryStringSequenceString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterDictionaryStringSequenceString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCount: FfiConverterRustBuffer {
     typealias SwiftType = Count?
 
@@ -46995,6 +48398,31 @@ fileprivate struct FfiConverterSequenceTypeMachineRecord: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMachineRecord.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeModelChipModel: FfiConverterRustBuffer {
+    typealias SwiftType = [ModelChipModel]
+
+    public static func write(_ value: [ModelChipModel], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeModelChipModel.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ModelChipModel] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ModelChipModel]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeModelChipModel.read(from: &buf))
         }
         return seq
     }
@@ -51285,6 +52713,30 @@ public func machineRecordsMerge(copies: [MachineRecord]) -> MachineMerge  {
 })
 }
 /**
+ * A lane line read as the answer to a `set_model`: none for any line but an
+ * `ack` or an `error` with an `id`. Match its `uuid` before taking it, since
+ * every verb's answers look alike.
+ */
+public func decodeSetModelReply(line: Data) -> SetModelReply?  {
+    return try!  FfiConverterOptionTypeSetModelReply.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_decode_set_model_reply(
+        FfiConverterData.lower(line),uniffiCallStatus
+    )
+})
+}
+/**
+ * `pick` as its NDJSON line, without the newline.
+ */
+public func setModelLine(pick: SetModelPick) -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_set_model_line(
+        FfiConverterTypeSetModelPick_lower(pick),uniffiCallStatus
+    )
+})
+}
+/**
  * Six ASCII digits: a pairing window's code.
  */
 public func isPairCode(code: String) -> Bool  {
@@ -53277,6 +54729,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_machine_records_merge() != 35625) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_decode_set_model_reply() != 4358) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_set_model_line() != 31490) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_is_pair_code() != 20013) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -54006,6 +55464,39 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_keyencoder_typed() != 52696) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_modelchip_agree() != 44541) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_answered() != 25164) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_dismiss() != 55929) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_pick_effort() != 12557) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_pick_model() != 29881) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_set_connected() != 8538) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_shown() != 13591) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_tick() != 52493) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_try_again() != 13310) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_update() != 52047) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_modelchip_wake_at() != 20112) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_paneskillcatalog_matches() != 42611) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -54280,6 +55771,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_keyencoder_new() != 40392) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_modelchip_new() != 12995) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_paneskillcatalog_new() != 11116) {
