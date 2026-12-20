@@ -5869,6 +5869,138 @@ public func FfiConverterTypeModelChip_lift(_ handle: UInt64) throws -> ModelChip
 
 
 /**
+ * The picture a connection's next edit starts from. Make one per connection.
+ */
+public protocol PackedLinesProtocol: AnyObject, Sendable {
+    
+    func read(line: Data)  -> LaneLine
+    
+}
+/**
+ * The picture a connection's next edit starts from. Make one per connection.
+ */
+open class PackedLines: PackedLinesProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_packedlines(self.handle, $0) }
+    }
+public convenience init() {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_packedlines_new(uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_packedlines(handle, $0) }
+    }
+
+    
+
+    
+open func read(line: Data) -> LaneLine  {
+    return try!  FfiConverterTypeLaneLine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_packedlines_read(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(line),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePackedLines: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = PackedLines
+
+    public static func lift(_ handle: UInt64) throws -> PackedLines {
+        return PackedLines(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: PackedLines) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PackedLines {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: PackedLines, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePackedLines_lift(_ handle: UInt64) throws -> PackedLines {
+    return try FfiConverterTypePackedLines.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePackedLines_lower(_ value: PackedLines) -> UInt64 {
+    return FfiConverterTypePackedLines.lower(value)
+}
+
+
+
+
+
+
+/**
  * What this device has read (hako-apple's `PaneSeen`): the panes on screen
  * and how long each has been in view, the completions read and the panes
  * marked unread, and each completion's first read. Clocks are the
@@ -39868,6 +40000,94 @@ public func FfiConverterTypeJumpTier_lift(_ buf: RustBuffer) throws -> JumpTier 
 
 
 /**
+ * What one line off the lane was.
+ */
+
+public enum LaneLine: Equatable, Hashable {
+    
+    /**
+     * Neither packed nor an edit: read the line as it came.
+     */
+    case other
+    /**
+     * The line it stands for, without its newline.
+     */
+    case whole(line: Data
+    )
+    /**
+     * It can't be made: ask for the whole picture (`{"snapshot":{}}`).
+     */
+    case lost
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LaneLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaneLine: FfiConverterRustBuffer {
+    typealias SwiftType = LaneLine
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaneLine {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .other
+        
+        case 2: return .whole(line: try FfiConverterData.read(from: &buf)
+        )
+        
+        case 3: return .lost
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LaneLine, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .other:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .whole(line):
+            writeInt(&buf, Int32(2))
+            FfiConverterData.write(line, into: &buf)
+            
+        
+        case .lost:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaneLine_lift(_ buf: RustBuffer) throws -> LaneLine {
+    return try FfiConverterTypeLaneLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaneLine_lower(_ value: LaneLine) -> RustBuffer {
+    return FfiConverterTypeLaneLine.lower(value)
+}
+
+
+
+/**
  * Where a link lands.
  */
 
@@ -52737,6 +52957,17 @@ public func setModelLine(pick: SetModelPick) -> Data  {
 })
 }
 /**
+ * The hello cap that asks for packed lines and edits, declared by an app that
+ * reads its lines through [`PackedLines`].
+ */
+public func packedHelloCaps() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_packed_hello_caps(uniffiCallStatus
+    )
+})
+}
+/**
  * Six ASCII digits: a pairing window's code.
  */
 public func isPairCode(code: String) -> Bool  {
@@ -54735,6 +54966,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_set_model_line() != 31490) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_packed_hello_caps() != 33915) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_is_pair_code() != 20013) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -55497,6 +55731,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_modelchip_wake_at() != 20112) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_packedlines_read() != 32531) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_paneskillcatalog_matches() != 42611) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -55774,6 +56011,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_modelchip_new() != 12995) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_packedlines_new() != 8232) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_paneskillcatalog_new() != 11116) {
