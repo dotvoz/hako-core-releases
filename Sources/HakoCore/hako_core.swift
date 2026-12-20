@@ -7956,6 +7956,74 @@ public func FfiConverterTypeSidebarRows_lift(_ handle: UInt64) throws -> Sidebar
 
 
 /**
+ * Text an agent link hands over (`attach=…&attach_title=…&attach_subtitle=…
+ * &attach_icon=…`): Home's composer holds it as a pasted-text tile, sent
+ * ahead of the typed words. The link is untrusted and the label only names
+ * the tile: a tap must show `text`, what the agent gets.
+ */
+public struct AgentLinkAttachment: Equatable, Hashable {
+    public var text: String
+    public var title: String?
+    public var subtitle: String?
+    public var icon: AgentLinkAttachmentIcon
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(text: String, title: String? = nil, subtitle: String? = nil, icon: AgentLinkAttachmentIcon) {
+        self.text = text
+        self.title = title
+        self.subtitle = subtitle
+        self.icon = icon
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentLinkAttachment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkAttachment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkAttachment {
+        return
+            try AgentLinkAttachment(
+                text: FfiConverterString.read(from: &buf), 
+                title: FfiConverterOptionString.read(from: &buf), 
+                subtitle: FfiConverterOptionString.read(from: &buf), 
+                icon: FfiConverterTypeAgentLinkAttachmentIcon.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentLinkAttachment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.subtitle, into: &buf)
+        FfiConverterTypeAgentLinkAttachmentIcon.write(value.icon, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkAttachment_lift(_ buf: RustBuffer) throws -> AgentLinkAttachment {
+    return try FfiConverterTypeAgentLinkAttachment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkAttachment_lower(_ value: AgentLinkAttachment) -> RustBuffer {
+    return FfiConverterTypeAgentLinkAttachment.lower(value)
+}
+
+
+/**
  * The choices an agent link starts from: what Home's box would start a
  * task with on the link's computer (hako-apple's `HomeTaskDefaults.Choices`,
  * hako-model's `HomeTaskDefaults::choices`), the last task's unless
@@ -8101,15 +8169,31 @@ public struct AgentLinkParams: Equatable, Hashable {
     public var model: String?
     public var folder: String?
     public var host: String?
+    /**
+     * Open Home's composer filled in, starting nothing until Send.
+     */
+    public var compose: Bool
+    /**
+     * Text handed over as a tile; a link with one never starts by itself.
+     */
+    public var attachment: AgentLinkAttachment?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(prompt: String? = nil, agent: String? = nil, model: String? = nil, folder: String? = nil, host: String? = nil) {
+    public init(prompt: String? = nil, agent: String? = nil, model: String? = nil, folder: String? = nil, host: String? = nil, 
+        /**
+         * Open Home's composer filled in, starting nothing until Send.
+         */compose: Bool = false, 
+        /**
+         * Text handed over as a tile; a link with one never starts by itself.
+         */attachment: AgentLinkAttachment? = nil) {
         self.prompt = prompt
         self.agent = agent
         self.model = model
         self.folder = folder
         self.host = host
+        self.compose = compose
+        self.attachment = attachment
     }
 
     
@@ -8132,7 +8216,9 @@ public struct FfiConverterTypeAgentLinkParams: FfiConverterRustBuffer {
                 agent: FfiConverterOptionString.read(from: &buf), 
                 model: FfiConverterOptionString.read(from: &buf), 
                 folder: FfiConverterOptionString.read(from: &buf), 
-                host: FfiConverterOptionString.read(from: &buf)
+                host: FfiConverterOptionString.read(from: &buf), 
+                compose: FfiConverterBool.read(from: &buf), 
+                attachment: FfiConverterOptionTypeAgentLinkAttachment.read(from: &buf)
         )
     }
 
@@ -8142,6 +8228,8 @@ public struct FfiConverterTypeAgentLinkParams: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.model, into: &buf)
         FfiConverterOptionString.write(value.folder, into: &buf)
         FfiConverterOptionString.write(value.host, into: &buf)
+        FfiConverterBool.write(value.compose, into: &buf)
+        FfiConverterOptionTypeAgentLinkAttachment.write(value.attachment, into: &buf)
     }
 }
 
@@ -8171,15 +8259,23 @@ public struct AgentLinkPrefill: Equatable, Hashable {
     public var model: String?
     public var folder: String?
     public var host: String?
+    /**
+     * Text to hold as a tile beside the prompt.
+     */
+    public var attachment: AgentLinkAttachment?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(prompt: String?, agent: String?, model: String?, folder: String?, host: String?) {
+    public init(prompt: String?, agent: String?, model: String?, folder: String?, host: String?, 
+        /**
+         * Text to hold as a tile beside the prompt.
+         */attachment: AgentLinkAttachment? = nil) {
         self.prompt = prompt
         self.agent = agent
         self.model = model
         self.folder = folder
         self.host = host
+        self.attachment = attachment
     }
 
     
@@ -8202,7 +8298,8 @@ public struct FfiConverterTypeAgentLinkPrefill: FfiConverterRustBuffer {
                 agent: FfiConverterOptionString.read(from: &buf), 
                 model: FfiConverterOptionString.read(from: &buf), 
                 folder: FfiConverterOptionString.read(from: &buf), 
-                host: FfiConverterOptionString.read(from: &buf)
+                host: FfiConverterOptionString.read(from: &buf), 
+                attachment: FfiConverterOptionTypeAgentLinkAttachment.read(from: &buf)
         )
     }
 
@@ -8212,6 +8309,7 @@ public struct FfiConverterTypeAgentLinkPrefill: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.model, into: &buf)
         FfiConverterOptionString.write(value.folder, into: &buf)
         FfiConverterOptionString.write(value.host, into: &buf)
+        FfiConverterOptionTypeAgentLinkAttachment.write(value.attachment, into: &buf)
     }
 }
 
@@ -34715,6 +34813,89 @@ public func FfiConverterTypeWorkspaceProject_lift(_ buf: RustBuffer) throws -> W
 
 
 /**
+ * What an attachment's tile draws beside its title.
+ */
+
+public enum AgentLinkAttachmentIcon: Equatable, Hashable {
+    
+    case document
+    case email
+    case link
+    case issue
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentLinkAttachmentIcon: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentLinkAttachmentIcon: FfiConverterRustBuffer {
+    typealias SwiftType = AgentLinkAttachmentIcon
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentLinkAttachmentIcon {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .document
+        
+        case 2: return .email
+        
+        case 3: return .link
+        
+        case 4: return .issue
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentLinkAttachmentIcon, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .document:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .email:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .link:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .issue:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentLinkAttachmentIcon_lift(_ buf: RustBuffer) throws -> AgentLinkAttachmentIcon {
+    return try FfiConverterTypeAgentLinkAttachmentIcon.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentLinkAttachmentIcon_lower(_ value: AgentLinkAttachmentIcon) -> RustBuffer {
+    return FfiConverterTypeAgentLinkAttachmentIcon.lower(value)
+}
+
+
+
+/**
  * What an agent link comes to.
  */
 
@@ -34806,6 +34987,10 @@ public enum AgentLinkReason: Equatable, Hashable {
      */
     case noPrompt
     /**
+     * The link asks for the composer, or hands over an attachment.
+     */
+    case asked
+    /**
      * The computer doesn't offer the agent the link names; the composer is
      * on Home's agent instead.
      */
@@ -34838,9 +35023,11 @@ public struct FfiConverterTypeAgentLinkReason: FfiConverterRustBuffer {
         
         case 1: return .noPrompt
         
-        case 2: return .unknownAgent
+        case 2: return .asked
         
-        case 3: return .startFailed
+        case 3: return .unknownAgent
+        
+        case 4: return .startFailed
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -34854,12 +35041,16 @@ public struct FfiConverterTypeAgentLinkReason: FfiConverterRustBuffer {
             writeInt(&buf, Int32(1))
         
         
-        case .unknownAgent:
+        case .asked:
             writeInt(&buf, Int32(2))
         
         
-        case .startFailed:
+        case .unknownAgent:
             writeInt(&buf, Int32(3))
+        
+        
+        case .startFailed:
+            writeInt(&buf, Int32(4))
         
         }
     }
@@ -43688,6 +43879,30 @@ fileprivate struct FfiConverterOptionTypeQuestionCarousel: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeQuestionCarousel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAgentLinkAttachment: FfiConverterRustBuffer {
+    typealias SwiftType = AgentLinkAttachment?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentLinkAttachment.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentLinkAttachment.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
