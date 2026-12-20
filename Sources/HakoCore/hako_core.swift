@@ -7966,14 +7966,24 @@ public struct AgentLinkAttachment: Equatable, Hashable {
     public var title: String?
     public var subtitle: String?
     public var icon: AgentLinkAttachmentIcon
+    /**
+     * Whose it is, as the other app keys it: never shown, only what the app
+     * remembers the project last picked for it under.
+     */
+    public var from: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(text: String, title: String? = nil, subtitle: String? = nil, icon: AgentLinkAttachmentIcon) {
+    public init(text: String, title: String? = nil, subtitle: String? = nil, icon: AgentLinkAttachmentIcon, 
+        /**
+         * Whose it is, as the other app keys it: never shown, only what the app
+         * remembers the project last picked for it under.
+         */from: String? = nil) {
         self.text = text
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
+        self.from = from
     }
 
     
@@ -7995,7 +8005,8 @@ public struct FfiConverterTypeAgentLinkAttachment: FfiConverterRustBuffer {
                 text: FfiConverterString.read(from: &buf), 
                 title: FfiConverterOptionString.read(from: &buf), 
                 subtitle: FfiConverterOptionString.read(from: &buf), 
-                icon: FfiConverterTypeAgentLinkAttachmentIcon.read(from: &buf)
+                icon: FfiConverterTypeAgentLinkAttachmentIcon.read(from: &buf), 
+                from: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -8004,6 +8015,7 @@ public struct FfiConverterTypeAgentLinkAttachment: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.title, into: &buf)
         FfiConverterOptionString.write(value.subtitle, into: &buf)
         FfiConverterTypeAgentLinkAttachmentIcon.write(value.icon, into: &buf)
+        FfiConverterOptionString.write(value.from, into: &buf)
     }
 }
 
@@ -15701,6 +15713,135 @@ public func FfiConverterTypeGroupMember_lift(_ buf: RustBuffer) throws -> GroupM
 #endif
 @Sendable public func FfiConverterTypeGroupMember_lower(_ value: GroupMember) -> RustBuffer {
     return FfiConverterTypeGroupMember.lower(value)
+}
+
+
+/**
+ * A message that starts with handed-over text: the texts, then the
+ * person's own words (empty when there are none).
+ */
+public struct HandedOverMessage: Equatable, Hashable {
+    public var texts: [HandedOverText]
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(texts: [HandedOverText], words: String) {
+        self.texts = texts
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HandedOverMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHandedOverMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HandedOverMessage {
+        return
+            try HandedOverMessage(
+                texts: FfiConverterSequenceTypeHandedOverText.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HandedOverMessage, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeHandedOverText.write(value.texts, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHandedOverMessage_lift(_ buf: RustBuffer) throws -> HandedOverMessage {
+    return try FfiConverterTypeHandedOverMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHandedOverMessage_lower(_ value: HandedOverMessage) -> RustBuffer {
+    return FfiConverterTypeHandedOverMessage.lower(value)
+}
+
+
+/**
+ * One handed-over text of a message, as its chat's tile draws it.
+ */
+public struct HandedOverText: Equatable, Hashable {
+    public var icon: AgentLinkAttachmentIcon
+    public var title: String
+    public var subtitle: String?
+    /**
+     * What the agent got: what a tap shows.
+     */
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(icon: AgentLinkAttachmentIcon, title: String, subtitle: String?, 
+        /**
+         * What the agent got: what a tap shows.
+         */text: String) {
+        self.icon = icon
+        self.title = title
+        self.subtitle = subtitle
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HandedOverText: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHandedOverText: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HandedOverText {
+        return
+            try HandedOverText(
+                icon: FfiConverterTypeAgentLinkAttachmentIcon.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                subtitle: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HandedOverText, into buf: inout [UInt8]) {
+        FfiConverterTypeAgentLinkAttachmentIcon.write(value.icon, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.subtitle, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHandedOverText_lift(_ buf: RustBuffer) throws -> HandedOverText {
+    return try FfiConverterTypeHandedOverText.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHandedOverText_lower(_ value: HandedOverText) -> RustBuffer {
+    return FfiConverterTypeHandedOverText.lower(value)
 }
 
 
@@ -44535,6 +44676,30 @@ fileprivate struct FfiConverterOptionTypeGlyph: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHandedOverMessage: FfiConverterRustBuffer {
+    typealias SwiftType = HandedOverMessage?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHandedOverMessage.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHandedOverMessage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHeadDecorations: FfiConverterRustBuffer {
     typealias SwiftType = HeadDecorations?
 
@@ -48391,6 +48556,31 @@ fileprivate struct FfiConverterSequenceTypeGroupMember: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHandedOverText: FfiConverterRustBuffer {
+    typealias SwiftType = [HandedOverText]
+
+    public static func write(_ value: [HandedOverText], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHandedOverText.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HandedOverText] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HandedOverText]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHandedOverText.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHeadLine: FfiConverterRustBuffer {
     typealias SwiftType = [HeadLine]
 
@@ -52010,6 +52200,29 @@ public func laneFrame(line: Data) -> LaneFrame?  {
 })
 }
 /**
+ * `text` as Send puts it in the message, ahead of the typed words.
+ */
+public func markHandedOver(text: String, icon: AgentLinkAttachmentIcon) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_mark_handed_over(
+        FfiConverterString.lower(text),
+        FfiConverterTypeAgentLinkAttachmentIcon_lower(icon),uniffiCallStatus
+    )
+})
+}
+/**
+ * What a person's message handed over; `None` for any other message.
+ */
+public func readHandedOver(message: String) -> HandedOverMessage?  {
+    return try!  FfiConverterOptionTypeHandedOverMessage.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_read_handed_over(
+        FfiConverterString.lower(message),uniffiCallStatus
+    )
+})
+}
+/**
  * The probe's output read; `None` for output past
  * [`host_probe_output_cap`], without its markers, or with a stray field.
  */
@@ -54888,6 +55101,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_lane_frame() != 42068) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_mark_handed_over() != 16295) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_read_handed_over() != 54784) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_host_capabilities() != 31976) {
