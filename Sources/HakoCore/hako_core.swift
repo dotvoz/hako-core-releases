@@ -6834,12 +6834,13 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func atPrompt(atPrompt: Bool)  -> QuickLaunchShown
     
     /**
-     * The line the shell's cursor is on, counted from the top of the
-     * scrollback, read after each frame; `own` when this device typed,
-     * pressed or launched moments ago. A move with neither ends the offer:
-     * the terminal is in use.
+     * Where the shell's cursor is, read after each frame: its line, counted
+     * from the top of the scrollback, and what that row holds `before` it;
+     * `own` when this device typed, pressed or launched moments ago. A row
+     * that grew or a cursor that moved with neither ends the offer: somebody
+     * else is using the terminal.
      */
-    func cursorLine(line: UInt64, own: Bool)  -> QuickLaunchShown
+    func cursor(line: UInt64, before: String, own: Bool)  -> QuickLaunchShown
     
     /**
      * Put away by a swipe down; it goes on hearing the line until
@@ -6914,7 +6915,7 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func typed(line: String)  -> QuickLaunchShown
     
     /**
-     * Whether the pane should go on reading `cursor_line`: the offer
+     * Whether the pane should go on reading `cursor`: the offer
      * hasn't ended.
      */
     func watchesScreen()  -> Bool
@@ -7016,17 +7017,19 @@ open func atPrompt(atPrompt: Bool) -> QuickLaunchShown  {
 }
     
     /**
-     * The line the shell's cursor is on, counted from the top of the
-     * scrollback, read after each frame; `own` when this device typed,
-     * pressed or launched moments ago. A move with neither ends the offer:
-     * the terminal is in use.
+     * Where the shell's cursor is, read after each frame: its line, counted
+     * from the top of the scrollback, and what that row holds `before` it;
+     * `own` when this device typed, pressed or launched moments ago. A row
+     * that grew or a cursor that moved with neither ends the offer: somebody
+     * else is using the terminal.
      */
-open func cursorLine(line: UInt64, own: Bool) -> QuickLaunchShown  {
+open func cursor(line: UInt64, before: String, own: Bool) -> QuickLaunchShown  {
     return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
         uniffiCallStatus in
-    uniffi_hako_core_fn_method_quicklaunch_cursor_line(
+    uniffi_hako_core_fn_method_quicklaunch_cursor(
             self.uniffiCloneHandle(),
         FfiConverterUInt64.lower(line),
+        FfiConverterString.lower(before),
         FfiConverterBool.lower(own),uniffiCallStatus
     )
 })
@@ -7201,7 +7204,7 @@ open func typed(line: String) -> QuickLaunchShown  {
 }
     
     /**
-     * Whether the pane should go on reading `cursor_line`: the offer
+     * Whether the pane should go on reading `cursor`: the offer
      * hasn't ended.
      */
 open func watchesScreen() -> Bool  {
@@ -19689,6 +19692,7 @@ public struct LaneWelcome: Equatable, Hashable {
     public var draftImages: Bool
     public var ownerEnroll: Bool
     public var ownerDelegation: WelcomeOwnerDelegation?
+    public var deviceProof: WelcomeDeviceProof?
     /**
      * `version`, the bridge's own, for display only.
      */
@@ -19782,7 +19786,7 @@ public struct LaneWelcome: Equatable, Hashable {
          */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
          * `draft.images`.
-         */draftImages: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, 
+         */draftImages: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
         /**
          * `version`, the bridge's own, for display only.
          */bridgeVersion: String? = nil, 
@@ -19863,6 +19867,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.draftImages = draftImages
         self.ownerEnroll = ownerEnroll
         self.ownerDelegation = ownerDelegation
+        self.deviceProof = deviceProof
         self.bridgeVersion = bridgeVersion
         self.sshdListening = sshdListening
         self.filesTcp = filesTcp
@@ -19954,6 +19959,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 draftImages: FfiConverterBool.read(from: &buf), 
                 ownerEnroll: FfiConverterBool.read(from: &buf), 
                 ownerDelegation: FfiConverterOptionTypeWelcomeOwnerDelegation.read(from: &buf), 
+                deviceProof: FfiConverterOptionTypeWelcomeDeviceProof.read(from: &buf), 
                 bridgeVersion: FfiConverterOptionString.read(from: &buf), 
                 sshdListening: FfiConverterOptionBool.read(from: &buf), 
                 filesTcp: FfiConverterBool.read(from: &buf), 
@@ -20031,6 +20037,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.draftImages, into: &buf)
         FfiConverterBool.write(value.ownerEnroll, into: &buf)
         FfiConverterOptionTypeWelcomeOwnerDelegation.write(value.ownerDelegation, into: &buf)
+        FfiConverterOptionTypeWelcomeDeviceProof.write(value.deviceProof, into: &buf)
         FfiConverterOptionString.write(value.bridgeVersion, into: &buf)
         FfiConverterOptionBool.write(value.sshdListening, into: &buf)
         FfiConverterBool.write(value.filesTcp, into: &buf)
@@ -33140,6 +33147,77 @@ public func FfiConverterTypeWelcomeDecorations_lift(_ buf: RustBuffer) throws ->
 #endif
 @Sendable public func FfiConverterTypeWelcomeDecorations_lower(_ value: WelcomeDecorations) -> RustBuffer {
     return FfiConverterTypeWelcomeDecorations.lower(value)
+}
+
+
+/**
+ * A TCP hello may prove this device's pairing key in place of its token.
+ */
+public struct WelcomeDeviceProof: Equatable, Hashable {
+    /**
+     * The bridge's Ed25519 public key, raw, standard base64: kept with a
+     * pairing already trusted, and every later challenge is held to it.
+     */
+    public var bridgeKey: String
+    /**
+     * This device's token alone opens no TCP connection any more.
+     */
+    public var bound: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The bridge's Ed25519 public key, raw, standard base64: kept with a
+         * pairing already trusted, and every later challenge is held to it.
+         */bridgeKey: String = "", 
+        /**
+         * This device's token alone opens no TCP connection any more.
+         */bound: Bool = false) {
+        self.bridgeKey = bridgeKey
+        self.bound = bound
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeDeviceProof: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeDeviceProof: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeDeviceProof {
+        return
+            try WelcomeDeviceProof(
+                bridgeKey: FfiConverterString.read(from: &buf), 
+                bound: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeDeviceProof, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.bridgeKey, into: &buf)
+        FfiConverterBool.write(value.bound, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeDeviceProof_lift(_ buf: RustBuffer) throws -> WelcomeDeviceProof {
+    return try FfiConverterTypeWelcomeDeviceProof.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeDeviceProof_lower(_ value: WelcomeDeviceProof) -> RustBuffer {
+    return FfiConverterTypeWelcomeDeviceProof.lower(value)
 }
 
 
@@ -46308,6 +46386,30 @@ fileprivate struct FfiConverterOptionTypeWelcomeDecorations: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeWelcomeDeviceProof: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeDeviceProof?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeDeviceProof.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeDeviceProof.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeWelcomeDictation: FfiConverterRustBuffer {
     typealias SwiftType = WelcomeDictation?
 
@@ -56201,7 +56303,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_at_prompt() != 42763) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_quicklaunch_cursor_line() != 17544) {
+    if (uniffi_hako_core_checksum_method_quicklaunch_cursor() != 13956) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_dismiss() != 13760) {
@@ -56243,7 +56345,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_typed() != 24044) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_quicklaunch_watches_screen() != 15337) {
+    if (uniffi_hako_core_checksum_method_quicklaunch_watches_screen() != 64963) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_sidebarrows_archive_closing() != 24231) {
