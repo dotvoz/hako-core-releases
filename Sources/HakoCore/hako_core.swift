@@ -3731,6 +3731,155 @@ public func FfiConverterTypeHostDeskReads_lift(_ handle: UInt64) throws -> HostD
 
 
 /**
+ * Which of a host's finished agents nobody has read here, one per host:
+ * herdr keeps an agent `done` until it is looked at in herdr, so without a
+ * bridge only a finish this list saw come is unread, until its terminal is
+ * on screen. Every other `done` reads as `idle`.
+ */
+public protocol HostFinishesProtocol: AnyObject, Sendable {
+    
+    /**
+     * `desk` with its read finishes `idle`; the memory moves on. Goes after
+     * [`HostStatusAges::stamp`], which reads herdr's own words. `watched`:
+     * the terminals on screen.
+     */
+    func settle(desk: HostDesk, watched: [String])  -> HostDesk
+    
+}
+/**
+ * Which of a host's finished agents nobody has read here, one per host:
+ * herdr keeps an agent `done` until it is looked at in herdr, so without a
+ * bridge only a finish this list saw come is unread, until its terminal is
+ * on screen. Every other `done` reads as `idle`.
+ */
+open class HostFinishes: HostFinishesProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_hostfinishes(self.handle, $0) }
+    }
+public convenience init() {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_hostfinishes_new(uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_hostfinishes(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * `desk` with its read finishes `idle`; the memory moves on. Goes after
+     * [`HostStatusAges::stamp`], which reads herdr's own words. `watched`:
+     * the terminals on screen.
+     */
+open func settle(desk: HostDesk, watched: [String]) -> HostDesk  {
+    return try!  FfiConverterTypeHostDesk_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_hostfinishes_settle(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHostDesk_lower(desk),
+        FfiConverterSequenceString.lower(watched),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostFinishes: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = HostFinishes
+
+    public static func lift(_ handle: UInt64) throws -> HostFinishes {
+        return HostFinishes(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: HostFinishes) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostFinishes {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: HostFinishes, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostFinishes_lift(_ handle: UInt64) throws -> HostFinishes {
+    return try FfiConverterTypeHostFinishes.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHostFinishes_lower(_ value: HostFinishes) -> UInt64 {
+    return FfiConverterTypeHostFinishes.lower(value)
+}
+
+
+
+
+
+
+/**
  * One opened pane's attaches, dial after dial: what the next runs, and
  * what an ending asks for. Tracked by terminal, which a pane keeps when
  * herdr moves it.
@@ -9311,13 +9460,29 @@ public struct BridgeMachine: Equatable, Hashable {
     public var bridgeId: String
     public var name: String
     public var addresses: [String]
+    /**
+     * The account the bridge runs in, as its pairing named it.
+     */
+    public var sshUser: String?
+    /**
+     * The computer's SSH host keys, as authorized_keys-shaped lines.
+     */
+    public var hostKeys: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(bridgeId: String, name: String, addresses: [String]) {
+    public init(bridgeId: String, name: String, addresses: [String], 
+        /**
+         * The account the bridge runs in, as its pairing named it.
+         */sshUser: String? = nil, 
+        /**
+         * The computer's SSH host keys, as authorized_keys-shaped lines.
+         */hostKeys: [String] = []) {
         self.bridgeId = bridgeId
         self.name = name
         self.addresses = addresses
+        self.sshUser = sshUser
+        self.hostKeys = hostKeys
     }
 
     
@@ -9338,7 +9503,9 @@ public struct FfiConverterTypeBridgeMachine: FfiConverterRustBuffer {
             try BridgeMachine(
                 bridgeId: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
-                addresses: FfiConverterSequenceString.read(from: &buf)
+                addresses: FfiConverterSequenceString.read(from: &buf), 
+                sshUser: FfiConverterOptionString.read(from: &buf), 
+                hostKeys: FfiConverterSequenceString.read(from: &buf)
         )
     }
 
@@ -9346,6 +9513,8 @@ public struct FfiConverterTypeBridgeMachine: FfiConverterRustBuffer {
         FfiConverterString.write(value.bridgeId, into: &buf)
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterSequenceString.write(value.addresses, into: &buf)
+        FfiConverterOptionString.write(value.sshUser, into: &buf)
+        FfiConverterSequenceString.write(value.hostKeys, into: &buf)
     }
 }
 
@@ -56102,6 +56271,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_hostdeskreads_set_desk() != 15846) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_hostfinishes_settle() != 56577) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_hostpaneopening_command() != 7646) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -56523,6 +56695,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_hostdeskreads_new() != 55622) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_hostfinishes_new() != 52687) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_hostpaneopening_new() != 58365) {
