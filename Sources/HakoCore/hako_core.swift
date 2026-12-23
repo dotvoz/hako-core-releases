@@ -6022,7 +6022,20 @@ public func FfiConverterTypeModelChip_lift(_ handle: UInt64) throws -> ModelChip
  */
 public protocol PackedLinesProtocol: AnyObject, Sendable {
     
+    /**
+     * The last packed or edited picture's line, whole, for a device's memory.
+     */
+    func picture()  -> Data?
+    
     func read(line: Data)  -> LaneLine
+    
+    /**
+     * `read`, and the picture it stands for decoded by what `welcome` states,
+     * as `decode_mac_snapshot` does. A picture sent whole and unpacked is
+     * read too. The caller keeps the projects of each picture it is given:
+     * the next one names those that didn't change.
+     */
+    func readSnapshot(line: Data, welcome: LaneWelcome?)  -> SnapshotLine
     
 }
 /**
@@ -6089,12 +6102,41 @@ public convenience init() {
     
 
     
+    /**
+     * The last packed or edited picture's line, whole, for a device's memory.
+     */
+open func picture() -> Data?  {
+    return try!  FfiConverterOptionData.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_packedlines_picture(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
 open func read(line: Data) -> LaneLine  {
     return try!  FfiConverterTypeLaneLine_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_packedlines_read(
             self.uniffiCloneHandle(),
         FfiConverterData.lower(line),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `read`, and the picture it stands for decoded by what `welcome` states,
+     * as `decode_mac_snapshot` does. A picture sent whole and unpacked is
+     * read too. The caller keeps the projects of each picture it is given:
+     * the next one names those that didn't change.
+     */
+open func readSnapshot(line: Data, welcome: LaneWelcome?) -> SnapshotLine  {
+    return try!  FfiConverterTypeSnapshotLine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_packedlines_read_snapshot(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(line),
+        FfiConverterOptionTypeLaneWelcome.lower(welcome),uniffiCallStatus
     )
 })
 }
@@ -27219,6 +27261,99 @@ public func FfiConverterTypeQuickLaunchShown_lift(_ buf: RustBuffer) throws -> Q
 
 
 /**
+ * A computer's picture, its projects told against the last one read here.
+ */
+public struct ReadSnapshot {
+    /**
+     * The computer's record, its `workspaces` left empty: `workspaces` below
+     * has them.
+     */
+    public var sidebar: MacSidebar
+    /**
+     * Every project in order. One that stands as it did in the last picture
+     * read here is named by its place there.
+     */
+    public var workspaces: [ReadWorkspace]
+    /**
+     * The record kept in the core, as `decode_mac_snapshot` keeps it.
+     */
+    public var snapshot: MacSnapshot
+    /**
+     * The device's `notification_preferences` beside the picture, as JSON.
+     */
+    public var preferences: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The computer's record, its `workspaces` left empty: `workspaces` below
+         * has them.
+         */sidebar: MacSidebar, 
+        /**
+         * Every project in order. One that stands as it did in the last picture
+         * read here is named by its place there.
+         */workspaces: [ReadWorkspace], 
+        /**
+         * The record kept in the core, as `decode_mac_snapshot` keeps it.
+         */snapshot: MacSnapshot, 
+        /**
+         * The device's `notification_preferences` beside the picture, as JSON.
+         */preferences: String?) {
+        self.sidebar = sidebar
+        self.workspaces = workspaces
+        self.snapshot = snapshot
+        self.preferences = preferences
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ReadSnapshot: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReadSnapshot: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReadSnapshot {
+        return
+            try ReadSnapshot(
+                sidebar: FfiConverterTypeMacSidebar.read(from: &buf), 
+                workspaces: FfiConverterSequenceTypeReadWorkspace.read(from: &buf), 
+                snapshot: FfiConverterTypeMacSnapshot.read(from: &buf), 
+                preferences: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReadSnapshot, into buf: inout [UInt8]) {
+        FfiConverterTypeMacSidebar.write(value.sidebar, into: &buf)
+        FfiConverterSequenceTypeReadWorkspace.write(value.workspaces, into: &buf)
+        FfiConverterTypeMacSnapshot.write(value.snapshot, into: &buf)
+        FfiConverterOptionString.write(value.preferences, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReadSnapshot_lift(_ buf: RustBuffer) throws -> ReadSnapshot {
+    return try FfiConverterTypeReadSnapshot.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeReadSnapshot_lower(_ value: ReadSnapshot) -> RustBuffer {
+    return FfiConverterTypeReadSnapshot.lower(value)
+}
+
+
+/**
  * One `apply_snapshots`: what this device's reads change on each record,
  * and the completions it read on the bridge's behalf.
  */
@@ -42429,6 +42564,81 @@ public func FfiConverterTypeQuickLaunchState_lift(_ buf: RustBuffer) throws -> Q
 
 
 
+
+public enum ReadWorkspace: Equatable, Hashable {
+    
+    /**
+     * The last picture's project at this place, unchanged.
+     */
+    case kept(at: Count
+    )
+    case read(workspace: MacWorkspace
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ReadWorkspace: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReadWorkspace: FfiConverterRustBuffer {
+    typealias SwiftType = ReadWorkspace
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReadWorkspace {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .kept(at: try FfiConverterTypeCount.read(from: &buf)
+        )
+        
+        case 2: return .read(workspace: try FfiConverterTypeMacWorkspace.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReadWorkspace, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .kept(at):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeCount.write(at, into: &buf)
+            
+        
+        case let .read(workspace):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeMacWorkspace.write(workspace, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReadWorkspace_lift(_ buf: RustBuffer) throws -> ReadWorkspace {
+    return try FfiConverterTypeReadWorkspace.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeReadWorkspace_lower(_ value: ReadWorkspace) -> RustBuffer {
+    return FfiConverterTypeReadWorkspace.lower(value)
+}
+
+
+
 /**
  * What the sidebar does with servers.
  */
@@ -43131,6 +43341,104 @@ public func FfiConverterTypeSidebarRow_lift(_ buf: RustBuffer) throws -> Sidebar
 #endif
 @Sendable public func FfiConverterTypeSidebarRow_lower(_ value: SidebarRow) -> RustBuffer {
     return FfiConverterTypeSidebarRow.lower(value)
+}
+
+
+
+/**
+ * What [`PackedLines::read_snapshot`] made of a line.
+ */
+
+public enum SnapshotLine {
+    
+    /**
+     * Neither packed, an edit nor a computer's picture: read it as it came.
+     */
+    case other
+    /**
+     * The line it stands for, no picture this reads: read it as it came.
+     */
+    case whole(line: Data
+    )
+    /**
+     * It can't be made: ask for the whole picture (`{"snapshot":{}}`).
+     */
+    case lost
+    case snapshot(read: ReadSnapshot
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SnapshotLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSnapshotLine: FfiConverterRustBuffer {
+    typealias SwiftType = SnapshotLine
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SnapshotLine {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .other
+        
+        case 2: return .whole(line: try FfiConverterData.read(from: &buf)
+        )
+        
+        case 3: return .lost
+        
+        case 4: return .snapshot(read: try FfiConverterTypeReadSnapshot.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SnapshotLine, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .other:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .whole(line):
+            writeInt(&buf, Int32(2))
+            FfiConverterData.write(line, into: &buf)
+            
+        
+        case .lost:
+            writeInt(&buf, Int32(3))
+        
+        
+        case let .snapshot(read):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeReadSnapshot.write(read, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSnapshotLine_lift(_ buf: RustBuffer) throws -> SnapshotLine {
+    return try FfiConverterTypeSnapshotLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSnapshotLine_lower(_ value: SnapshotLine) -> RustBuffer {
+    return FfiConverterTypeSnapshotLine.lower(value)
 }
 
 
@@ -50827,6 +51135,31 @@ fileprivate struct FfiConverterSequenceTypePermissionMode: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeReadWorkspace: FfiConverterRustBuffer {
+    typealias SwiftType = [ReadWorkspace]
+
+    public static func write(_ value: [ReadWorkspace], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeReadWorkspace.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ReadWorkspace] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ReadWorkspace]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeReadWorkspace.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSidebarRow: FfiConverterRustBuffer {
     typealias SwiftType = [SidebarRow]
 
@@ -56439,7 +56772,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_modelchip_wake_at() != 20112) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_packedlines_picture() != 34732) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_packedlines_read() != 32531) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_packedlines_read_snapshot() != 12819) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_paneskillcatalog_matches() != 42611) {
