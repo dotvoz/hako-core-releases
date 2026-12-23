@@ -20134,6 +20134,7 @@ public struct LaneWelcome: Equatable, Hashable {
     public var pullChanges: Bool
     public var prompts: Bool
     public var pastedImage: Bool
+    public var sessionStats: Bool
     public var bridgeUpdate: Bool
     public var bridgeUpdateCheck: WelcomeBridgeUpdateCheck?
     public var bridgeMenuBar: Bool
@@ -20236,7 +20237,7 @@ public struct LaneWelcome: Equatable, Hashable {
          * `switch`: for each agent, what of a running session `set_model`
          * changes (`model`, `effort`); none from a bridge without it, and none
          * for a pane whose backend can't.
-         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
+         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
          * `draft.images`.
          */draftImages: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
@@ -20313,6 +20314,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.pullChanges = pullChanges
         self.prompts = prompts
         self.pastedImage = pastedImage
+        self.sessionStats = sessionStats
         self.bridgeUpdate = bridgeUpdate
         self.bridgeUpdateCheck = bridgeUpdateCheck
         self.bridgeMenuBar = bridgeMenuBar
@@ -20406,6 +20408,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 pullChanges: FfiConverterBool.read(from: &buf), 
                 prompts: FfiConverterBool.read(from: &buf), 
                 pastedImage: FfiConverterBool.read(from: &buf), 
+                sessionStats: FfiConverterBool.read(from: &buf), 
                 bridgeUpdate: FfiConverterBool.read(from: &buf), 
                 bridgeUpdateCheck: FfiConverterOptionTypeWelcomeBridgeUpdateCheck.read(from: &buf), 
                 bridgeMenuBar: FfiConverterBool.read(from: &buf), 
@@ -20485,6 +20488,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.pullChanges, into: &buf)
         FfiConverterBool.write(value.prompts, into: &buf)
         FfiConverterBool.write(value.pastedImage, into: &buf)
+        FfiConverterBool.write(value.sessionStats, into: &buf)
         FfiConverterBool.write(value.bridgeUpdate, into: &buf)
         FfiConverterOptionTypeWelcomeBridgeUpdateCheck.write(value.bridgeUpdateCheck, into: &buf)
         FfiConverterBool.write(value.bridgeMenuBar, into: &buf)
@@ -28731,6 +28735,108 @@ public func FfiConverterTypeSessionLoop_lift(_ buf: RustBuffer) throws -> Sessio
 }
 
 
+public struct SessionUsage: Equatable, Hashable {
+    public var session: String
+    public var start: UsageStart
+    public var startAt: Int64?
+    public var kinds: [UsageRow]
+    public var total: UsageRow
+    public var today: UsageRow?
+    public var agents: UsageAgents?
+    public var models: [UsageRow]
+    public var compactionCount: Int64
+    public var compactions: [UsageCompaction]
+    public var cold: UsageCold?
+    public var prompts: Int64
+    public var toolCalls: Int64
+    public var workingSeconds: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(session: String, start: UsageStart, startAt: Int64?, kinds: [UsageRow], total: UsageRow, today: UsageRow?, agents: UsageAgents?, models: [UsageRow], compactionCount: Int64, compactions: [UsageCompaction], cold: UsageCold?, prompts: Int64, toolCalls: Int64, workingSeconds: Int64) {
+        self.session = session
+        self.start = start
+        self.startAt = startAt
+        self.kinds = kinds
+        self.total = total
+        self.today = today
+        self.agents = agents
+        self.models = models
+        self.compactionCount = compactionCount
+        self.compactions = compactions
+        self.cold = cold
+        self.prompts = prompts
+        self.toolCalls = toolCalls
+        self.workingSeconds = workingSeconds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SessionUsage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSessionUsage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SessionUsage {
+        return
+            try SessionUsage(
+                session: FfiConverterString.read(from: &buf), 
+                start: FfiConverterTypeUsageStart.read(from: &buf), 
+                startAt: FfiConverterOptionInt64.read(from: &buf), 
+                kinds: FfiConverterSequenceTypeUsageRow.read(from: &buf), 
+                total: FfiConverterTypeUsageRow.read(from: &buf), 
+                today: FfiConverterOptionTypeUsageRow.read(from: &buf), 
+                agents: FfiConverterOptionTypeUsageAgents.read(from: &buf), 
+                models: FfiConverterSequenceTypeUsageRow.read(from: &buf), 
+                compactionCount: FfiConverterInt64.read(from: &buf), 
+                compactions: FfiConverterSequenceTypeUsageCompaction.read(from: &buf), 
+                cold: FfiConverterOptionTypeUsageCold.read(from: &buf), 
+                prompts: FfiConverterInt64.read(from: &buf), 
+                toolCalls: FfiConverterInt64.read(from: &buf), 
+                workingSeconds: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SessionUsage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.session, into: &buf)
+        FfiConverterTypeUsageStart.write(value.start, into: &buf)
+        FfiConverterOptionInt64.write(value.startAt, into: &buf)
+        FfiConverterSequenceTypeUsageRow.write(value.kinds, into: &buf)
+        FfiConverterTypeUsageRow.write(value.total, into: &buf)
+        FfiConverterOptionTypeUsageRow.write(value.today, into: &buf)
+        FfiConverterOptionTypeUsageAgents.write(value.agents, into: &buf)
+        FfiConverterSequenceTypeUsageRow.write(value.models, into: &buf)
+        FfiConverterInt64.write(value.compactionCount, into: &buf)
+        FfiConverterSequenceTypeUsageCompaction.write(value.compactions, into: &buf)
+        FfiConverterOptionTypeUsageCold.write(value.cold, into: &buf)
+        FfiConverterInt64.write(value.prompts, into: &buf)
+        FfiConverterInt64.write(value.toolCalls, into: &buf)
+        FfiConverterInt64.write(value.workingSeconds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSessionUsage_lift(_ buf: RustBuffer) throws -> SessionUsage {
+    return try FfiConverterTypeSessionUsage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSessionUsage_lower(_ value: SessionUsage) -> RustBuffer {
+    return FfiConverterTypeSessionUsage.lower(value)
+}
+
+
 /**
  * One `set_model` to send, on the lane the pane is on. Its answer goes to
  * [`ModelChip::answered`].
@@ -33646,6 +33752,242 @@ public func FfiConverterTypeTone_lift(_ buf: RustBuffer) throws -> Tone {
 #endif
 @Sendable public func FfiConverterTypeTone_lower(_ value: Tone) -> RustBuffer {
     return FfiConverterTypeTone.lower(value)
+}
+
+
+public struct UsageAgents: Equatable, Hashable {
+    public var count: Int64
+    public var total: UsageRow
+    public var rows: [UsageRow]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(count: Int64, total: UsageRow, rows: [UsageRow]) {
+        self.count = count
+        self.total = total
+        self.rows = rows
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UsageAgents: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUsageAgents: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UsageAgents {
+        return
+            try UsageAgents(
+                count: FfiConverterInt64.read(from: &buf), 
+                total: FfiConverterTypeUsageRow.read(from: &buf), 
+                rows: FfiConverterSequenceTypeUsageRow.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UsageAgents, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.count, into: &buf)
+        FfiConverterTypeUsageRow.write(value.total, into: &buf)
+        FfiConverterSequenceTypeUsageRow.write(value.rows, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUsageAgents_lift(_ buf: RustBuffer) throws -> UsageAgents {
+    return try FfiConverterTypeUsageAgents.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUsageAgents_lower(_ value: UsageAgents) -> RustBuffer {
+    return FfiConverterTypeUsageAgents.lower(value)
+}
+
+
+public struct UsageCold: Equatable, Hashable {
+    public var count: Int64
+    public var tokens: String
+    public var cost: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(count: Int64, tokens: String, cost: String?) {
+        self.count = count
+        self.tokens = tokens
+        self.cost = cost
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UsageCold: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUsageCold: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UsageCold {
+        return
+            try UsageCold(
+                count: FfiConverterInt64.read(from: &buf), 
+                tokens: FfiConverterString.read(from: &buf), 
+                cost: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UsageCold, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.count, into: &buf)
+        FfiConverterString.write(value.tokens, into: &buf)
+        FfiConverterOptionString.write(value.cost, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUsageCold_lift(_ buf: RustBuffer) throws -> UsageCold {
+    return try FfiConverterTypeUsageCold.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUsageCold_lower(_ value: UsageCold) -> RustBuffer {
+    return FfiConverterTypeUsageCold.lower(value)
+}
+
+
+public struct UsageCompaction: Equatable, Hashable {
+    public var at: Int64?
+    public var change: String?
+    public var manual: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(at: Int64?, change: String?, manual: Bool) {
+        self.at = at
+        self.change = change
+        self.manual = manual
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UsageCompaction: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUsageCompaction: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UsageCompaction {
+        return
+            try UsageCompaction(
+                at: FfiConverterOptionInt64.read(from: &buf), 
+                change: FfiConverterOptionString.read(from: &buf), 
+                manual: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UsageCompaction, into buf: inout [UInt8]) {
+        FfiConverterOptionInt64.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.change, into: &buf)
+        FfiConverterBool.write(value.manual, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUsageCompaction_lift(_ buf: RustBuffer) throws -> UsageCompaction {
+    return try FfiConverterTypeUsageCompaction.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUsageCompaction_lower(_ value: UsageCompaction) -> RustBuffer {
+    return FfiConverterTypeUsageCompaction.lower(value)
+}
+
+
+public struct UsageRow: Equatable, Hashable {
+    public var label: String
+    public var tokens: String
+    public var cost: String?
+    public var spoken: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(label: String, tokens: String, cost: String?, spoken: String) {
+        self.label = label
+        self.tokens = tokens
+        self.cost = cost
+        self.spoken = spoken
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension UsageRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUsageRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UsageRow {
+        return
+            try UsageRow(
+                label: FfiConverterString.read(from: &buf), 
+                tokens: FfiConverterString.read(from: &buf), 
+                cost: FfiConverterOptionString.read(from: &buf), 
+                spoken: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: UsageRow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterString.write(value.tokens, into: &buf)
+        FfiConverterOptionString.write(value.cost, into: &buf)
+        FfiConverterString.write(value.spoken, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUsageRow_lift(_ buf: RustBuffer) throws -> UsageRow {
+    return try FfiConverterTypeUsageRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUsageRow_lower(_ value: UsageRow) -> RustBuffer {
+    return FfiConverterTypeUsageRow.lower(value)
 }
 
 
@@ -44848,6 +45190,79 @@ public func FfiConverterTypeToneName_lift(_ buf: RustBuffer) throws -> ToneName 
 
 
 
+public enum UsageStart: Equatable, Hashable {
+    
+    case start
+    case clear
+    case fork
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension UsageStart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeUsageStart: FfiConverterRustBuffer {
+    typealias SwiftType = UsageStart
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UsageStart {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .start
+        
+        case 2: return .clear
+        
+        case 3: return .fork
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: UsageStart, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .start:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .clear:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .fork:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeUsageStart_lift(_ buf: RustBuffer) throws -> UsageStart {
+    return try FfiConverterTypeUsageStart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeUsageStart_lower(_ value: UsageStart) -> RustBuffer {
+    return FfiConverterTypeUsageStart.lower(value)
+}
+
+
+
+
 public enum WelcomeBridgeUpdateOutcome: Equatable, Hashable {
     
     case current
@@ -47154,6 +47569,30 @@ fileprivate struct FfiConverterOptionTypeQueuedMessage: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeSessionUsage: FfiConverterRustBuffer {
+    typealias SwiftType = SessionUsage?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSessionUsage.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSessionUsage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeSetModelPick: FfiConverterRustBuffer {
     typealias SwiftType = SetModelPick?
 
@@ -47458,6 +47897,78 @@ fileprivate struct FfiConverterOptionTypeTone: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeTone.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeUsageAgents: FfiConverterRustBuffer {
+    typealias SwiftType = UsageAgents?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeUsageAgents.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeUsageAgents.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeUsageCold: FfiConverterRustBuffer {
+    typealias SwiftType = UsageCold?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeUsageCold.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeUsageCold.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeUsageRow: FfiConverterRustBuffer {
+    typealias SwiftType = UsageRow?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeUsageRow.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeUsageRow.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -51630,6 +52141,56 @@ fileprivate struct FfiConverterSequenceTypeTerminalHolder: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeUsageCompaction: FfiConverterRustBuffer {
+    typealias SwiftType = [UsageCompaction]
+
+    public static func write(_ value: [UsageCompaction], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeUsageCompaction.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UsageCompaction] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UsageCompaction]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeUsageCompaction.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeUsageRow: FfiConverterRustBuffer {
+    typealias SwiftType = [UsageRow]
+
+    public static func write(_ value: [UsageRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeUsageRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UsageRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UsageRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeUsageRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeUsageWindow: FfiConverterRustBuffer {
     typealias SwiftType = [UsageWindow]
 
@@ -55089,6 +55650,18 @@ public func questionCarousel(form: QuestionForm) -> QuestionCarousel?  {
 })
 }
 /**
+ * A `session_stats` answer's body, the object under that key; `None` when it
+ * isn't one.
+ */
+public func readSessionUsage(body: String) -> SessionUsage?  {
+    return try!  FfiConverterOptionTypeSessionUsage.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_read_session_usage(
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+/**
  * The part of an agent's terminal title that names its task, or none when
  * none of it does.
  */
@@ -56940,6 +57513,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_question_carousel() != 33655) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_read_session_usage() != 62542) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_agent_title() != 34905) {
