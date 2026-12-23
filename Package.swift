@@ -1,9 +1,9 @@
 // swift-tools-version:5.9
-// hako-core 0.169.0, by devjah: the shared Rust core of Hako's apps, through its
+// hako-core 0.170.0, by devjah: the shared Rust core of Hako's apps, through its
 // generated Swift. hako-core's script/release/publish.sh writes this file
 // for each release; never edit it here.
 //
-//   .package(url: "https://github.com/dotvoz/hako-core-releases", from: "0.169.0")
+//   .package(url: "https://github.com/dotvoz/hako-core-releases", from: "0.170.0")
 //   .product(name: "HakoCore", package: "hako-core-releases")
 import PackageDescription
 
@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "HakoCoreFFI",
-            url: "https://github.com/dotvoz/hako-core-releases/releases/download/v0.169.0/HakoCoreFFI.xcframework.zip",
-            checksum: "5d6f8f492a82d69c6acce7607854aa8fcedcca221a8a381dda013b64fcfbd738"
+            url: "https://github.com/dotvoz/hako-core-releases/releases/download/v0.170.0/HakoCoreFFI.xcframework.zip",
+            checksum: "6b96a607c74ffc601306a8e974c6bfa2915a1e22e7dd6cc13d37f3f005ed01f3"
         ),
         .target(name: "HakoCore", dependencies: ["HakoCoreFFI"]),
     ]
