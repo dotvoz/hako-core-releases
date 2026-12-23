@@ -814,6 +814,12 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setKinds(kinds: [String]?)  -> ChatUpdate
     
     /**
+     * Takes the tags the computer's extensions draw in place of what a
+     * person's message starts with (`SnapshotDecorations::message_tags`).
+     */
+    func setMessageTags(rules: [MessageTagRule])  -> ChatUpdate
+    
+    /**
      * The pane's repository: `owner/name`, or the GitHub address its
      * snapshot gives (`git.head.url`; `git.pr.repo` where it has none),
      * `""` for none. A `#123` the chat has seen no pull request of means
@@ -1102,6 +1108,20 @@ open func setKinds(kinds: [String]?) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_kinds(
             self.uniffiCloneHandle(),
         FfiConverterOptionSequenceString.lower(kinds),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes the tags the computer's extensions draw in place of what a
+     * person's message starts with (`SnapshotDecorations::message_tags`).
+     */
+open func setMessageTags(rules: [MessageTagRule]) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_message_tags(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeMessageTagRule.lower(rules),uniffiCallStatus
     )
 })
 }
@@ -5733,6 +5753,145 @@ public func FfiConverterTypeMacSnapshot_lift(_ handle: UInt64) throws -> MacSnap
 #endif
 @Sendable public func FfiConverterTypeMacSnapshot_lower(_ value: MacSnapshot) -> UInt64 {
     return FfiConverterTypeMacSnapshot.lower(value)
+}
+
+
+
+
+
+
+/**
+ * Tags messages outside a chat: a prompt in a list, a queued message.
+ */
+public protocol MessageTaggerProtocol: AnyObject, Sendable {
+    
+    /**
+     * `message` as drawn; none when nothing tags it.
+     */
+    func tag(message: String)  -> TaggedMessage?
+    
+}
+/**
+ * Tags messages outside a chat: a prompt in a list, a queued message.
+ */
+open class MessageTagger: MessageTaggerProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_messagetagger(self.handle, $0) }
+    }
+public convenience init(rules: [MessageTagRule]) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_messagetagger_new(
+        FfiConverterSequenceTypeMessageTagRule.lower(rules),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_messagetagger(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * `message` as drawn; none when nothing tags it.
+     */
+open func tag(message: String) -> TaggedMessage?  {
+    return try!  FfiConverterOptionTypeTaggedMessage.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_messagetagger_tag(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(message),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMessageTagger: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = MessageTagger
+
+    public static func lift(_ handle: UInt64) throws -> MessageTagger {
+        return MessageTagger(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: MessageTagger) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MessageTagger {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: MessageTagger, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageTagger_lift(_ handle: UInt64) throws -> MessageTagger {
+    return try FfiConverterTypeMessageTagger.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMessageTagger_lower(_ value: MessageTagger) -> UInt64 {
+    return FfiConverterTypeMessageTagger.lower(value)
 }
 
 
@@ -11034,6 +11193,14 @@ public struct ChatRow: Equatable, Hashable {
      * A shell command's output holding a test or build run: its result.
      */
     public var checks: ChatChecks?
+    /**
+     * A user row: the tags the computer's extensions draw before its words,
+     * in place of what the message starts with. `blocks` and `words` are
+     * then the rest of it; `plain` is the message as sent, whatever is
+     * drawn, so Copy and search read that. `words` is `""` with no tag.
+     */
+    public var tags: [MessageTag]
+    public var words: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -11087,7 +11254,13 @@ public struct ChatRow: Equatable, Hashable {
          */picture: ChatPicture?, 
         /**
          * A shell command's output holding a test or build run: its result.
-         */checks: ChatChecks?) {
+         */checks: ChatChecks?, 
+        /**
+         * A user row: the tags the computer's extensions draw before its words,
+         * in place of what the message starts with. `blocks` and `words` are
+         * then the rest of it; `plain` is the message as sent, whatever is
+         * drawn, so Copy and search read that. `words` is `""` with no tag.
+         */tags: [MessageTag] = [], words: String = "") {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -11123,6 +11296,8 @@ public struct ChatRow: Equatable, Hashable {
         self.pr = pr
         self.picture = picture
         self.checks = checks
+        self.tags = tags
+        self.words = words
     }
 
     
@@ -11175,7 +11350,9 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 persisted: FfiConverterUInt64.read(from: &buf), 
                 pr: FfiConverterOptionTypeChatPullCard.read(from: &buf), 
                 picture: FfiConverterOptionTypeChatPicture.read(from: &buf), 
-                checks: FfiConverterOptionTypeChatChecks.read(from: &buf)
+                checks: FfiConverterOptionTypeChatChecks.read(from: &buf), 
+                tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
         )
     }
 
@@ -11215,6 +11392,8 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatPullCard.write(value.pr, into: &buf)
         FfiConverterOptionTypeChatPicture.write(value.picture, into: &buf)
         FfiConverterOptionTypeChatChecks.write(value.checks, into: &buf)
+        FfiConverterSequenceTypeMessageTag.write(value.tags, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
     }
 }
 
@@ -12514,6 +12693,10 @@ public struct ComputerExtension: Equatable, Hashable {
     public var facts: [FactDeclaration]
     public var actions: [ExtensionAction]
     /**
+     * The ids of the tags it draws on messages.
+     */
+    public var messageTags: [String]
+    /**
      * `Running`, `Failed`, `Off`, …
      */
     public var stateWord: String
@@ -12532,6 +12715,9 @@ public struct ComputerExtension: Equatable, Hashable {
         /**
          * Seconds since 1970.
          */lastUpdate: Double?, lastError: String?, lastErrorAt: Double?, cpuPercent: Double, settings: [ExtensionSetting], facts: [FactDeclaration], actions: [ExtensionAction], 
+        /**
+         * The ids of the tags it draws on messages.
+         */messageTags: [String] = [], 
         /**
          * `Running`, `Failed`, `Off`, …
          */stateWord: String, failing: Bool, cpuText: String?, 
@@ -12555,6 +12741,7 @@ public struct ComputerExtension: Equatable, Hashable {
         self.settings = settings
         self.facts = facts
         self.actions = actions
+        self.messageTags = messageTags
         self.stateWord = stateWord
         self.failing = failing
         self.cpuText = cpuText
@@ -12592,6 +12779,7 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
                 settings: FfiConverterSequenceTypeExtensionSetting.read(from: &buf), 
                 facts: FfiConverterSequenceTypeFactDeclaration.read(from: &buf), 
                 actions: FfiConverterSequenceTypeExtensionAction.read(from: &buf), 
+                messageTags: FfiConverterSequenceString.read(from: &buf), 
                 stateWord: FfiConverterString.read(from: &buf), 
                 failing: FfiConverterBool.read(from: &buf), 
                 cpuText: FfiConverterOptionString.read(from: &buf), 
@@ -12615,6 +12803,7 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
         FfiConverterSequenceTypeExtensionSetting.write(value.settings, into: &buf)
         FfiConverterSequenceTypeFactDeclaration.write(value.facts, into: &buf)
         FfiConverterSequenceTypeExtensionAction.write(value.actions, into: &buf)
+        FfiConverterSequenceString.write(value.messageTags, into: &buf)
         FfiConverterString.write(value.stateWord, into: &buf)
         FfiConverterBool.write(value.failing, into: &buf)
         FfiConverterOptionString.write(value.cpuText, into: &buf)
@@ -21319,6 +21508,10 @@ public struct MacSidebar: Equatable, Hashable {
      */
     public var extensionIconHashes: [String]
     /**
+     * The tags its extensions draw on messages (`SnapshotDecorations`).
+     */
+    public var messageTags: [MessageTagRule]
+    /**
      * Any multiplexer answered this round.
      */
     public var anyBackendRunning: Bool
@@ -21371,6 +21564,9 @@ public struct MacSidebar: Equatable, Hashable {
          * Every extension icon the snapshot names, first appearance first.
          */extensionIconHashes: [String] = [], 
         /**
+         * The tags its extensions draw on messages (`SnapshotDecorations`).
+         */messageTags: [MessageTagRule] = [], 
+        /**
          * Any multiplexer answered this round.
          */anyBackendRunning: Bool = false, 
         /**
@@ -21405,6 +21601,7 @@ public struct MacSidebar: Equatable, Hashable {
         self.groups = groups
         self.decorations = decorations
         self.extensionIconHashes = extensionIconHashes
+        self.messageTags = messageTags
         self.anyBackendRunning = anyBackendRunning
         self.downBackends = downBackends
     }
@@ -21454,6 +21651,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
                 groups: FfiConverterSequenceTypePaneGroup.read(from: &buf), 
                 decorations: FfiConverterOptionTypeHeadDecorations.read(from: &buf), 
                 extensionIconHashes: FfiConverterSequenceString.read(from: &buf), 
+                messageTags: FfiConverterSequenceTypeMessageTagRule.read(from: &buf), 
                 anyBackendRunning: FfiConverterBool.read(from: &buf), 
                 downBackends: FfiConverterSequenceTypeLaneBackend.read(from: &buf)
         )
@@ -21489,6 +21687,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
         FfiConverterSequenceTypePaneGroup.write(value.groups, into: &buf)
         FfiConverterOptionTypeHeadDecorations.write(value.decorations, into: &buf)
         FfiConverterSequenceString.write(value.extensionIconHashes, into: &buf)
+        FfiConverterSequenceTypeMessageTagRule.write(value.messageTags, into: &buf)
         FfiConverterBool.write(value.anyBackendRunning, into: &buf)
         FfiConverterSequenceTypeLaneBackend.write(value.downBackends, into: &buf)
     }
@@ -22155,6 +22354,194 @@ public func FfiConverterTypeMarkLink_lift(_ buf: RustBuffer) throws -> MarkLink 
 #endif
 @Sendable public func FfiConverterTypeMarkLink_lower(_ value: MarkLink) -> RustBuffer {
     return FfiConverterTypeMarkLink.lower(value)
+}
+
+
+/**
+ * One tag to draw: its glyph, the extension's name, its words. An app
+ * always draws the name, and shows `hidden` on a tap.
+ */
+public struct MessageTag: Equatable, Hashable {
+    /**
+     * `<extension id>/<tag id>`.
+     */
+    public var id: String
+    public var extensionId: String
+    public var extensionName: String
+    public var text: String
+    public var glyph: Glyph?
+    public var tone: Tone?
+    /**
+     * What the extension says the tag means; `""` for nothing.
+     */
+    public var hint: String
+    /**
+     * The part of the message it stands for, as sent.
+     */
+    public var hidden: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `<extension id>/<tag id>`.
+         */id: String, extensionId: String, extensionName: String, text: String, glyph: Glyph?, tone: Tone?, 
+        /**
+         * What the extension says the tag means; `""` for nothing.
+         */hint: String, 
+        /**
+         * The part of the message it stands for, as sent.
+         */hidden: String) {
+        self.id = id
+        self.extensionId = extensionId
+        self.extensionName = extensionName
+        self.text = text
+        self.glyph = glyph
+        self.tone = tone
+        self.hint = hint
+        self.hidden = hidden
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MessageTag: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMessageTag: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MessageTag {
+        return
+            try MessageTag(
+                id: FfiConverterString.read(from: &buf), 
+                extensionId: FfiConverterString.read(from: &buf), 
+                extensionName: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                glyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                tone: FfiConverterOptionTypeTone.read(from: &buf), 
+                hint: FfiConverterString.read(from: &buf), 
+                hidden: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MessageTag, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.extensionId, into: &buf)
+        FfiConverterString.write(value.extensionName, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
+        FfiConverterOptionTypeTone.write(value.tone, into: &buf)
+        FfiConverterString.write(value.hint, into: &buf)
+        FfiConverterString.write(value.hidden, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageTag_lift(_ buf: RustBuffer) throws -> MessageTag {
+    return try FfiConverterTypeMessageTag.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMessageTag_lower(_ value: MessageTag) -> RustBuffer {
+    return FfiConverterTypeMessageTag.lower(value)
+}
+
+
+/**
+ * A tag an extension declares: hand them all to `ChatModel::set_message_tags`
+ * or a [`MessageTagger`].
+ */
+public struct MessageTagRule: Equatable, Hashable {
+    public var extensionId: String
+    public var extensionName: String
+    public var id: String
+    public var matches: [String]
+    public var text: String
+    /**
+     * As the wire spells them; `""` for none.
+     */
+    public var glyph: String
+    public var tone: String
+    public var hint: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(extensionId: String, extensionName: String, id: String, matches: [String], text: String, 
+        /**
+         * As the wire spells them; `""` for none.
+         */glyph: String, tone: String, hint: String) {
+        self.extensionId = extensionId
+        self.extensionName = extensionName
+        self.id = id
+        self.matches = matches
+        self.text = text
+        self.glyph = glyph
+        self.tone = tone
+        self.hint = hint
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MessageTagRule: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMessageTagRule: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MessageTagRule {
+        return
+            try MessageTagRule(
+                extensionId: FfiConverterString.read(from: &buf), 
+                extensionName: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                matches: FfiConverterSequenceString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                glyph: FfiConverterString.read(from: &buf), 
+                tone: FfiConverterString.read(from: &buf), 
+                hint: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MessageTagRule, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.extensionId, into: &buf)
+        FfiConverterString.write(value.extensionName, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterSequenceString.write(value.matches, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.glyph, into: &buf)
+        FfiConverterString.write(value.tone, into: &buf)
+        FfiConverterString.write(value.hint, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageTagRule_lift(_ buf: RustBuffer) throws -> MessageTagRule {
+    return try FfiConverterTypeMessageTagRule.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMessageTagRule_lower(_ value: MessageTagRule) -> RustBuffer {
+    return FfiConverterTypeMessageTagRule.lower(value)
 }
 
 
@@ -32070,6 +32457,12 @@ public struct SnapshotDecorations: Equatable, Hashable {
      * Every extension icon the snapshot names, first appearance first.
      */
     public var iconHashes: [String]
+    /**
+     * The tags its enabled extensions draw on messages, in the computer's
+     * order. Read from a kept snapshot too, so a chat opened offline draws
+     * as it did.
+     */
+    public var messageTags: [MessageTagRule]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -32095,7 +32488,12 @@ public struct SnapshotDecorations: Equatable, Hashable {
          */commands: [PaneCommand] = [], 
         /**
          * Every extension icon the snapshot names, first appearance first.
-         */iconHashes: [String] = []) {
+         */iconHashes: [String] = [], 
+        /**
+         * The tags its enabled extensions draw on messages, in the computer's
+         * order. Read from a kept snapshot too, so a chat opened offline draws
+         * as it did.
+         */messageTags: [MessageTagRule] = []) {
         self.panes = panes
         self.projects = projects
         self.computer = computer
@@ -32103,6 +32501,7 @@ public struct SnapshotDecorations: Equatable, Hashable {
         self.extensions = extensions
         self.commands = commands
         self.iconHashes = iconHashes
+        self.messageTags = messageTags
     }
 
     
@@ -32127,7 +32526,8 @@ public struct FfiConverterTypeSnapshotDecorations: FfiConverterRustBuffer {
                 groups: FfiConverterSequenceTypePaneGroup.read(from: &buf), 
                 extensions: FfiConverterOptionSequenceTypeComputerExtension.read(from: &buf), 
                 commands: FfiConverterSequenceTypePaneCommand.read(from: &buf), 
-                iconHashes: FfiConverterSequenceString.read(from: &buf)
+                iconHashes: FfiConverterSequenceString.read(from: &buf), 
+                messageTags: FfiConverterSequenceTypeMessageTagRule.read(from: &buf)
         )
     }
 
@@ -32139,6 +32539,7 @@ public struct FfiConverterTypeSnapshotDecorations: FfiConverterRustBuffer {
         FfiConverterOptionSequenceTypeComputerExtension.write(value.extensions, into: &buf)
         FfiConverterSequenceTypePaneCommand.write(value.commands, into: &buf)
         FfiConverterSequenceString.write(value.iconHashes, into: &buf)
+        FfiConverterSequenceTypeMessageTagRule.write(value.messageTags, into: &buf)
     }
 }
 
@@ -32726,6 +33127,63 @@ public func FfiConverterTypeTabLayoutSplit_lift(_ buf: RustBuffer) throws -> Tab
 #endif
 @Sendable public func FfiConverterTypeTabLayoutSplit_lower(_ value: TabLayoutSplit) -> RustBuffer {
     return FfiConverterTypeTabLayoutSplit.lower(value)
+}
+
+
+/**
+ * A message as drawn: its tags, then the rest of its words.
+ */
+public struct TaggedMessage: Equatable, Hashable {
+    public var tags: [MessageTag]
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(tags: [MessageTag], words: String) {
+        self.tags = tags
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TaggedMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTaggedMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TaggedMessage {
+        return
+            try TaggedMessage(
+                tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TaggedMessage, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeMessageTag.write(value.tags, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTaggedMessage_lift(_ buf: RustBuffer) throws -> TaggedMessage {
+    return try FfiConverterTypeTaggedMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTaggedMessage_lower(_ value: TaggedMessage) -> RustBuffer {
+    return FfiConverterTypeTaggedMessage.lower(value)
 }
 
 
@@ -46936,6 +47394,30 @@ fileprivate struct FfiConverterOptionTypeTabLayout: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeTaggedMessage: FfiConverterRustBuffer {
+    typealias SwiftType = TaggedMessage?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeTaggedMessage.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeTaggedMessage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeTerminals: FfiConverterRustBuffer {
     typealias SwiftType = Terminals?
 
@@ -49915,6 +50397,56 @@ fileprivate struct FfiConverterSequenceTypeMachineRecord: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMachineRecord.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMessageTag: FfiConverterRustBuffer {
+    typealias SwiftType = [MessageTag]
+
+    public static func write(_ value: [MessageTag], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMessageTag.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MessageTag] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MessageTag]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMessageTag.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMessageTagRule: FfiConverterRustBuffer {
+    typealias SwiftType = [MessageTagRule]
+
+    public static func write(_ value: [MessageTagRule], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMessageTagRule.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MessageTagRule] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MessageTagRule]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMessageTagRule.read(from: &buf))
         }
         return seq
     }
@@ -56752,6 +57284,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_set_kinds() != 61035) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_message_tags() != 43617) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_set_pane_repo() != 62619) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -57097,6 +57632,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_keyencoder_typed() != 52696) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_messagetagger_tag() != 19277) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_modelchip_agree() != 44541) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -57416,6 +57954,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_keyencoder_new() != 40392) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_messagetagger_new() != 37943) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_modelchip_new() != 12995) {
