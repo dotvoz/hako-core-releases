@@ -19997,6 +19997,7 @@ public struct LaneWelcome: Equatable, Hashable {
     public var when: Bool
     public var draftFile: Bool
     public var finishPreview: Bool
+    public var shellOutput: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -20073,7 +20074,7 @@ public struct LaneWelcome: Equatable, Hashable {
          */notificationSummaries: Bool? = nil, layout: WelcomeLayout? = nil, 
         /**
          * `[]` is a Mac offering none and still taking the verb.
-         */pluginActions: [WelcomePluginAction]? = nil, keymap: WelcomeKeymap? = nil, when: Bool = false, draftFile: Bool = false, finishPreview: Bool = false) {
+         */pluginActions: [WelcomePluginAction]? = nil, keymap: WelcomeKeymap? = nil, when: Bool = false, draftFile: Bool = false, finishPreview: Bool = false, shellOutput: Bool = false) {
         self.protocolVersion = protocolVersion
         self.host = host
         self.tcp = tcp
@@ -20148,6 +20149,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.when = when
         self.draftFile = draftFile
         self.finishPreview = finishPreview
+        self.shellOutput = shellOutput
     }
 
     
@@ -20239,7 +20241,8 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 keymap: FfiConverterOptionTypeWelcomeKeymap.read(from: &buf), 
                 when: FfiConverterBool.read(from: &buf), 
                 draftFile: FfiConverterBool.read(from: &buf), 
-                finishPreview: FfiConverterBool.read(from: &buf)
+                finishPreview: FfiConverterBool.read(from: &buf), 
+                shellOutput: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -20318,6 +20321,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.when, into: &buf)
         FfiConverterBool.write(value.draftFile, into: &buf)
         FfiConverterBool.write(value.finishPreview, into: &buf)
+        FfiConverterBool.write(value.shellOutput, into: &buf)
     }
 }
 
@@ -25528,10 +25532,28 @@ public struct PaneShell: Equatable, Hashable {
     public var windowS: Count
     public var procs: Count
     public var command: String
+    /**
+     * The command as its agent wrote it (`agent_command`): what a person
+     * reads for the shell.
+     */
+    public var shownCommand: String
+    /**
+     * The Claude Code background task whose output `shell_output` reads;
+     * `None` for any other shell, and from a bridge without the verb.
+     */
+    public var task: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(pid: Count, ageS: Count, cpuMs: Count, cpuDeltaMs: Count, windowS: Count, procs: Count, command: String) {
+    public init(pid: Count, ageS: Count, cpuMs: Count, cpuDeltaMs: Count, windowS: Count, procs: Count, command: String, 
+        /**
+         * The command as its agent wrote it (`agent_command`): what a person
+         * reads for the shell.
+         */shownCommand: String = "", 
+        /**
+         * The Claude Code background task whose output `shell_output` reads;
+         * `None` for any other shell, and from a bridge without the verb.
+         */task: String? = nil) {
         self.pid = pid
         self.ageS = ageS
         self.cpuMs = cpuMs
@@ -25539,6 +25561,8 @@ public struct PaneShell: Equatable, Hashable {
         self.windowS = windowS
         self.procs = procs
         self.command = command
+        self.shownCommand = shownCommand
+        self.task = task
     }
 
     
@@ -25563,7 +25587,9 @@ public struct FfiConverterTypePaneShell: FfiConverterRustBuffer {
                 cpuDeltaMs: FfiConverterTypeCount.read(from: &buf), 
                 windowS: FfiConverterTypeCount.read(from: &buf), 
                 procs: FfiConverterTypeCount.read(from: &buf), 
-                command: FfiConverterString.read(from: &buf)
+                command: FfiConverterString.read(from: &buf), 
+                shownCommand: FfiConverterString.read(from: &buf), 
+                task: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -25575,6 +25601,8 @@ public struct FfiConverterTypePaneShell: FfiConverterRustBuffer {
         FfiConverterTypeCount.write(value.windowS, into: &buf)
         FfiConverterTypeCount.write(value.procs, into: &buf)
         FfiConverterString.write(value.command, into: &buf)
+        FfiConverterString.write(value.shownCommand, into: &buf)
+        FfiConverterOptionString.write(value.task, into: &buf)
     }
 }
 
