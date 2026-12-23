@@ -764,6 +764,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func cursor()  -> String
     
     /**
+     * What the chat holds, as text for the app to keep on the device and
+     * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
+     * `max_bytes`, its oldest turns going first. `None` while there is
+     * nothing worth keeping. Call it off the main thread; the chat is held
+     * only while its events are copied, not while they are written out.
+     */
+    func keep(maxBytes: UInt32)  -> String?
+    
+    /**
      * A picture's bytes by its `thumb` or `reference`, once every page of
      * it has arrived; `None` before.
      */
@@ -776,6 +785,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
      * read (a reconnect or refollow starts the bridge's list afresh).
      */
     func reaskPulls()  -> ChatUpdate
+    
+    /**
+     * Takes back what [`ChatModel::keep`] wrote, before the chat's first
+     * read. The next read goes from [`ChatModel::cursor`] as ever: only what
+     * came since, or, for a copy that had turns cut, a fresh backfill that
+     * replaces it. `None` for text that isn't such a copy, and for a chat
+     * that has read something already.
+     */
+    func restore(kept: String)  -> ChatUpdate?
     
     /**
      * With `on`, each update's `rows` carries only the rows new or changed
@@ -992,6 +1010,23 @@ open func cursor() -> String  {
 }
     
     /**
+     * What the chat holds, as text for the app to keep on the device and
+     * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
+     * `max_bytes`, its oldest turns going first. `None` while there is
+     * nothing worth keeping. Call it off the main thread; the chat is held
+     * only while its events are copied, not while they are written out.
+     */
+open func keep(maxBytes: UInt32) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_keep(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(maxBytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * A picture's bytes by its `thumb` or `reference`, once every page of
      * it has arrived; `None` before.
      */
@@ -1016,6 +1051,23 @@ open func reaskPulls() -> ChatUpdate  {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_chatmodel_reask_pulls(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back what [`ChatModel::keep`] wrote, before the chat's first
+     * read. The next read goes from [`ChatModel::cursor`] as ever: only what
+     * came since, or, for a copy that had turns cut, a fresh backfill that
+     * replaces it. `None` for text that isn't such a copy, and for a chat
+     * that has read something already.
+     */
+open func restore(kept: String) -> ChatUpdate?  {
+    return try!  FfiConverterOptionTypeChatUpdate.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_restore(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kept),uniffiCallStatus
     )
 })
 }
@@ -56382,10 +56434,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_cursor() != 37253) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_keep() != 61734) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_reask_pulls() != 49356) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_restore() != 1366) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
