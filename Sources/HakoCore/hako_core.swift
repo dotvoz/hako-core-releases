@@ -764,6 +764,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func cursor()  -> String
     
     /**
+     * What the chat holds, as text for the app to keep on the device and
+     * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
+     * `max_bytes`, its oldest turns going first. `None` while there is
+     * nothing worth keeping. Call it off the main thread; the chat is held
+     * only while its events are copied, not while they are written out.
+     */
+    func keep(maxBytes: UInt32)  -> String?
+    
+    /**
      * A picture's bytes by its `thumb` or `reference`, once every page of
      * it has arrived; `None` before.
      */
@@ -776,6 +785,15 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
      * read (a reconnect or refollow starts the bridge's list afresh).
      */
     func reaskPulls()  -> ChatUpdate
+    
+    /**
+     * Takes back what [`ChatModel::keep`] wrote, before the chat's first
+     * read. The next read goes from [`ChatModel::cursor`] as ever: only what
+     * came since, or, for a copy that had turns cut, a fresh backfill that
+     * replaces it. `None` for text that isn't such a copy, and for a chat
+     * that has read something already.
+     */
+    func restore(kept: String)  -> ChatUpdate?
     
     /**
      * With `on`, each update's `rows` carries only the rows new or changed
@@ -992,6 +1010,23 @@ open func cursor() -> String  {
 }
     
     /**
+     * What the chat holds, as text for the app to keep on the device and
+     * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
+     * `max_bytes`, its oldest turns going first. `None` while there is
+     * nothing worth keeping. Call it off the main thread; the chat is held
+     * only while its events are copied, not while they are written out.
+     */
+open func keep(maxBytes: UInt32) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_keep(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(maxBytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * A picture's bytes by its `thumb` or `reference`, once every page of
      * it has arrived; `None` before.
      */
@@ -1016,6 +1051,23 @@ open func reaskPulls() -> ChatUpdate  {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_chatmodel_reask_pulls(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back what [`ChatModel::keep`] wrote, before the chat's first
+     * read. The next read goes from [`ChatModel::cursor`] as ever: only what
+     * came since, or, for a copy that had turns cut, a fresh backfill that
+     * replaces it. `None` for text that isn't such a copy, and for a chat
+     * that has read something already.
+     */
+open func restore(kept: String) -> ChatUpdate?  {
+    return try!  FfiConverterOptionTypeChatUpdate.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_restore(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kept),uniffiCallStatus
     )
 })
 }
@@ -20488,6 +20540,7 @@ public struct MacPane: Equatable, Hashable {
         var foregroundModel: String?
         var atPrompt: Bool
         var control: PaneControl?
+        var projects: [PaneProject]
         var decorations: PaneDecorations?
         var isShell: Bool
         var isResting: Bool
@@ -20499,7 +20552,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, projects: [PaneProject], decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -20530,6 +20583,7 @@ public struct MacPane: Equatable, Hashable {
             self.foregroundModel = foregroundModel
             self.atPrompt = atPrompt
             self.control = control
+            self.projects = projects
             self.decorations = decorations
             self.isShell = isShell
             self.isResting = isResting
@@ -20543,7 +20597,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -20804,6 +20858,16 @@ public struct MacPane: Equatable, Hashable {
         }
     }
     /**
+     * The projects its agent worked in, the latest first.
+     */
+    public var projects: [PaneProject] {
+        get { storage.projects }
+        set {
+            ensureUnique()
+            storage.projects = newValue
+        }
+    }
+    /**
      * What the computer's extensions draw on it; none with nothing.
      */
     public var decorations: PaneDecorations? {
@@ -20940,6 +21004,9 @@ public struct MacPane: Equatable, Hashable {
          * runs and the approvals it waits on.
          */control: PaneControl? = nil, 
         /**
+         * The projects its agent worked in, the latest first.
+         */projects: [PaneProject] = [], 
+        /**
          * What the computer's extensions draw on it; none with nothing.
          */decorations: PaneDecorations? = nil, isShell: Bool = false, 
         /**
@@ -20964,7 +21031,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -20999,6 +21066,7 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.foregroundModel == rhs.storage.foregroundModel
             && lhs.storage.atPrompt == rhs.storage.atPrompt
             && lhs.storage.control == rhs.storage.control
+            && lhs.storage.projects == rhs.storage.projects
             && lhs.storage.decorations == rhs.storage.decorations
             && lhs.storage.isShell == rhs.storage.isShell
             && lhs.storage.isResting == rhs.storage.isResting
@@ -21042,6 +21110,7 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.foregroundModel)
         hasher.combine(storage.atPrompt)
         hasher.combine(storage.control)
+        hasher.combine(storage.projects)
         hasher.combine(storage.decorations)
         hasher.combine(storage.isShell)
         hasher.combine(storage.isResting)
@@ -21096,6 +21165,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 foregroundModel: FfiConverterOptionString.read(from: &buf), 
                 atPrompt: FfiConverterBool.read(from: &buf), 
                 control: FfiConverterOptionTypePaneControl.read(from: &buf), 
+                projects: FfiConverterSequenceTypePaneProject.read(from: &buf), 
                 decorations: FfiConverterOptionTypePaneDecorations.read(from: &buf), 
                 isShell: FfiConverterBool.read(from: &buf), 
                 isResting: FfiConverterBool.read(from: &buf), 
@@ -21140,6 +21210,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.foregroundModel, into: &buf)
         FfiConverterBool.write(value.atPrompt, into: &buf)
         FfiConverterOptionTypePaneControl.write(value.control, into: &buf)
+        FfiConverterSequenceTypePaneProject.write(value.projects, into: &buf)
         FfiConverterOptionTypePaneDecorations.write(value.decorations, into: &buf)
         FfiConverterBool.write(value.isShell, into: &buf)
         FfiConverterBool.write(value.isResting, into: &buf)
@@ -25001,6 +25072,175 @@ public func FfiConverterTypePaneNotice_lift(_ buf: RustBuffer) throws -> PaneNot
 #endif
 @Sendable public func FfiConverterTypePaneNotice_lower(_ value: PaneNotice) -> RustBuffer {
     return FfiConverterTypePaneNotice.lower(value)
+}
+
+
+/**
+ * One project a pane's agent worked in, away from the pane's own folder:
+ * its main checkout, its name, its icon's digest, and whether that icon is
+ * the built-in pack's, which every project of its kind shares.
+ */
+public struct PaneProject: Equatable, Hashable {
+    public var root: String
+    public var name: String
+    public var icon: String?
+    public var stock: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(root: String, name: String, icon: String? = nil, stock: Bool = false) {
+        self.root = root
+        self.name = name
+        self.icon = icon
+        self.stock = stock
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneProject: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneProject: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneProject {
+        return
+            try PaneProject(
+                root: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                icon: FfiConverterOptionString.read(from: &buf), 
+                stock: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneProject, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.root, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.icon, into: &buf)
+        FfiConverterBool.write(value.stock, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneProject_lift(_ buf: RustBuffer) throws -> PaneProject {
+    return try FfiConverterTypePaneProject.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneProject_lower(_ value: PaneProject) -> RustBuffer {
+    return FfiConverterTypePaneProject.lower(value)
+}
+
+
+/**
+ * A pane's projects as a row and a header draw them: icons overlapped, the
+ * latest in front.
+ */
+public struct PaneProjectStack: Equatable, Hashable {
+    /**
+     * The projects whose icons show, the latest first and in front.
+     */
+    public var shown: [PaneProject]
+    /**
+     * How many more there are, drawn as `+2`; 0 draws nothing.
+     */
+    public var more: Count
+    /**
+     * The latest project's name, which a header always writes.
+     */
+    public var latest: String
+    /**
+     * The name a sidebar row writes beside the icons: only for a latest
+     * project whose icon doesn't say which it is.
+     */
+    public var rowName: String?
+    /**
+     * Every project by name, for VoiceOver.
+     */
+    public var spoken: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The projects whose icons show, the latest first and in front.
+         */shown: [PaneProject], 
+        /**
+         * How many more there are, drawn as `+2`; 0 draws nothing.
+         */more: Count, 
+        /**
+         * The latest project's name, which a header always writes.
+         */latest: String, 
+        /**
+         * The name a sidebar row writes beside the icons: only for a latest
+         * project whose icon doesn't say which it is.
+         */rowName: String?, 
+        /**
+         * Every project by name, for VoiceOver.
+         */spoken: String) {
+        self.shown = shown
+        self.more = more
+        self.latest = latest
+        self.rowName = rowName
+        self.spoken = spoken
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneProjectStack: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneProjectStack: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneProjectStack {
+        return
+            try PaneProjectStack(
+                shown: FfiConverterSequenceTypePaneProject.read(from: &buf), 
+                more: FfiConverterTypeCount.read(from: &buf), 
+                latest: FfiConverterString.read(from: &buf), 
+                rowName: FfiConverterOptionString.read(from: &buf), 
+                spoken: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneProjectStack, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypePaneProject.write(value.shown, into: &buf)
+        FfiConverterTypeCount.write(value.more, into: &buf)
+        FfiConverterString.write(value.latest, into: &buf)
+        FfiConverterOptionString.write(value.rowName, into: &buf)
+        FfiConverterString.write(value.spoken, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneProjectStack_lift(_ buf: RustBuffer) throws -> PaneProjectStack {
+    return try FfiConverterTypePaneProjectStack.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneProjectStack_lower(_ value: PaneProjectStack) -> RustBuffer {
+    return FfiConverterTypePaneProjectStack.lower(value)
 }
 
 
@@ -29245,6 +29485,7 @@ public struct SidebarPane: Equatable, Hashable {
         var queuedMessages: Count
         var mark: PaneMark?
         var inlineRun: SidebarRunRow?
+        var projects: [PaneProject]
         var pull: PaneMark?
         var pulls: [PullRequest]
         var titleLock: TitleLock?
@@ -29274,7 +29515,7 @@ public struct SidebarPane: Equatable, Hashable {
         var marks: String?
         var detail: String
 
-        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
             self.host = host
             self.id = id
             self.name = name
@@ -29317,6 +29558,7 @@ public struct SidebarPane: Equatable, Hashable {
             self.queuedMessages = queuedMessages
             self.mark = mark
             self.inlineRun = inlineRun
+            self.projects = projects
             self.pull = pull
             self.pulls = pulls
             self.titleLock = titleLock
@@ -29348,7 +29590,7 @@ public struct SidebarPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
         }
     }
 
@@ -29680,6 +29922,17 @@ public struct SidebarPane: Equatable, Hashable {
         }
     }
     /**
+     * The projects its agent worked in, the latest first
+     * (`pane_project_stack` draws them).
+     */
+    public var projects: [PaneProject] {
+        get { storage.projects }
+        set {
+            ensureUnique()
+            storage.projects = newValue
+        }
+    }
+    /**
      * Its newest PR, drawn at the row's end.
      */
     public var pull: PaneMark? {
@@ -29937,6 +30190,10 @@ public struct SidebarPane: Equatable, Hashable {
          * A lone agent carries its run's progress beside its name.
          */inlineRun: SidebarRunRow? = nil, 
         /**
+         * The projects its agent worked in, the latest first
+         * (`pane_project_stack` draws them).
+         */projects: [PaneProject] = [], 
+        /**
          * Its newest PR, drawn at the row's end.
          */pull: PaneMark? = nil, pulls: [PullRequest] = [], titleLock: TitleLock? = nil, server: SidebarServerRow? = nil, exitedServers: [SidebarServerRow] = [], badges: [Badge] = [], actions: [DecorationAction] = [], 
         /**
@@ -29969,7 +30226,7 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
     public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
@@ -30016,6 +30273,7 @@ public struct SidebarPane: Equatable, Hashable {
             && lhs.storage.queuedMessages == rhs.storage.queuedMessages
             && lhs.storage.mark == rhs.storage.mark
             && lhs.storage.inlineRun == rhs.storage.inlineRun
+            && lhs.storage.projects == rhs.storage.projects
             && lhs.storage.pull == rhs.storage.pull
             && lhs.storage.pulls == rhs.storage.pulls
             && lhs.storage.titleLock == rhs.storage.titleLock
@@ -30089,6 +30347,7 @@ public struct SidebarPane: Equatable, Hashable {
         hasher.combine(storage.queuedMessages)
         hasher.combine(storage.mark)
         hasher.combine(storage.inlineRun)
+        hasher.combine(storage.projects)
         hasher.combine(storage.pull)
         hasher.combine(storage.pulls)
         hasher.combine(storage.titleLock)
@@ -30173,6 +30432,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
                 queuedMessages: FfiConverterTypeCount.read(from: &buf), 
                 mark: FfiConverterOptionTypePaneMark.read(from: &buf), 
                 inlineRun: FfiConverterOptionTypeSidebarRunRow.read(from: &buf), 
+                projects: FfiConverterSequenceTypePaneProject.read(from: &buf), 
                 pull: FfiConverterOptionTypePaneMark.read(from: &buf), 
                 pulls: FfiConverterSequenceTypePullRequest.read(from: &buf), 
                 titleLock: FfiConverterOptionTypeTitleLock.read(from: &buf), 
@@ -30247,6 +30507,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
         FfiConverterTypeCount.write(value.queuedMessages, into: &buf)
         FfiConverterOptionTypePaneMark.write(value.mark, into: &buf)
         FfiConverterOptionTypeSidebarRunRow.write(value.inlineRun, into: &buf)
+        FfiConverterSequenceTypePaneProject.write(value.projects, into: &buf)
         FfiConverterOptionTypePaneMark.write(value.pull, into: &buf)
         FfiConverterSequenceTypePullRequest.write(value.pulls, into: &buf)
         FfiConverterOptionTypeTitleLock.write(value.titleLock, into: &buf)
@@ -46095,6 +46356,30 @@ fileprivate struct FfiConverterOptionTypePaneMark: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePaneProjectStack: FfiConverterRustBuffer {
+    typealias SwiftType = PaneProjectStack?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePaneProjectStack.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePaneProjectStack.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePaneQuestion: FfiConverterRustBuffer {
     typealias SwiftType = PaneQuestion?
 
@@ -49902,6 +50187,31 @@ fileprivate struct FfiConverterSequenceTypePaneNotice: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePaneNotice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePaneProject: FfiConverterRustBuffer {
+    typealias SwiftType = [PaneProject]
+
+    public static func write(_ value: [PaneProject], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePaneProject.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PaneProject] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PaneProject]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePaneProject.read(from: &buf))
         }
         return seq
     }
@@ -54980,6 +55290,17 @@ public func movedTo(sidebar: MacSidebar, id: String) -> String?  {
 })
 }
 /**
+ * The stack `projects` draws as; none with none.
+ */
+public func paneProjectStack(projects: [PaneProject]) -> PaneProjectStack?  {
+    return try!  FfiConverterOptionTypePaneProjectStack.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_pane_project_stack(
+        FfiConverterSequenceTypePaneProject.lower(projects),uniffiCallStatus
+    )
+})
+}
+/**
  * The status a word names: `working`, `idle`, `blocked`, `done`, `unknown`
  * for none, or the word itself.
  */
@@ -56244,6 +56565,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_moved_to() != 22726) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_pane_project_stack() != 29931) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_pane_status() != 6795) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -56382,10 +56706,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_cursor() != 37253) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_keep() != 61734) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_reask_pulls() != 49356) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_restore() != 1366) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
