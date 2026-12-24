@@ -14628,13 +14628,13 @@ public struct DictationPromptInput: Equatable, Hashable {
      */
     public var glossary: [String]?
     /**
-     * The user's own words, after the glossary and before the screen's;
-     * sent with screen context off too.
+     * The user's own words, after the facts and before the glossary, which
+     * gives way to them over the budget; sent with screen context off too.
      */
     public var customTerms: [String]
     /**
      * The words the person's installed extensions supply for this pane,
-     * merged in order: after the custom terms and before the screen's;
+     * merged in order: after the glossary and before the screen's;
      * sent with screen context off too.
      */
     public var extensionTerms: [String]
@@ -14663,12 +14663,12 @@ public struct DictationPromptInput: Equatable, Hashable {
          * `None` for Hako's own glossary ([`dictation_glossary`]).
          */glossary: [String]?, 
         /**
-         * The user's own words, after the glossary and before the screen's;
-         * sent with screen context off too.
+         * The user's own words, after the facts and before the glossary, which
+         * gives way to them over the budget; sent with screen context off too.
          */customTerms: [String] = [], 
         /**
          * The words the person's installed extensions supply for this pane,
-         * merged in order: after the custom terms and before the screen's;
+         * merged in order: after the glossary and before the screen's;
          * sent with screen context off too.
          */extensionTerms: [String] = [], 
         /**
@@ -14817,6 +14817,78 @@ public func FfiConverterTypeDictationPromptOutput_lift(_ buf: RustBuffer) throws
 #endif
 @Sendable public func FfiConverterTypeDictationPromptOutput_lower(_ value: DictationPromptOutput) -> RustBuffer {
     return FfiConverterTypeDictationPromptOutput.lower(value)
+}
+
+
+/**
+ * One of the user's own replacements: what dictation keeps writing, and
+ * what they mean ("CloudMD" for "CLAUDE.md").
+ */
+public struct DictationReplacement: Equatable, Hashable {
+    /**
+     * The word or phrase as dictation hears it, in any case; a blank one
+     * matches nothing.
+     */
+    public var heard: String
+    /**
+     * What goes in its place, exactly as written here.
+     */
+    public var written: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The word or phrase as dictation hears it, in any case; a blank one
+         * matches nothing.
+         */heard: String, 
+        /**
+         * What goes in its place, exactly as written here.
+         */written: String) {
+        self.heard = heard
+        self.written = written
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DictationReplacement: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDictationReplacement: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DictationReplacement {
+        return
+            try DictationReplacement(
+                heard: FfiConverterString.read(from: &buf), 
+                written: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DictationReplacement, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.heard, into: &buf)
+        FfiConverterString.write(value.written, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDictationReplacement_lift(_ buf: RustBuffer) throws -> DictationReplacement {
+    return try FfiConverterTypeDictationReplacement.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDictationReplacement_lower(_ value: DictationReplacement) -> RustBuffer {
+    return FfiConverterTypeDictationReplacement.lower(value)
 }
 
 
@@ -50780,6 +50852,31 @@ fileprivate struct FfiConverterSequenceTypeDictationPreset: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeDictationReplacement: FfiConverterRustBuffer {
+    typealias SwiftType = [DictationReplacement]
+
+    public static func write(_ value: [DictationReplacement], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDictationReplacement.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DictationReplacement] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DictationReplacement]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDictationReplacement.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeDictationServerProbe: FfiConverterRustBuffer {
     typealias SwiftType = [DictationServerProbe]
 
@@ -54504,6 +54601,24 @@ public func dictationRequestBody(request: DictationRequest, boundary: String, au
 })
 }
 /**
+ * The transcript with each rule's `heard` replaced by its `written`: whole
+ * words or phrases, in any case, the longest first; no rules, no change.
+ * Every app runs it on every take, whichever engine heard it, at the same
+ * place: the raw transcript, the optional polish, `dictation_respell`,
+ * then [`DictationLiteralTable`], which stays last. After the table, a
+ * rule on an ordinary word would rewrite the command it produced ("clear"
+ * inside `/clear`).
+ */
+public func dictationRespell(transcript: String, rules: [DictationReplacement]) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_dictation_respell(
+        FfiConverterString.lower(transcript),
+        FfiConverterSequenceTypeDictationReplacement.lower(rules),uniffiCallStatus
+    )
+})
+}
+/**
  * The ranked identifiers of the screen behind the bar (`viewportText`'s
  * shape, newest line last), the composer (draft and queued messages, most
  * recent first) and the catalog (skills and key-bar labels, most relevant
@@ -57591,6 +57706,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_dictation_request_body() != 44555) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_dictation_respell() != 46470) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_dictation_screen_identifiers() != 21564) {
