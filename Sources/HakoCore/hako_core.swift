@@ -11750,10 +11750,13 @@ public struct ChatRow: Equatable, Hashable {
      */
     public var call: ChatToolLine?
     /**
-     * A worked row: seconds the turn took (0 when unknown), its calls by
-     * verb, and the ids of the rows it holds.
+     * A thinking row: seconds it thought. A worked row has none: its
+     * turn's `end` says how long that took.
      */
     public var duration: Int64
+    /**
+     * A worked row: its calls by verb, and the ids of the rows it holds.
+     */
     public var verbs: [ChatVerbCount]
     public var holds: [String]
     /**
@@ -11820,9 +11823,12 @@ public struct ChatRow: Equatable, Hashable {
          * A diff or an output: the call it came from.
          */call: ChatToolLine?, 
         /**
-         * A worked row: seconds the turn took (0 when unknown), its calls by
-         * verb, and the ids of the rows it holds.
-         */duration: Int64, verbs: [ChatVerbCount], holds: [String], 
+         * A thinking row: seconds it thought. A worked row has none: its
+         * turn's `end` says how long that took.
+         */duration: Int64, 
+        /**
+         * A worked row: its calls by verb, and the ids of the rows it holds.
+         */verbs: [ChatVerbCount], holds: [String], 
         /**
          * The last row drawn for a finished turn: how it ended.
          */end: ChatTurnEnd?, 
@@ -38584,14 +38590,15 @@ public enum ChatRowKind: Equatable, Hashable {
      */
     case subagent
     /**
-     * A finished turn's calls and the text between them, as one row:
-     * folded, the rows it holds are left out.
+     * The calls between two of the agent's messages, as one row: `label`
+     * says what they did (`Ran 4 commands`), and folded, the rows it holds
+     * are left out.
      */
     case worked
     /**
      * Reasoning the agent wrote in the clear, its Markdown in `blocks`:
      * `label` says how long it thought, `duration` its seconds (0 when
-     * unknown). A finished turn's worked row holds it.
+     * unknown). A worked row holds it with the calls beside it.
      */
     case thinking
     /**
