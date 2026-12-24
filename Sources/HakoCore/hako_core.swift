@@ -742,6 +742,13 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func applyEarlier(body: String, before: String)  -> ChatUpdate?
     
     /**
+     * Takes a `chat_files` line's body (its answer or a push), as JSON:
+     * where each file is, or that there is none (`Chat::apply_files`).
+     * `None` for a body that isn't one.
+     */
+    func applyFiles(body: String)  -> ChatUpdate?
+    
+    /**
      * Takes a `chat_pulls` line's body (its answer or a push), as JSON:
      * each pull request's state, or why it has none (`Chat::apply_pulls`).
      * `None` for a body that isn't one.
@@ -764,6 +771,19 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func cursor()  -> String
     
     /**
+     * Where the file `name` (as its run's `refers` has it) in the row
+     * `row_id` is; `None` where the bridge doesn't say.
+     */
+    func file(rowId: String, name: String)  -> ChatFileState?
+    
+    /**
+     * What a tap on that file says instead of opening it, `computer` being
+     * the computer's name; `None` when it is there, or when only opening it
+     * tells.
+     */
+    func fileNotice(rowId: String, name: String, computer: String)  -> ChatFileNotice?
+    
+    /**
      * What the chat holds, as text for the app to keep on the device and
      * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
      * `max_bytes`, its oldest turns going first. `None` while there is
@@ -780,7 +800,8 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     
     /**
      * A follow's answer arrived: the bridge watches none of the chat's
-     * pull requests yet, so the update's `ask_pulls` lists every one again.
+     * pull requests or files yet, so the update's `ask_pulls` and
+     * `ask_files` list every one again.
      * Call it after `apply` takes each `chat` answer to a `follow: true`
      * read (a reconnect or refollow starts the bridge's list afresh).
      */
@@ -802,6 +823,13 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
      * (`Chat::set_asked`).
      */
     func setAsked(asked: [String])  -> ChatUpdate
+    
+    /**
+     * The folder the pane works in (the snapshot's `cwd`), where its agent
+     * names files from; `""` for none. Call it with each snapshot that
+     * changes it.
+     */
+    func setCwd(cwd: String)  -> ChatUpdate
     
     /**
      * With `on`, each update's `rows` carries only the rows new or changed
@@ -974,6 +1002,21 @@ open func applyEarlier(body: String, before: String) -> ChatUpdate?  {
 }
     
     /**
+     * Takes a `chat_files` line's body (its answer or a push), as JSON:
+     * where each file is, or that there is none (`Chat::apply_files`).
+     * `None` for a body that isn't one.
+     */
+open func applyFiles(body: String) -> ChatUpdate?  {
+    return try!  FfiConverterOptionTypeChatUpdate.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_apply_files(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Takes a `chat_pulls` line's body (its answer or a push), as JSON:
      * each pull request's state, or why it has none (`Chat::apply_pulls`).
      * `None` for a body that isn't one.
@@ -1024,6 +1067,38 @@ open func cursor() -> String  {
 }
     
     /**
+     * Where the file `name` (as its run's `refers` has it) in the row
+     * `row_id` is; `None` where the bridge doesn't say.
+     */
+open func file(rowId: String, name: String) -> ChatFileState?  {
+    return try!  FfiConverterOptionTypeChatFileState.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_file(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(rowId),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a tap on that file says instead of opening it, `computer` being
+     * the computer's name; `None` when it is there, or when only opening it
+     * tells.
+     */
+open func fileNotice(rowId: String, name: String, computer: String) -> ChatFileNotice?  {
+    return try!  FfiConverterOptionTypeChatFileNotice.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_file_notice(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(rowId),
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(computer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What the chat holds, as text for the app to keep on the device and
      * give [`ChatModel::restore`] on a later launch (`Chat::keep`): at most
      * `max_bytes`, its oldest turns going first. `None` while there is
@@ -1056,7 +1131,8 @@ open func picture(reference: String) -> Data?  {
     
     /**
      * A follow's answer arrived: the bridge watches none of the chat's
-     * pull requests yet, so the update's `ask_pulls` lists every one again.
+     * pull requests or files yet, so the update's `ask_pulls` and
+     * `ask_files` list every one again.
      * Call it after `apply` takes each `chat` answer to a `follow: true`
      * read (a reconnect or refollow starts the bridge's list afresh).
      */
@@ -1098,6 +1174,21 @@ open func setAsked(asked: [String]) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_asked(
             self.uniffiCloneHandle(),
         FfiConverterSequenceString.lower(asked),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The folder the pane works in (the snapshot's `cwd`), where its agent
+     * names files from; `""` for none. Call it with each snapshot that
+     * changes it.
+     */
+open func setCwd(cwd: String) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_cwd(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(cwd),uniffiCallStatus
     )
 })
 }
@@ -10406,6 +10497,138 @@ public func FfiConverterTypeChatFetch_lift(_ buf: RustBuffer) throws -> ChatFetc
 
 
 /**
+ * What to say when a file a tap asked for isn't there.
+ */
+public struct ChatFileNotice: Equatable, Hashable {
+    public var words: String
+    /**
+     * The agent is still at it: open the file once it is made.
+     */
+    public var waits: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(words: String, 
+        /**
+         * The agent is still at it: open the file once it is made.
+         */waits: Bool) {
+        self.words = words
+        self.waits = waits
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatFileNotice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatFileNotice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatFileNotice {
+        return
+            try ChatFileNotice(
+                words: FfiConverterString.read(from: &buf), 
+                waits: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatFileNotice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterBool.write(value.waits, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatFileNotice_lift(_ buf: RustBuffer) throws -> ChatFileNotice {
+    return try FfiConverterTypeChatFileNotice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatFileNotice_lower(_ value: ChatFileNotice) -> RustBuffer {
+    return FfiConverterTypeChatFileNotice.lower(value)
+}
+
+
+/**
+ * A file the chat asks the bridge about, in a `chat_files` line.
+ */
+public struct ChatFileRef: Equatable, Hashable {
+    /**
+     * `ref` on the wire.
+     */
+    public var reference: String
+    /**
+     * Where it could be, best first.
+     */
+    public var paths: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `ref` on the wire.
+         */reference: String, 
+        /**
+         * Where it could be, best first.
+         */paths: [String]) {
+        self.reference = reference
+        self.paths = paths
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatFileRef: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatFileRef: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatFileRef {
+        return
+            try ChatFileRef(
+                reference: FfiConverterString.read(from: &buf), 
+                paths: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatFileRef, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterSequenceString.write(value.paths, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatFileRef_lift(_ buf: RustBuffer) throws -> ChatFileRef {
+    return try FfiConverterTypeChatFileRef.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatFileRef_lower(_ value: ChatFileRef) -> RustBuffer {
+    return FfiConverterTypeChatFileRef.lower(value)
+}
+
+
+/**
  * The files a shell call changed, on its line.
  */
 public struct ChatLineEdit: Equatable, Hashable {
@@ -11456,6 +11679,14 @@ public struct ChatRun: Equatable, Hashable {
      * a file, a picture or a command. `None` for words that name none.
      */
     public var refers: ChatRefers?
+    /**
+     * Where the file it names is, as the computer says: draw it as a link
+     * only while it is `There`, and as the words around it otherwise. A tap
+     * asks `ChatModel::file_notice`. `None` where the bridge doesn't say
+     * (the welcome lists no `files`): a `File` or `Image` is then a link,
+     * and a `Name` words.
+     */
+    public var file: ChatFileState?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -11466,7 +11697,14 @@ public struct ChatRun: Equatable, Hashable {
         /**
          * What a tap on the words opens, read as a tap on them in a pane is:
          * a file, a picture or a command. `None` for words that name none.
-         */refers: ChatRefers? = nil) {
+         */refers: ChatRefers? = nil, 
+        /**
+         * Where the file it names is, as the computer says: draw it as a link
+         * only while it is `There`, and as the words around it otherwise. A tap
+         * asks `ChatModel::file_notice`. `None` where the bridge doesn't say
+         * (the welcome lists no `files`): a `File` or `Image` is then a link,
+         * and a `Name` words.
+         */file: ChatFileState? = nil) {
         self.text = text
         self.bold = bold
         self.italic = italic
@@ -11475,6 +11713,7 @@ public struct ChatRun: Equatable, Hashable {
         self.link = link
         self.chip = chip
         self.refers = refers
+        self.file = file
     }
 
     
@@ -11500,7 +11739,8 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
                 strike: FfiConverterBool.read(from: &buf), 
                 link: FfiConverterOptionString.read(from: &buf), 
                 chip: FfiConverterOptionTypeChatLinkChip.read(from: &buf), 
-                refers: FfiConverterOptionTypeChatRefers.read(from: &buf)
+                refers: FfiConverterOptionTypeChatRefers.read(from: &buf), 
+                file: FfiConverterOptionTypeChatFileState.read(from: &buf)
         )
     }
 
@@ -11513,6 +11753,7 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.link, into: &buf)
         FfiConverterOptionTypeChatLinkChip.write(value.chip, into: &buf)
         FfiConverterOptionTypeChatRefers.write(value.refers, into: &buf)
+        FfiConverterOptionTypeChatFileState.write(value.file, into: &buf)
     }
 }
 
@@ -12147,6 +12388,14 @@ public struct ChatUpdate: Equatable, Hashable {
      */
     public var askPulls: [ChatPullRef]
     /**
+     * The files to ask the bridge about now (`Chat::files_to_ask`): each
+     * the agent's words name, handed out once per follow and again when the
+     * places it could be change. Send them in `chat_files` lines of at most
+     * 100 while following the chat (a sub-agent's too); empty unless the
+     * welcome's `chat.kinds` lists `files`.
+     */
+    public var askFiles: [ChatFileRef]
+    /**
      * A sub-agent's chat whose session is no longer the pane's (a `gone`
      * reset, `Chat::gone`): the rows stay as they were, under the words
      * saying so (`subagent_chat_gone_words`), and nothing more comes.
@@ -12204,6 +12453,13 @@ public struct ChatUpdate: Equatable, Hashable {
          * welcome's `chat.kinds` lists `pulls`.
          */askPulls: [ChatPullRef], 
         /**
+         * The files to ask the bridge about now (`Chat::files_to_ask`): each
+         * the agent's words name, handed out once per follow and again when the
+         * places it could be change. Send them in `chat_files` lines of at most
+         * 100 while following the chat (a sub-agent's too); empty unless the
+         * welcome's `chat.kinds` lists `files`.
+         */askFiles: [ChatFileRef] = [], 
+        /**
          * A sub-agent's chat whose session is no longer the pane's (a `gone`
          * reset, `Chat::gone`): the rows stay as they were, under the words
          * saying so (`subagent_chat_gone_words`), and nothing more comes.
@@ -12220,6 +12476,7 @@ public struct ChatUpdate: Equatable, Hashable {
         self.usage = usage
         self.agents = agents
         self.askPulls = askPulls
+        self.askFiles = askFiles
         self.gone = gone
     }
 
@@ -12251,6 +12508,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
                 usage: FfiConverterOptionTypeChatUsage.read(from: &buf), 
                 agents: FfiConverterSequenceTypeChatAgent.read(from: &buf), 
                 askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf), 
+                askFiles: FfiConverterSequenceTypeChatFileRef.read(from: &buf), 
                 gone: FfiConverterBool.read(from: &buf)
         )
     }
@@ -12268,6 +12526,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatUsage.write(value.usage, into: &buf)
         FfiConverterSequenceTypeChatAgent.write(value.agents, into: &buf)
         FfiConverterSequenceTypeChatPullRef.write(value.askPulls, into: &buf)
+        FfiConverterSequenceTypeChatFileRef.write(value.askFiles, into: &buf)
         FfiConverterBool.write(value.gone, into: &buf)
     }
 }
@@ -37008,6 +37267,105 @@ public func FfiConverterTypeChatBlockKind_lift(_ buf: RustBuffer) throws -> Chat
 
 
 /**
+ * Where a file a chat names is, as the computer says.
+ */
+
+public enum ChatFileState: Equatable, Hashable {
+    
+    /**
+     * It hasn't said yet.
+     */
+    case asked
+    /**
+     * No file is at any place it could be: often one the agent only says it
+     * will make.
+     */
+    case missing
+    /**
+     * At this path.
+     */
+    case there(path: String
+    )
+    /**
+     * It was there, and isn't now.
+     */
+    case gone
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChatFileState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatFileState: FfiConverterRustBuffer {
+    typealias SwiftType = ChatFileState
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatFileState {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .asked
+        
+        case 2: return .missing
+        
+        case 3: return .there(path: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .gone
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChatFileState, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .asked:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .missing:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .there(path):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(path, into: &buf)
+            
+        
+        case .gone:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatFileState_lift(_ buf: RustBuffer) throws -> ChatFileState {
+    return try FfiConverterTypeChatFileState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatFileState_lower(_ value: ChatFileState) -> RustBuffer {
+    return FfiConverterTypeChatFileState.lower(value)
+}
+
+
+
+/**
  * A plan step's state.
  */
 
@@ -37101,6 +37459,12 @@ public enum ChatRefers: Equatable, Hashable {
     case image(name: String
     )
     /**
+     * Any other file by its name or its path from the project's root: words
+     * until the computer says it holds one (`ChatRun::file` is `There`).
+     */
+    case name(name: String
+    )
+    /**
      * A command the agent means you to type (`! command`), its bang off:
      * the app offers it to run.
      */
@@ -37133,7 +37497,10 @@ public struct FfiConverterTypeChatRefers: FfiConverterRustBuffer {
         case 2: return .image(name: try FfiConverterString.read(from: &buf)
         )
         
-        case 3: return .command(command: try FfiConverterString.read(from: &buf)
+        case 3: return .name(name: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .command(command: try FfiConverterString.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -37154,8 +37521,13 @@ public struct FfiConverterTypeChatRefers: FfiConverterRustBuffer {
             FfiConverterString.write(name, into: &buf)
             
         
-        case let .command(command):
+        case let .name(name):
             writeInt(&buf, Int32(3))
+            FfiConverterString.write(name, into: &buf)
+            
+        
+        case let .command(command):
+            writeInt(&buf, Int32(4))
             FfiConverterString.write(command, into: &buf)
             
         }
@@ -45933,6 +46305,30 @@ fileprivate struct FfiConverterOptionTypeChatFetch: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatFileNotice: FfiConverterRustBuffer {
+    typealias SwiftType = ChatFileNotice?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatFileNotice.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatFileNotice.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatLineEdit: FfiConverterRustBuffer {
     typealias SwiftType = ChatLineEdit?
 
@@ -48741,6 +49137,30 @@ fileprivate struct FfiConverterOptionTypeWorkspaceProject: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatFileState: FfiConverterRustBuffer {
+    typealias SwiftType = ChatFileState?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatFileState.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatFileState.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatRefers: FfiConverterRustBuffer {
     typealias SwiftType = ChatRefers?
 
@@ -49752,6 +50172,31 @@ fileprivate struct FfiConverterSequenceTypeChatCompileError: FfiConverterRustBuf
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeChatCompileError.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatFileRef: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatFileRef]
+
+    public static func write(_ value: [ChatFileRef], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatFileRef.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatFileRef] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatFileRef]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatFileRef.read(from: &buf))
         }
         return seq
     }
@@ -57874,6 +58319,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_apply_earlier() != 27839) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_apply_files() != 11604) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_apply_pulls() != 41848) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -57886,19 +58334,28 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_cursor() != 37253) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_file() != 53799) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_file_notice() != 47340) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_keep() != 61734) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_chatmodel_reask_pulls() != 49356) {
+    if (uniffi_hako_core_checksum_method_chatmodel_reask_pulls() != 1258) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_restore() != 1366) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_asked() != 17904) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_cwd() != 55573) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
