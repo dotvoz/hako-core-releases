@@ -1584,6 +1584,343 @@ public func FfiConverterTypeClientFramer_lift(_ handle: UInt64) throws -> Client
 
 
 /**
+ * One field's `@` mention.
+ */
+public protocol ComposerFileMentionProtocol: AnyObject, Sendable {
+    
+    /**
+     * Escape, or a tap outside the list: it stays away until the text
+     * changes.
+     */
+    func dismiss() 
+    
+    /**
+     * The edit a keystroke replacing `start..end` of `text` with
+     * `replacement` becomes instead, if any: Backspace straight after a pick
+     * puts back what was typed. Asked of every keystroke, since any other
+     * ends that chance.
+     */
+    func edit(text: String, start: UInt32, end: UInt32, replacement: String, marked: Bool)  -> FileMentionEdit?
+    
+    /**
+     * The bridge refused ask `id`, or it never got there: the list goes,
+     * silently, until something else is typed. False as for
+     * [`Self::receive`].
+     */
+    func fail(id: UInt64)  -> Bool
+    
+    /**
+     * The list to draw, or `None` when there is none.
+     */
+    func list()  -> FileMentionList?
+    
+    /**
+     * Down (`step` 1) and Up (-1) move the highlight, stopping at the ends.
+     * False with no list up, which leaves the key to the field.
+     */
+    func moveSelection(step: Int32)  -> Bool
+    
+    /**
+     * Return or Tab: the edit that writes the highlighted row, or `None`
+     * with no list up, which leaves the key to the field.
+     */
+    func pick(form: FileMentionForm)  -> FileMentionEdit?
+    
+    /**
+     * A tap on the row of `path`: the edit that writes it, or `None` when it
+     * is no longer listed.
+     */
+    func pickPath(path: String, form: FileMentionForm)  -> FileMentionEdit?
+    
+    /**
+     * The bridge answered ask `id`. False, and nothing changes, unless it is
+     * the newest and still wanted.
+     */
+    func receive(id: UInt64, rows: [FileSearchRow], more: UInt32)  -> Bool
+    
+    /**
+     * The field changed: its text, its selection, whether it has the caret,
+     * and whether an input method is composing (`None` when the caller can't
+     * tell, which leaves it as last told). Answers with a new ask, or `None`
+     * when there is nothing new to ask: an ask already out still stands
+     * then, while [`Self::waiting`] names it.
+     */
+    func update(text: String, selectionStart: UInt32, selectionEnd: UInt32, editing: Bool, marked: Bool?)  -> FileMentionAsk?
+    
+    /**
+     * The ask whose answer still counts. One that is no longer it when the
+     * pause ends needn't be sent.
+     */
+    func waiting()  -> UInt64?
+    
+}
+/**
+ * One field's `@` mention.
+ */
+open class ComposerFileMention: ComposerFileMentionProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_composerfilemention(self.handle, $0) }
+    }
+public convenience init() {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_composerfilemention_new(uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_composerfilemention(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * Escape, or a tap outside the list: it stays away until the text
+     * changes.
+     */
+open func dismiss()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_dismiss(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The edit a keystroke replacing `start..end` of `text` with
+     * `replacement` becomes instead, if any: Backspace straight after a pick
+     * puts back what was typed. Asked of every keystroke, since any other
+     * ends that chance.
+     */
+open func edit(text: String, start: UInt32, end: UInt32, replacement: String, marked: Bool) -> FileMentionEdit?  {
+    return try!  FfiConverterOptionTypeFileMentionEdit.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_edit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterUInt32.lower(start),
+        FfiConverterUInt32.lower(end),
+        FfiConverterString.lower(replacement),
+        FfiConverterBool.lower(marked),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The bridge refused ask `id`, or it never got there: the list goes,
+     * silently, until something else is typed. False as for
+     * [`Self::receive`].
+     */
+open func fail(id: UInt64) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_fail(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The list to draw, or `None` when there is none.
+     */
+open func list() -> FileMentionList?  {
+    return try!  FfiConverterOptionTypeFileMentionList.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_list(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Down (`step` 1) and Up (-1) move the highlight, stopping at the ends.
+     * False with no list up, which leaves the key to the field.
+     */
+open func moveSelection(step: Int32) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_move_selection(
+            self.uniffiCloneHandle(),
+        FfiConverterInt32.lower(step),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Return or Tab: the edit that writes the highlighted row, or `None`
+     * with no list up, which leaves the key to the field.
+     */
+open func pick(form: FileMentionForm) -> FileMentionEdit?  {
+    return try!  FfiConverterOptionTypeFileMentionEdit.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_pick(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeFileMentionForm_lower(form),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A tap on the row of `path`: the edit that writes it, or `None` when it
+     * is no longer listed.
+     */
+open func pickPath(path: String, form: FileMentionForm) -> FileMentionEdit?  {
+    return try!  FfiConverterOptionTypeFileMentionEdit.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_pick_path(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(path),
+        FfiConverterTypeFileMentionForm_lower(form),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The bridge answered ask `id`. False, and nothing changes, unless it is
+     * the newest and still wanted.
+     */
+open func receive(id: UInt64, rows: [FileSearchRow], more: UInt32) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_receive(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(id),
+        FfiConverterSequenceTypeFileSearchRow.lower(rows),
+        FfiConverterUInt32.lower(more),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The field changed: its text, its selection, whether it has the caret,
+     * and whether an input method is composing (`None` when the caller can't
+     * tell, which leaves it as last told). Answers with a new ask, or `None`
+     * when there is nothing new to ask: an ask already out still stands
+     * then, while [`Self::waiting`] names it.
+     */
+open func update(text: String, selectionStart: UInt32, selectionEnd: UInt32, editing: Bool, marked: Bool?) -> FileMentionAsk?  {
+    return try!  FfiConverterOptionTypeFileMentionAsk.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_update(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterUInt32.lower(selectionStart),
+        FfiConverterUInt32.lower(selectionEnd),
+        FfiConverterBool.lower(editing),
+        FfiConverterOptionBool.lower(marked),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The ask whose answer still counts. One that is no longer it when the
+     * pause ends needn't be sent.
+     */
+open func waiting() -> UInt64?  {
+    return try!  FfiConverterOptionUInt64.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_composerfilemention_waiting(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeComposerFileMention: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = ComposerFileMention
+
+    public static func lift(_ handle: UInt64) throws -> ComposerFileMention {
+        return ComposerFileMention(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: ComposerFileMention) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ComposerFileMention {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: ComposerFileMention, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeComposerFileMention_lift(_ handle: UInt64) throws -> ComposerFileMention {
+    return try FfiConverterTypeComposerFileMention.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeComposerFileMention_lower(_ value: ComposerFileMention) -> UInt64 {
+    return FfiConverterTypeComposerFileMention.lower(value)
+}
+
+
+
+
+
+
+/**
  * The spoken literals a transcript turns into: "slash clear" → `/clear`,
  * "new line", "comma". Built once per take with the pane's commands.
  */
@@ -15740,6 +16077,374 @@ public func FfiConverterTypeFactToken_lift(_ buf: RustBuffer) throws -> FactToke
 
 
 /**
+ * What to ask the bridge: `file_search`'s `query`. `id` is the object's own,
+ * for [`ComposerFileMention::receive`] and [`ComposerFileMention::fail`].
+ */
+public struct FileMentionAsk: Equatable, Hashable {
+    public var id: UInt64
+    public var query: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: UInt64, query: String) {
+        self.id = id
+        self.query = query
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileMentionAsk: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileMentionAsk: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileMentionAsk {
+        return
+            try FileMentionAsk(
+                id: FfiConverterUInt64.read(from: &buf), 
+                query: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileMentionAsk, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.id, into: &buf)
+        FfiConverterString.write(value.query, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileMentionAsk_lift(_ buf: RustBuffer) throws -> FileMentionAsk {
+    return try FfiConverterTypeFileMentionAsk.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileMentionAsk_lower(_ value: FileMentionAsk) -> RustBuffer {
+    return FfiConverterTypeFileMentionAsk.lower(value)
+}
+
+
+/**
+ * `start..end` of the field's text replaced by `text`, the caret after it.
+ */
+public struct FileMentionEdit: Equatable, Hashable {
+    public var start: UInt32
+    public var end: UInt32
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(start: UInt32, end: UInt32, text: String) {
+        self.start = start
+        self.end = end
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileMentionEdit: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileMentionEdit: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileMentionEdit {
+        return
+            try FileMentionEdit(
+                start: FfiConverterUInt32.read(from: &buf), 
+                end: FfiConverterUInt32.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileMentionEdit, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.start, into: &buf)
+        FfiConverterUInt32.write(value.end, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileMentionEdit_lift(_ buf: RustBuffer) throws -> FileMentionEdit {
+    return try FfiConverterTypeFileMentionEdit.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileMentionEdit_lower(_ value: FileMentionEdit) -> RustBuffer {
+    return FfiConverterTypeFileMentionEdit.lower(value)
+}
+
+
+/**
+ * The list to draw.
+ */
+public struct FileMentionList: Equatable, Hashable {
+    /**
+     * The mention being typed, from its `@` to the caret, for the list to
+     * hang from.
+     */
+    public var tokenStart: UInt32
+    public var tokenEnd: UInt32
+    /**
+     * Never empty.
+     */
+    public var rows: [FileMentionRow]
+    /**
+     * The matches left out of `rows`.
+     */
+    public var more: UInt32
+    /**
+     * The highlighted row's index.
+     */
+    public var selected: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The mention being typed, from its `@` to the caret, for the list to
+         * hang from.
+         */tokenStart: UInt32, tokenEnd: UInt32, 
+        /**
+         * Never empty.
+         */rows: [FileMentionRow], 
+        /**
+         * The matches left out of `rows`.
+         */more: UInt32, 
+        /**
+         * The highlighted row's index.
+         */selected: UInt32) {
+        self.tokenStart = tokenStart
+        self.tokenEnd = tokenEnd
+        self.rows = rows
+        self.more = more
+        self.selected = selected
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileMentionList: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileMentionList: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileMentionList {
+        return
+            try FileMentionList(
+                tokenStart: FfiConverterUInt32.read(from: &buf), 
+                tokenEnd: FfiConverterUInt32.read(from: &buf), 
+                rows: FfiConverterSequenceTypeFileMentionRow.read(from: &buf), 
+                more: FfiConverterUInt32.read(from: &buf), 
+                selected: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileMentionList, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.tokenStart, into: &buf)
+        FfiConverterUInt32.write(value.tokenEnd, into: &buf)
+        FfiConverterSequenceTypeFileMentionRow.write(value.rows, into: &buf)
+        FfiConverterUInt32.write(value.more, into: &buf)
+        FfiConverterUInt32.write(value.selected, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileMentionList_lift(_ buf: RustBuffer) throws -> FileMentionList {
+    return try FfiConverterTypeFileMentionList.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileMentionList_lower(_ value: FileMentionList) -> RustBuffer {
+    return FfiConverterTypeFileMentionList.lower(value)
+}
+
+
+/**
+ * A row to draw.
+ */
+public struct FileMentionRow: Equatable, Hashable {
+    /**
+     * The whole path, a folder's ending in `/`: what a tap picks.
+     */
+    public var path: String
+    /**
+     * The last segment, without a folder's slash.
+     */
+    public var name: String
+    /**
+     * The folders before the name, ending in `/`; empty at the top.
+     */
+    public var parent: String
+    public var isDir: Bool
+    public var changed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The whole path, a folder's ending in `/`: what a tap picks.
+         */path: String, 
+        /**
+         * The last segment, without a folder's slash.
+         */name: String, 
+        /**
+         * The folders before the name, ending in `/`; empty at the top.
+         */parent: String, isDir: Bool, changed: Bool) {
+        self.path = path
+        self.name = name
+        self.parent = parent
+        self.isDir = isDir
+        self.changed = changed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileMentionRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileMentionRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileMentionRow {
+        return
+            try FileMentionRow(
+                path: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                parent: FfiConverterString.read(from: &buf), 
+                isDir: FfiConverterBool.read(from: &buf), 
+                changed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileMentionRow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.parent, into: &buf)
+        FfiConverterBool.write(value.isDir, into: &buf)
+        FfiConverterBool.write(value.changed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileMentionRow_lift(_ buf: RustBuffer) throws -> FileMentionRow {
+    return try FfiConverterTypeFileMentionRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileMentionRow_lower(_ value: FileMentionRow) -> RustBuffer {
+    return FfiConverterTypeFileMentionRow.lower(value)
+}
+
+
+/**
+ * One of a `file_search` answer's `rows`.
+ */
+public struct FileSearchRow: Equatable, Hashable {
+    public var path: String
+    /**
+     * `kind` is `dir`.
+     */
+    public var isDir: Bool
+    public var changed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(path: String, 
+        /**
+         * `kind` is `dir`.
+         */isDir: Bool, changed: Bool) {
+        self.path = path
+        self.isDir = isDir
+        self.changed = changed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileSearchRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileSearchRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileSearchRow {
+        return
+            try FileSearchRow(
+                path: FfiConverterString.read(from: &buf), 
+                isDir: FfiConverterBool.read(from: &buf), 
+                changed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileSearchRow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterBool.write(value.isDir, into: &buf)
+        FfiConverterBool.write(value.changed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileSearchRow_lift(_ buf: RustBuffer) throws -> FileSearchRow {
+    return try FfiConverterTypeFileSearchRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileSearchRow_lower(_ value: FileSearchRow) -> RustBuffer {
+    return FfiConverterTypeFileSearchRow.lower(value)
+}
+
+
+/**
  * A completion's first read, `[completion, read]`.
  */
 public struct FirstRead: Equatable, Hashable {
@@ -20414,6 +21119,10 @@ public struct LaneWelcome: Equatable, Hashable {
     public var queue: WelcomeQueue?
     public var history: Bool
     public var skills: Bool
+    /**
+     * `file_search`: the bridge finds files for the composer's `@`.
+     */
+    public var fileSearch: Bool
     public var os: String
     public var viewerWindows: Bool
     public var watchReadOnly: Bool
@@ -20563,7 +21272,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */snapshot: [String]? = nil, 
         /**
          * `action`.
-         */actions: WelcomeActions? = nil, answer: WelcomeAnswer? = nil, queue: WelcomeQueue? = nil, history: Bool = false, skills: Bool = false, os: String = "macos", viewerWindows: Bool = false, watchReadOnly: Bool = false, bridgeId: String? = nil, 
+         */actions: WelcomeActions? = nil, answer: WelcomeAnswer? = nil, queue: WelcomeQueue? = nil, history: Bool = false, skills: Bool = false, 
+        /**
+         * `file_search`: the bridge finds files for the composer's `@`.
+         */fileSearch: Bool = false, os: String = "macos", viewerWindows: Bool = false, watchReadOnly: Bool = false, bridgeId: String? = nil, 
         /**
          * `push.version`.
          */pushVersion: Int64? = nil, notificationManifestEpoch: String? = nil, notificationPreferencesVersion: Int64? = nil, notificationOwnershipVersion: Int64? = nil, notificationActivityVersion: Int64? = nil, notificationActivityPresenceVersion: Int64? = nil, notificationKeys: WelcomeNotificationKeys? = nil, notificationBinding: WelcomeNotificationBinding? = nil, notificationCapabilities: WelcomeNotificationCapabilities? = nil, notificationAnswer: WelcomeAnswer? = nil, 
@@ -20645,6 +21357,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.queue = queue
         self.history = history
         self.skills = skills
+        self.fileSearch = fileSearch
         self.os = os
         self.viewerWindows = viewerWindows
         self.watchReadOnly = watchReadOnly
@@ -20741,6 +21454,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 queue: FfiConverterOptionTypeWelcomeQueue.read(from: &buf), 
                 history: FfiConverterBool.read(from: &buf), 
                 skills: FfiConverterBool.read(from: &buf), 
+                fileSearch: FfiConverterBool.read(from: &buf), 
                 os: FfiConverterString.read(from: &buf), 
                 viewerWindows: FfiConverterBool.read(from: &buf), 
                 watchReadOnly: FfiConverterBool.read(from: &buf), 
@@ -20823,6 +21537,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeQueue.write(value.queue, into: &buf)
         FfiConverterBool.write(value.history, into: &buf)
         FfiConverterBool.write(value.skills, into: &buf)
+        FfiConverterBool.write(value.fileSearch, into: &buf)
         FfiConverterString.write(value.os, into: &buf)
         FfiConverterBool.write(value.viewerWindows, into: &buf)
         FfiConverterBool.write(value.watchReadOnly, into: &buf)
@@ -26027,10 +26742,11 @@ public struct PaneQuestion: Equatable, Hashable {
         var selected: Count
         var submit: QuestionSubmit?
         var form: QuestionForm?
+        var request: PermissionRequest?
         var occurrence: QuestionOccurrence?
         var takesTyping: Bool
 
-        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, form: QuestionForm?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
+        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, form: QuestionForm?, request: PermissionRequest?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
             self.paneId = paneId
             self.digest = digest
             self.text = text
@@ -26038,12 +26754,13 @@ public struct PaneQuestion: Equatable, Hashable {
             self.selected = selected
             self.submit = submit
             self.form = form
+            self.request = request
             self.occurrence = occurrence
             self.takesTyping = takesTyping
         }
 
         func copy() -> Storage {
-            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, occurrence: occurrence, takesTyping: takesTyping)
+            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, occurrence: occurrence, takesTyping: takesTyping)
         }
     }
 
@@ -26114,6 +26831,16 @@ public struct PaneQuestion: Equatable, Hashable {
             storage.form = newValue
         }
     }
+    /**
+     * What a permission prompt asks leave for, whole.
+     */
+    public var request: PermissionRequest? {
+        get { storage.request }
+        set {
+            ensureUnique()
+            storage.request = newValue
+        }
+    }
     public var occurrence: QuestionOccurrence? {
         get { storage.occurrence }
         set {
@@ -26144,12 +26871,15 @@ public struct PaneQuestion: Equatable, Hashable {
          */selected: Count = 1, 
         /**
          * Present exactly on a multi-select.
-         */submit: QuestionSubmit? = nil, form: QuestionForm? = nil, occurrence: QuestionOccurrence? = nil, 
+         */submit: QuestionSubmit? = nil, form: QuestionForm? = nil, 
+        /**
+         * What a permission prompt asks leave for, whole.
+         */request: PermissionRequest? = nil, occurrence: QuestionOccurrence? = nil, 
         /**
          * A field under the cursor takes words: a free-text prompt, or the
          * menu's "Type something." row selected.
          */takesTyping: Bool = false) {
-        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, occurrence: occurrence, takesTyping: takesTyping)
+        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, occurrence: occurrence, takesTyping: takesTyping)
     }
 
     public static func == (lhs: PaneQuestion, rhs: PaneQuestion) -> Bool {
@@ -26161,6 +26891,7 @@ public struct PaneQuestion: Equatable, Hashable {
             && lhs.storage.selected == rhs.storage.selected
             && lhs.storage.submit == rhs.storage.submit
             && lhs.storage.form == rhs.storage.form
+            && lhs.storage.request == rhs.storage.request
             && lhs.storage.occurrence == rhs.storage.occurrence
             && lhs.storage.takesTyping == rhs.storage.takesTyping
     }
@@ -26173,6 +26904,7 @@ public struct PaneQuestion: Equatable, Hashable {
         hasher.combine(storage.selected)
         hasher.combine(storage.submit)
         hasher.combine(storage.form)
+        hasher.combine(storage.request)
         hasher.combine(storage.occurrence)
         hasher.combine(storage.takesTyping)
     }
@@ -26196,6 +26928,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
                 selected: FfiConverterTypeCount.read(from: &buf), 
                 submit: FfiConverterOptionTypeQuestionSubmit.read(from: &buf), 
                 form: FfiConverterOptionTypeQuestionForm.read(from: &buf), 
+                request: FfiConverterOptionTypePermissionRequest.read(from: &buf), 
                 occurrence: FfiConverterOptionTypeQuestionOccurrence.read(from: &buf), 
                 takesTyping: FfiConverterBool.read(from: &buf)
         )
@@ -26209,6 +26942,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
         FfiConverterTypeCount.write(value.selected, into: &buf)
         FfiConverterOptionTypeQuestionSubmit.write(value.submit, into: &buf)
         FfiConverterOptionTypeQuestionForm.write(value.form, into: &buf)
+        FfiConverterOptionTypePermissionRequest.write(value.request, into: &buf)
         FfiConverterOptionTypeQuestionOccurrence.write(value.occurrence, into: &buf)
         FfiConverterBool.write(value.takesTyping, into: &buf)
     }
@@ -26513,6 +27247,140 @@ public func FfiConverterTypePendingClose_lift(_ buf: RustBuffer) throws -> Pendi
 #endif
 @Sendable public func FfiConverterTypePendingClose_lower(_ value: PendingClose) -> RustBuffer {
     return FfiConverterTypePendingClose.lower(value)
+}
+
+
+/**
+ * The call a permission prompt asks leave for, whole: its real command or
+ * change, why the dialog asks, and what of it is missing (`note`).
+ */
+public struct PermissionRequest: Equatable, Hashable {
+    public var tool: String
+    public var kind: RequestKind
+    /**
+     * The file a diff or content goes to.
+     */
+    public var subject: String?
+    public var text: String
+    /**
+     * The agent's own description of the call.
+     */
+    public var about: String?
+    public var reason: String?
+    public var reasonSource: String?
+    public var marks: [RequestMark]
+    /**
+     * The sub-agent asking, by its type.
+     */
+    public var agent: String?
+    /**
+     * How many lines `text` has.
+     */
+    public var lines: Count
+    /**
+     * The line, from 0, the first mark is on.
+     */
+    public var markedLine: Count?
+    /**
+     * What is missing, in words; none when `text` is all of it.
+     */
+    public var note: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(tool: String, kind: RequestKind, 
+        /**
+         * The file a diff or content goes to.
+         */subject: String? = nil, text: String, 
+        /**
+         * The agent's own description of the call.
+         */about: String? = nil, reason: String? = nil, reasonSource: String? = nil, marks: [RequestMark] = [], 
+        /**
+         * The sub-agent asking, by its type.
+         */agent: String? = nil, 
+        /**
+         * How many lines `text` has.
+         */lines: Count = 1, 
+        /**
+         * The line, from 0, the first mark is on.
+         */markedLine: Count? = nil, 
+        /**
+         * What is missing, in words; none when `text` is all of it.
+         */note: String? = nil) {
+        self.tool = tool
+        self.kind = kind
+        self.subject = subject
+        self.text = text
+        self.about = about
+        self.reason = reason
+        self.reasonSource = reasonSource
+        self.marks = marks
+        self.agent = agent
+        self.lines = lines
+        self.markedLine = markedLine
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PermissionRequest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePermissionRequest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PermissionRequest {
+        return
+            try PermissionRequest(
+                tool: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeRequestKind.read(from: &buf), 
+                subject: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                about: FfiConverterOptionString.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf), 
+                reasonSource: FfiConverterOptionString.read(from: &buf), 
+                marks: FfiConverterSequenceTypeRequestMark.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterTypeCount.read(from: &buf), 
+                markedLine: FfiConverterOptionTypeCount.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PermissionRequest, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.tool, into: &buf)
+        FfiConverterTypeRequestKind.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.subject, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionString.write(value.about, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+        FfiConverterOptionString.write(value.reasonSource, into: &buf)
+        FfiConverterSequenceTypeRequestMark.write(value.marks, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterTypeCount.write(value.lines, into: &buf)
+        FfiConverterOptionTypeCount.write(value.markedLine, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePermissionRequest_lift(_ buf: RustBuffer) throws -> PermissionRequest {
+    return try FfiConverterTypePermissionRequest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePermissionRequest_lower(_ value: PermissionRequest) -> RustBuffer {
+    return FfiConverterTypePermissionRequest.lower(value)
 }
 
 
@@ -28384,6 +29252,63 @@ public func FfiConverterTypeReadSnapshot_lift(_ buf: RustBuffer) throws -> ReadS
 #endif
 @Sendable public func FfiConverterTypeReadSnapshot_lower(_ value: ReadSnapshot) -> RustBuffer {
     return FfiConverterTypeReadSnapshot.lower(value)
+}
+
+
+/**
+ * A part of a request's text a warning names, in UTF-16 units.
+ */
+public struct RequestMark: Equatable, Hashable {
+    public var start: Count
+    public var end: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(start: Count, end: Count) {
+        self.start = start
+        self.end = end
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RequestMark: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRequestMark: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RequestMark {
+        return
+            try RequestMark(
+                start: FfiConverterTypeCount.read(from: &buf), 
+                end: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RequestMark, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.start, into: &buf)
+        FfiConverterTypeCount.write(value.end, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRequestMark_lift(_ buf: RustBuffer) throws -> RequestMark {
+    return try FfiConverterTypeRequestMark.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRequestMark_lower(_ value: RequestMark) -> RustBuffer {
+    return FfiConverterTypeRequestMark.lower(value)
 }
 
 
@@ -39495,6 +40420,81 @@ public func FfiConverterTypeFactStyle_lift(_ buf: RustBuffer) throws -> FactStyl
 
 
 /**
+ * How an agent spells a mentioned file.
+ */
+
+public enum FileMentionForm: Equatable, Hashable {
+    
+    /**
+     * `@src/main.swift`, `@"my dir/a.txt"`.
+     */
+    case claude
+    /**
+     * `src/main.swift`, `"my dir/a.txt"`.
+     */
+    case codex
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension FileMentionForm: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileMentionForm: FfiConverterRustBuffer {
+    typealias SwiftType = FileMentionForm
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileMentionForm {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .claude
+        
+        case 2: return .codex
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: FileMentionForm, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .claude:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .codex:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileMentionForm_lift(_ buf: RustBuffer) throws -> FileMentionForm {
+    return try FfiConverterTypeFileMentionForm.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileMentionForm_lower(_ value: FileMentionForm) -> RustBuffer {
+    return FfiConverterTypeFileMentionForm.lower(value)
+}
+
+
+
+/**
  * What a reconciler decided.
  */
 
@@ -44216,6 +45216,92 @@ public func FfiConverterTypeReadWorkspace_lift(_ buf: RustBuffer) throws -> Read
 
 
 
+
+public enum RequestKind: Equatable, Hashable {
+    
+    case command
+    /**
+     * Each line led by "+", "-" or a space.
+     */
+    case diff
+    /**
+     * A file's whole text.
+     */
+    case content
+    case text
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RequestKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRequestKind: FfiConverterRustBuffer {
+    typealias SwiftType = RequestKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RequestKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .command
+        
+        case 2: return .diff
+        
+        case 3: return .content
+        
+        case 4: return .text
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RequestKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .command:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .diff:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .content:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .text:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRequestKind_lift(_ buf: RustBuffer) throws -> RequestKind {
+    return try FfiConverterTypeRequestKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRequestKind_lower(_ value: RequestKind) -> RustBuffer {
+    return FfiConverterTypeRequestKind.lower(value)
+}
+
+
+
 /**
  * What the sidebar does with servers.
  */
@@ -46833,6 +47919,78 @@ fileprivate struct FfiConverterOptionTypeFactToken: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeFileMentionAsk: FfiConverterRustBuffer {
+    typealias SwiftType = FileMentionAsk?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFileMentionAsk.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFileMentionAsk.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeFileMentionEdit: FfiConverterRustBuffer {
+    typealias SwiftType = FileMentionEdit?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFileMentionEdit.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFileMentionEdit.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeFileMentionList: FfiConverterRustBuffer {
+    typealias SwiftType = FileMentionList?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFileMentionList.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFileMentionList.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeGitCommit: FfiConverterRustBuffer {
     typealias SwiftType = GitCommit?
 
@@ -47857,6 +49015,30 @@ fileprivate struct FfiConverterOptionTypePendingClose: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePendingClose.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePermissionRequest: FfiConverterRustBuffer {
+    typealias SwiftType = PermissionRequest?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePermissionRequest.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePermissionRequest.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -49393,6 +50575,30 @@ fileprivate struct FfiConverterOptionTypeExtensionState: FfiConverterRustBuffer 
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeExtensionState.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeFileMentionForm: FfiConverterRustBuffer {
+    typealias SwiftType = FileMentionForm?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFileMentionForm.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFileMentionForm.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -51002,6 +52208,56 @@ fileprivate struct FfiConverterSequenceTypeFactDeclaration: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeFileMentionRow: FfiConverterRustBuffer {
+    typealias SwiftType = [FileMentionRow]
+
+    public static func write(_ value: [FileMentionRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeFileMentionRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FileMentionRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [FileMentionRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeFileMentionRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeFileSearchRow: FfiConverterRustBuffer {
+    typealias SwiftType = [FileSearchRow]
+
+    public static func write(_ value: [FileSearchRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeFileSearchRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FileSearchRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [FileSearchRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeFileSearchRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeGroupMember: FfiConverterRustBuffer {
     typealias SwiftType = [GroupMember]
 
@@ -52344,6 +53600,31 @@ fileprivate struct FfiConverterSequenceTypeQuickLaunchRow: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeQuickLaunchRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRequestMark: FfiConverterRustBuffer {
+    typealias SwiftType = [RequestMark]
+
+    public static func write(_ value: [RequestMark], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRequestMark.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RequestMark] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RequestMark]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRequestMark.read(from: &buf))
         }
         return seq
     }
@@ -54112,6 +55393,18 @@ public func herdServerPayload(message: HerdServerMessage) -> Data  {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_herd_server_payload(
         FfiConverterTypeHerdServerMessage_lower(message),uniffiCallStatus
+    )
+})
+}
+/**
+ * The form the agent of a pane (its herdr id) takes, or `None` when its
+ * composer offers no files.
+ */
+public func fileMentionForm(agent: String) -> FileMentionForm?  {
+    return try!  FfiConverterOptionTypeFileMentionForm.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_file_mention_form(
+        FfiConverterString.lower(agent),uniffiCallStatus
     )
 })
 }
@@ -57061,6 +58354,16 @@ public func paneStatusWord(status: PaneStatus) -> String  {
 })
 }
 /**
+ * What a card says of a permission prompt whose call could not be read.
+ */
+public func permissionUnreadNote() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_permission_unread_note(uniffiCallStatus
+    )
+})
+}
+/**
  * The mark a pane's PR square draws for `pulls`, oldest first: the
  * newest's glyph, colour, number and page, with the auto-merge dot of the
  * PRs in its state. None for no PR.
@@ -57586,6 +58889,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_herd_server_payload() != 55169) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_file_mention_form() != 53306) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_action_menu() != 65301) {
@@ -58317,6 +59623,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_pane_status_word() != 54876) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_permission_unread_note() != 20368) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_pull_mark() != 25691) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -58513,6 +59822,36 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_clientframer_write() != 49750) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_dismiss() != 1931) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_edit() != 19093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_fail() != 5108) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_list() != 41619) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_move_selection() != 494) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_pick() != 1338) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_pick_path() != 54417) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_receive() != 48379) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_update() != 50944) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_composerfilemention_waiting() != 16361) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_dictationliteraltable_apply() != 27632) {
@@ -59113,6 +60452,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_clientframer_new() != 51978) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_composerfilemention_new() != 51985) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_dictationliteraltable_new() != 52583) {
