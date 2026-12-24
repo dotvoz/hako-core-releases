@@ -20171,6 +20171,10 @@ public struct LaneWelcome: Equatable, Hashable {
      * Whose prompt-box drafts the bridge moves; empty when it moves none.
      */
     public var draftAgents: [String]
+    /**
+     * `draft.peek`.
+     */
+    public var draftPeek: Bool
     public var ownerEnroll: Bool
     public var ownerDelegation: WelcomeOwnerDelegation?
     public var deviceProof: WelcomeDeviceProof?
@@ -20271,7 +20275,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */draftImages: Bool = false, 
         /**
          * Whose prompt-box drafts the bridge moves; empty when it moves none.
-         */draftAgents: [String] = [], ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
+         */draftAgents: [String] = [], 
+        /**
+         * `draft.peek`.
+         */draftPeek: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
         /**
          * `version`, the bridge's own, for display only.
          */bridgeVersion: String? = nil, 
@@ -20352,6 +20359,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.draft = draft
         self.draftImages = draftImages
         self.draftAgents = draftAgents
+        self.draftPeek = draftPeek
         self.ownerEnroll = ownerEnroll
         self.ownerDelegation = ownerDelegation
         self.deviceProof = deviceProof
@@ -20447,6 +20455,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 draft: FfiConverterBool.read(from: &buf), 
                 draftImages: FfiConverterBool.read(from: &buf), 
                 draftAgents: FfiConverterSequenceString.read(from: &buf), 
+                draftPeek: FfiConverterBool.read(from: &buf), 
                 ownerEnroll: FfiConverterBool.read(from: &buf), 
                 ownerDelegation: FfiConverterOptionTypeWelcomeOwnerDelegation.read(from: &buf), 
                 deviceProof: FfiConverterOptionTypeWelcomeDeviceProof.read(from: &buf), 
@@ -20528,6 +20537,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.draft, into: &buf)
         FfiConverterBool.write(value.draftImages, into: &buf)
         FfiConverterSequenceString.write(value.draftAgents, into: &buf)
+        FfiConverterBool.write(value.draftPeek, into: &buf)
         FfiConverterBool.write(value.ownerEnroll, into: &buf)
         FfiConverterOptionTypeWelcomeOwnerDelegation.write(value.ownerDelegation, into: &buf)
         FfiConverterOptionTypeWelcomeDeviceProof.write(value.deviceProof, into: &buf)
