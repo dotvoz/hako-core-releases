@@ -796,6 +796,14 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func restore(kept: String)  -> ChatUpdate?
     
     /**
+     * What the pane's open question asks, as its card draws it: the
+     * question's lines, then each choice's label; empty for none. The
+     * agent's words that say just that have no row meanwhile
+     * (`Chat::set_asked`).
+     */
+    func setAsked(asked: [String])  -> ChatUpdate
+    
+    /**
      * With `on`, each update's `rows` carries only the rows new or changed
      * since the update before it, and `ids` the order of them all: a push
      * into a long chat crosses only what it changed. Off (the default),
@@ -1074,6 +1082,22 @@ open func restore(kept: String) -> ChatUpdate?  {
     uniffi_hako_core_fn_method_chatmodel_restore(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(kept),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the pane's open question asks, as its card draws it: the
+     * question's lines, then each choice's label; empty for none. The
+     * agent's words that say just that have no row meanwhile
+     * (`Chat::set_asked`).
+     */
+open func setAsked(asked: [String]) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_asked(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceString.lower(asked),uniffiCallStatus
     )
 })
 }
@@ -20143,6 +20167,10 @@ public struct LaneWelcome: Equatable, Hashable {
      * `draft.images`.
      */
     public var draftImages: Bool
+    /**
+     * Whose prompt-box drafts the bridge moves; empty when it moves none.
+     */
+    public var draftAgents: [String]
     public var ownerEnroll: Bool
     public var ownerDelegation: WelcomeOwnerDelegation?
     public var deviceProof: WelcomeDeviceProof?
@@ -20240,7 +20268,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
          * `draft.images`.
-         */draftImages: Bool = false, ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
+         */draftImages: Bool = false, 
+        /**
+         * Whose prompt-box drafts the bridge moves; empty when it moves none.
+         */draftAgents: [String] = [], ownerEnroll: Bool = false, ownerDelegation: WelcomeOwnerDelegation? = nil, deviceProof: WelcomeDeviceProof? = nil, 
         /**
          * `version`, the bridge's own, for display only.
          */bridgeVersion: String? = nil, 
@@ -20320,6 +20351,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.bridgeMenuBar = bridgeMenuBar
         self.draft = draft
         self.draftImages = draftImages
+        self.draftAgents = draftAgents
         self.ownerEnroll = ownerEnroll
         self.ownerDelegation = ownerDelegation
         self.deviceProof = deviceProof
@@ -20414,6 +20446,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 bridgeMenuBar: FfiConverterBool.read(from: &buf), 
                 draft: FfiConverterBool.read(from: &buf), 
                 draftImages: FfiConverterBool.read(from: &buf), 
+                draftAgents: FfiConverterSequenceString.read(from: &buf), 
                 ownerEnroll: FfiConverterBool.read(from: &buf), 
                 ownerDelegation: FfiConverterOptionTypeWelcomeOwnerDelegation.read(from: &buf), 
                 deviceProof: FfiConverterOptionTypeWelcomeDeviceProof.read(from: &buf), 
@@ -20494,6 +20527,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.bridgeMenuBar, into: &buf)
         FfiConverterBool.write(value.draft, into: &buf)
         FfiConverterBool.write(value.draftImages, into: &buf)
+        FfiConverterSequenceString.write(value.draftAgents, into: &buf)
         FfiConverterBool.write(value.ownerEnroll, into: &buf)
         FfiConverterOptionTypeWelcomeOwnerDelegation.write(value.ownerDelegation, into: &buf)
         FfiConverterOptionTypeWelcomeDeviceProof.write(value.deviceProof, into: &buf)
@@ -57852,6 +57886,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_restore() != 1366) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_asked() != 17904) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_deltas() != 20523) {
