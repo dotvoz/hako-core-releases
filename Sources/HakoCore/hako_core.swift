@@ -35571,7 +35571,7 @@ public func FfiConverterTypeWelcomeBridgeUpdateCheck_lift(_ buf: RustBuffer) thr
 public struct WelcomeCapabilities: Equatable, Hashable {
     public var welcome: LaneWelcome
     /**
-     * Mac-level opens prefer a running herdr, then hc, then tmux.
+     * Mac-level opens prefer a running herdr, then hc, then tmux, then Rex.
      */
     public var defaultWelcome: LaneWelcome
     /**
@@ -35583,7 +35583,7 @@ public struct WelcomeCapabilities: Equatable, Hashable {
     // declare one manually.
     public init(welcome: LaneWelcome, 
         /**
-         * Mac-level opens prefer a running herdr, then hc, then tmux.
+         * Mac-level opens prefer a running herdr, then hc, then tmux, then Rex.
          */defaultWelcome: LaneWelcome, 
         /**
          * In the Mac's order; empty without the snapshot's list.
