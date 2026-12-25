@@ -43412,7 +43412,8 @@ public enum LinkRoute: Equatable, Hashable {
     )
     /**
      * A computer that isn't paired: Add Computer, its host named, and the
-     * pane the link was for once it is.
+     * pane the link was for once it is. The host is empty when the link
+     * gives an address or a dotted name, which could be anyone's.
      */
     case pair(host: String, paneId: String
     )
@@ -57193,6 +57194,20 @@ public func agentLink(link: AgentLinkParams) -> String  {
 })
 }
 /**
+ * Whether a computer calling itself `claimed` could pass for the paired one
+ * called `own`: the same name, or one that reads like it (`M5U`, `МSU`,
+ * `m-5-u`). A name proves nothing, so the app then says which is which.
+ */
+public func computerNamesAlike(claimed: String, own: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_computer_names_alike(
+        FfiConverterString.lower(claimed),
+        FfiConverterString.lower(own),uniffiCallStatus
+    )
+})
+}
+/**
  * A computer's name as a pairing record keys it: trimmed, lowercased,
  * without `.local`.
  */
@@ -59399,6 +59414,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_agent_link() != 61119) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_computer_names_alike() != 7860) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_link_host_key() != 63594) {
