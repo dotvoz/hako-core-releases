@@ -24389,6 +24389,12 @@ public struct PairUrl: Equatable, Hashable {
      * none.
      */
     public var name: String?
+    /**
+     * `k`: the print of the computer's key ([`bridge_key_print`]), to show
+     * before dialing and to hold the computer that answers to. `None` from
+     * an older bridge's link and from a manual entry.
+     */
+    public var key: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -24406,11 +24412,17 @@ public struct PairUrl: Equatable, Hashable {
          * `n`: the Mac's hostname, for the confirmation line only. The record's
          * key is the pairing welcome's `host` on every road; a manual entry has
          * none.
-         */name: String?) {
+         */name: String?, 
+        /**
+         * `k`: the print of the computer's key ([`bridge_key_print`]), to show
+         * before dialing and to hold the computer that answers to. `None` from
+         * an older bridge's link and from a manual entry.
+         */key: String? = nil) {
         self.host = host
         self.port = port
         self.code = code
         self.name = name
+        self.key = key
     }
 
     
@@ -24432,7 +24444,8 @@ public struct FfiConverterTypePairUrl: FfiConverterRustBuffer {
                 host: FfiConverterString.read(from: &buf), 
                 port: FfiConverterUInt16.read(from: &buf), 
                 code: FfiConverterString.read(from: &buf), 
-                name: FfiConverterOptionString.read(from: &buf)
+                name: FfiConverterOptionString.read(from: &buf), 
+                key: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -24441,6 +24454,7 @@ public struct FfiConverterTypePairUrl: FfiConverterRustBuffer {
         FfiConverterUInt16.write(value.port, into: &buf)
         FfiConverterString.write(value.code, into: &buf)
         FfiConverterOptionString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.key, into: &buf)
     }
 }
 
@@ -55208,6 +55222,23 @@ public func coreVersion() -> String  {
 })
 }
 /**
+ * Home's composer as a routed agent link fills it in, starting nothing
+ * until the person sends. `choices`, `catalog` and `offered` are
+ * [`resolve_agent_link`]'s: they only say whether the computer offers the
+ * agent the link names.
+ */
+public func agentLinkComposer(link: AgentLinkParams, choices: AgentLinkChoices, catalog: WelcomeTaskCatalog?, offered: [String]? = nil) -> AgentLinkCompose  {
+    return try!  FfiConverterTypeAgentLinkCompose_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_link_composer(
+        FfiConverterTypeAgentLinkParams_lower(link),
+        FfiConverterTypeAgentLinkChoices_lower(choices),
+        FfiConverterOptionTypeWelcomeTaskCatalog.lower(catalog),
+        FfiConverterOptionSequenceString.lower(offered),uniffiCallStatus
+    )
+})
+}
+/**
  * The computer refused `start` or couldn't be reached: Home's composer
  * with what was asked, on that computer, for another to take it.
  */
@@ -57335,6 +57366,30 @@ public func packedHelloCaps() -> [String]  {
 })
 }
 /**
+ * What people compare a computer's key by, as a link's `k` carries it:
+ * hex digits of the SHA-256 of its raw Ed25519 key, which `key` is in
+ * base64 (`device_proof.bridge_key`). `None` when `key` isn't one.
+ */
+public func bridgeKeyPrint(key: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_bridge_key_print(
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+})
+}
+/**
+ * A key print as it is shown, in groups of four: `3f9a 1c07 …`.
+ */
+public func bridgeKeyPrintGroups(print: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_bridge_key_print_groups(
+        FfiConverterString.lower(print),uniffiCallStatus
+    )
+})
+}
+/**
  * Six ASCII digits: a pairing window's code.
  */
 public func isPairCode(code: String) -> Bool  {
@@ -57359,15 +57414,18 @@ public func pairUrlDefaultPort() -> UInt16  {
  * The bridge's own spelling of the link (`qr.go`'s `PairURL`): `n` cut to
  * [`pair_url_name_max`] characters, each value escaped as Go's
  * `url.QueryEscape` does, so a QR an app draws is the one the CLI draws.
+ * `key` is the bridge's key off its welcome (`device_proof.bridge_key`),
+ * whose print goes in as `k`; `None` from a bridge that declares none.
  */
-public func pairUrlLink(host: String, port: UInt16, code: String, name: String) -> String  {
+public func pairUrlLink(host: String, port: UInt16, code: String, name: String, key: String? = nil) -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_pair_url_link(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(code),
-        FfiConverterString.lower(name),uniffiCallStatus
+        FfiConverterString.lower(name),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 })
 }
@@ -57400,7 +57458,8 @@ public func pairUrlNameMax() -> UInt32  {
  * The `pair` (or legacy `herd/pair`) link, scheme unexamined: the scheme is
  * each app's to check. `None` for any other path, a missing or empty
  * `h`/`p`/`c`, a version other than `1`, a port off `1...65535`, a code
- * that is not six ASCII digits, or text that is not a URL.
+ * that is not six ASCII digits, a `k` that is no key print, or text that is
+ * not a URL.
  */
 public func parsePairUrl(url: String) -> PairUrl?  {
     return try!  FfiConverterOptionTypePairUrl.lift(try! rustCall() {
@@ -58850,6 +58909,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_core_version() != 52601) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_agent_link_composer() != 43487) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_agent_link_start_failed() != 58799) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -59381,13 +59443,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_packed_hello_caps() != 33915) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_bridge_key_print() != 41318) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_bridge_key_print_groups() != 61986) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_is_pair_code() != 20013) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pair_url_default_port() != 37504) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_pair_url_link() != 53961) {
+    if (uniffi_hako_core_checksum_func_pair_url_link() != 55704) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pair_url_manual_entry() != 3476) {
@@ -59396,7 +59464,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_pair_url_name_max() != 45087) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_parse_pair_url() != 30562) {
+    if (uniffi_hako_core_checksum_func_parse_pair_url() != 58662) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_agent_name() != 56090) {
