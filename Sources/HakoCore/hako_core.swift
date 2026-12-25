@@ -24019,7 +24019,7 @@ public struct ModelChipShown: Equatable, Hashable {
      */
     public var model: String
     /**
-     * Short of room: `6.2 Sol` for `GPT-6.2-Sol`, then `Sol`.
+     * Short of room: `6.2 Sol` for `GPT-6.2 Sol`, then `Sol`.
      */
     public var modelCompact: String
     public var modelShort: String
@@ -24056,7 +24056,7 @@ public struct ModelChipShown: Equatable, Hashable {
          * `Opus 5.5`; `Model` while nothing says (`known`).
          */model: String, 
         /**
-         * Short of room: `6.2 Sol` for `GPT-6.2-Sol`, then `Sol`.
+         * Short of room: `6.2 Sol` for `GPT-6.2 Sol`, then `Sol`.
          */modelCompact: String, modelShort: String, known: Bool, 
         /**
          * The level's wire word, and as the chip says it, whole and short. None
