@@ -28823,6 +28823,11 @@ public struct QueuedMessage: Equatable, Hashable {
      * Set once the bridge has tried to send it.
      */
     public var delivery: String?
+    /**
+     * `draft` while a message that is due waits for the pane's prompt box,
+     * which somebody is writing in.
+     */
+    public var waiting: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -28832,7 +28837,11 @@ public struct QueuedMessage: Equatable, Hashable {
          */files: Count = 0, attachments: [QueuedAttachment]? = nil, 
         /**
          * Set once the bridge has tried to send it.
-         */delivery: String? = nil) {
+         */delivery: String? = nil, 
+        /**
+         * `draft` while a message that is due waits for the pane's prompt box,
+         * which somebody is writing in.
+         */waiting: String? = nil) {
         self.id = id
         self.paneId = paneId
         self.trigger = trigger
@@ -28843,6 +28852,7 @@ public struct QueuedMessage: Equatable, Hashable {
         self.files = files
         self.attachments = attachments
         self.delivery = delivery
+        self.waiting = waiting
     }
 
     
@@ -28870,7 +28880,8 @@ public struct FfiConverterTypeQueuedMessage: FfiConverterRustBuffer {
                 expiresAt: FfiConverterTypeTimestamp.read(from: &buf), 
                 files: FfiConverterTypeCount.read(from: &buf), 
                 attachments: FfiConverterOptionSequenceTypeQueuedAttachment.read(from: &buf), 
-                delivery: FfiConverterOptionString.read(from: &buf)
+                delivery: FfiConverterOptionString.read(from: &buf), 
+                waiting: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -28885,6 +28896,7 @@ public struct FfiConverterTypeQueuedMessage: FfiConverterRustBuffer {
         FfiConverterTypeCount.write(value.files, into: &buf)
         FfiConverterOptionSequenceTypeQueuedAttachment.write(value.attachments, into: &buf)
         FfiConverterOptionString.write(value.delivery, into: &buf)
+        FfiConverterOptionString.write(value.waiting, into: &buf)
     }
 }
 
