@@ -3307,6 +3307,403 @@ public func FfiConverterTypeFrameReconciler_lift(_ handle: UInt64) throws -> Fra
 
 
 /**
+ * Answers and messages that wait for their computer, on every pane.
+ */
+public protocol HeldOutboxProtocol: AnyObject, Sendable {
+    
+    /**
+     * The person has read a note.
+     */
+    func dismiss(uuid: String) 
+    
+    /**
+     * The computer is no longer paired: the messages to give back.
+     */
+    func forget(host: String)  -> [HeldMessage]
+    
+    /**
+     * Keeps an answer, `said` in a word or two ("Allow"); empty for a
+     * form's. False while another is on its way.
+     */
+    func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine])  -> Bool
+    
+    /**
+     * Keeps a decision for an approval of a joined Codex pane's app-server.
+     */
+    func holdApproval(from: HeldFrom, said: String, approval: String, decision: String)  -> Bool
+    
+    /**
+     * Keeps a message written to `agent`; `answers` where that agent takes
+     * it as the answer to its question.
+     */
+    func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?)  -> Bool
+    
+    /**
+     * What to write down after every change; empty when nothing waits.
+     */
+    func kept()  -> String
+    
+    /**
+     * Every pane with something waiting, each once.
+     */
+    func lines()  -> [HeldLine]
+    
+    /**
+     * The first of the pane's line, judged by `now`. One that can no longer
+     * go leaves the line here.
+     */
+    func next(host: String, paneId: String, now: HeldNow)  -> HeldNext
+    
+    /**
+     * The computer refused it, in its own `words`.
+     */
+    func refused(uuid: String, words: String, computer: String)  -> HeldNext
+    
+    /**
+     * What the pane's chat draws: a note, the answer, then the messages.
+     */
+    func shown(host: String, paneId: String, computer: String)  -> [HeldShown]
+    
+    /**
+     * The person took it back: true unless it is on its way.
+     */
+    func takeBack(uuid: String)  -> Bool
+    
+    /**
+     * A message taken back, for its box; none for one on its way.
+     */
+    func takeBackMessage(uuid: String)  -> HeldMessage?
+    
+    /**
+     * The computer took it. True once all of it is in, and off the line.
+     */
+    func took(uuid: String, at: Timestamp)  -> Bool
+    
+    /**
+     * About to be written to the computer: save `kept` before writing.
+     */
+    func writing(uuid: String, road: HeldRoad, at: Timestamp) 
+    
+}
+/**
+ * Answers and messages that wait for their computer, on every pane.
+ */
+open class HeldOutbox: HeldOutboxProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_heldoutbox(self.handle, $0) }
+    }
+    /**
+     * As `kept` wrote it; empty from anything else.
+     */
+public convenience init(kept: String) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_heldoutbox_new(
+        FfiConverterString.lower(kept),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_heldoutbox(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * The person has read a note.
+     */
+open func dismiss(uuid: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_dismiss(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The computer is no longer paired: the messages to give back.
+     */
+open func forget(host: String) -> [HeldMessage]  {
+    return try!  FfiConverterSequenceTypeHeldMessage.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_forget(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps an answer, `said` in a word or two ("Allow"); empty for a
+     * form's. False while another is on its way.
+     */
+open func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine]) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_hold_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHeldFrom_lower(from),
+        FfiConverterString.lower(said),
+        FfiConverterTypeHeldAsk_lower(ask),
+        FfiConverterSequenceTypeHeldAnswerLine.lower(lines),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps a decision for an approval of a joined Codex pane's app-server.
+     */
+open func holdApproval(from: HeldFrom, said: String, approval: String, decision: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_hold_approval(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHeldFrom_lower(from),
+        FfiConverterString.lower(said),
+        FfiConverterString.lower(approval),
+        FfiConverterString.lower(decision),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps a message written to `agent`; `answers` where that agent takes
+     * it as the answer to its question.
+     */
+open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_hold_message(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHeldFrom_lower(from),
+        FfiConverterString.lower(text),
+        FfiConverterSequenceTypeHeldFile.lower(files),
+        FfiConverterOptionString.lower(agent),
+        FfiConverterOptionTypeHeldAsk.lower(answers),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What to write down after every change; empty when nothing waits.
+     */
+open func kept() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_kept(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Every pane with something waiting, each once.
+     */
+open func lines() -> [HeldLine]  {
+    return try!  FfiConverterSequenceTypeHeldLine.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_lines(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The first of the pane's line, judged by `now`. One that can no longer
+     * go leaves the line here.
+     */
+open func next(host: String, paneId: String, now: HeldNow) -> HeldNext  {
+    return try!  FfiConverterTypeHeldNext_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_next(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),
+        FfiConverterString.lower(paneId),
+        FfiConverterTypeHeldNow_lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The computer refused it, in its own `words`.
+     */
+open func refused(uuid: String, words: String, computer: String) -> HeldNext  {
+    return try!  FfiConverterTypeHeldNext_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_refused(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterString.lower(words),
+        FfiConverterString.lower(computer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the pane's chat draws: a note, the answer, then the messages.
+     */
+open func shown(host: String, paneId: String, computer: String) -> [HeldShown]  {
+    return try!  FfiConverterSequenceTypeHeldShown.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_shown(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),
+        FfiConverterString.lower(paneId),
+        FfiConverterString.lower(computer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The person took it back: true unless it is on its way.
+     */
+open func takeBack(uuid: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_take_back(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A message taken back, for its box; none for one on its way.
+     */
+open func takeBackMessage(uuid: String) -> HeldMessage?  {
+    return try!  FfiConverterOptionTypeHeldMessage.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_take_back_message(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The computer took it. True once all of it is in, and off the line.
+     */
+open func took(uuid: String, at: Timestamp) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_took(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeTimestamp_lower(at),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * About to be written to the computer: save `kept` before writing.
+     */
+open func writing(uuid: String, road: HeldRoad, at: Timestamp)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_heldoutbox_writing(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(uuid),
+        FfiConverterTypeHeldRoad_lower(road),
+        FfiConverterTypeTimestamp_lower(at),uniffiCallStatus
+    )
+}
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldOutbox: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = HeldOutbox
+
+    public static func lift(_ handle: UInt64) throws -> HeldOutbox {
+        return HeldOutbox(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: HeldOutbox) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldOutbox {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: HeldOutbox, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldOutbox_lift(_ handle: UInt64) throws -> HeldOutbox {
+    return try FfiConverterTypeHeldOutbox.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldOutbox_lower(_ value: HeldOutbox) -> UInt64 {
+    return FfiConverterTypeHeldOutbox.lower(value)
+}
+
+
+
+
+
+
+/**
  * One connection's gate: what the account's shell prints before the
  * marker never reaches the terminal, and herdr's startup probe after it
  * is dropped. Fed each read's bytes, in order.
@@ -17890,6 +18287,594 @@ public func FfiConverterTypeHeadStatus_lift(_ buf: RustBuffer) throws -> HeadSta
 #endif
 @Sendable public func FfiConverterTypeHeadStatus_lower(_ value: HeadStatus) -> RustBuffer {
     return FfiConverterTypeHeadStatus.lower(value)
+}
+
+
+/**
+ * One `answer` line: a question has one, a form one a changed tab.
+ */
+public struct HeldAnswerLine: Equatable, Hashable {
+    public var uuid: String
+    public var tab: Count?
+    public var options: [Count]
+    public var text: String?
+    public var tickOnly: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, tab: Count? = nil, options: [Count] = [], text: String? = nil, tickOnly: Bool = false) {
+        self.uuid = uuid
+        self.tab = tab
+        self.options = options
+        self.text = text
+        self.tickOnly = tickOnly
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldAnswerLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldAnswerLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldAnswerLine {
+        return
+            try HeldAnswerLine(
+                uuid: FfiConverterString.read(from: &buf), 
+                tab: FfiConverterOptionTypeCount.read(from: &buf), 
+                options: FfiConverterSequenceTypeCount.read(from: &buf), 
+                text: FfiConverterOptionString.read(from: &buf), 
+                tickOnly: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldAnswerLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterOptionTypeCount.write(value.tab, into: &buf)
+        FfiConverterSequenceTypeCount.write(value.options, into: &buf)
+        FfiConverterOptionString.write(value.text, into: &buf)
+        FfiConverterBool.write(value.tickOnly, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldAnswerLine_lift(_ buf: RustBuffer) throws -> HeldAnswerLine {
+    return try FfiConverterTypeHeldAnswerLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldAnswerLine_lower(_ value: HeldAnswerLine) -> RustBuffer {
+    return FfiConverterTypeHeldAnswerLine.lower(value)
+}
+
+
+/**
+ * One asking of one question: its digest, its form's id, when its pane came
+ * to be blocked (`MacPane.status_since`) and its occurrence's id.
+ */
+public struct HeldAsk: Equatable, Hashable {
+    public var digest: String
+    public var form: String?
+    public var since: Timestamp?
+    public var occurrence: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(digest: String, form: String? = nil, since: Timestamp? = nil, occurrence: String? = nil) {
+        self.digest = digest
+        self.form = form
+        self.since = since
+        self.occurrence = occurrence
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldAsk: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldAsk: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldAsk {
+        return
+            try HeldAsk(
+                digest: FfiConverterString.read(from: &buf), 
+                form: FfiConverterOptionString.read(from: &buf), 
+                since: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                occurrence: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldAsk, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.digest, into: &buf)
+        FfiConverterOptionString.write(value.form, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.since, into: &buf)
+        FfiConverterOptionString.write(value.occurrence, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldAsk_lift(_ buf: RustBuffer) throws -> HeldAsk {
+    return try FfiConverterTypeHeldAsk.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldAsk_lower(_ value: HeldAsk) -> RustBuffer {
+    return FfiConverterTypeHeldAsk.lower(value)
+}
+
+
+/**
+ * A file already on the computer, by its token.
+ */
+public struct HeldFile: Equatable, Hashable {
+    public var name: String
+    public var token: String
+    public var paste: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, token: String, paste: String) {
+        self.name = name
+        self.token = token
+        self.paste = paste
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldFile {
+        return
+            try HeldFile(
+                name: FfiConverterString.read(from: &buf), 
+                token: FfiConverterString.read(from: &buf), 
+                paste: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.token, into: &buf)
+        FfiConverterString.write(value.paste, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldFile_lift(_ buf: RustBuffer) throws -> HeldFile {
+    return try FfiConverterTypeHeldFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldFile_lower(_ value: HeldFile) -> RustBuffer {
+    return FfiConverterTypeHeldFile.lower(value)
+}
+
+
+/**
+ * Whose it is and when the person gave it.
+ */
+public struct HeldFrom: Equatable, Hashable {
+    public var uuid: String
+    public var host: String
+    public var paneId: String
+    public var at: Timestamp
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, host: String, paneId: String, at: Timestamp) {
+        self.uuid = uuid
+        self.host = host
+        self.paneId = paneId
+        self.at = at
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldFrom: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldFrom: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldFrom {
+        return
+            try HeldFrom(
+                uuid: FfiConverterString.read(from: &buf), 
+                host: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                at: FfiConverterTypeTimestamp.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldFrom, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterTypeTimestamp.write(value.at, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldFrom_lift(_ buf: RustBuffer) throws -> HeldFrom {
+    return try FfiConverterTypeHeldFrom.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldFrom_lower(_ value: HeldFrom) -> RustBuffer {
+    return FfiConverterTypeHeldFrom.lower(value)
+}
+
+
+public struct HeldLine: Equatable, Hashable {
+    public var host: String
+    public var paneId: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, paneId: String) {
+        self.host = host
+        self.paneId = paneId
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldLine {
+        return
+            try HeldLine(
+                host: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldLine_lift(_ buf: RustBuffer) throws -> HeldLine {
+    return try FfiConverterTypeHeldLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldLine_lower(_ value: HeldLine) -> RustBuffer {
+    return FfiConverterTypeHeldLine.lower(value)
+}
+
+
+/**
+ * A message, for its pane's message box to have back.
+ */
+public struct HeldMessage: Equatable, Hashable {
+    public var uuid: String
+    public var host: String
+    public var paneId: String
+    public var text: String
+    public var files: [HeldFile]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, host: String, paneId: String, text: String, files: [HeldFile]) {
+        self.uuid = uuid
+        self.host = host
+        self.paneId = paneId
+        self.text = text
+        self.files = files
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldMessage {
+        return
+            try HeldMessage(
+                uuid: FfiConverterString.read(from: &buf), 
+                host: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                files: FfiConverterSequenceTypeHeldFile.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterSequenceTypeHeldFile.write(value.files, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldMessage_lift(_ buf: RustBuffer) throws -> HeldMessage {
+    return try FfiConverterTypeHeldMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldMessage_lower(_ value: HeldMessage) -> RustBuffer {
+    return FfiConverterTypeHeldMessage.lower(value)
+}
+
+
+/**
+ * A pane and its computer now.
+ */
+public struct HeldNow: Equatable, Hashable {
+    public var at: Timestamp
+    /**
+     * The computer's lane is up, it has restated its panes since it came
+     * up, and the pane's multiplexer answers.
+     */
+    public var live: Bool
+    /**
+     * The pane as it states it; none when it lists no such pane.
+     */
+    public var pane: MacPane?
+    /**
+     * The pane's welcome takes a message for when the agent is done.
+     */
+    public var queues: Bool
+    /**
+     * The computer as the sidebar names it.
+     */
+    public var computer: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(at: Timestamp, 
+        /**
+         * The computer's lane is up, it has restated its panes since it came
+         * up, and the pane's multiplexer answers.
+         */live: Bool, 
+        /**
+         * The pane as it states it; none when it lists no such pane.
+         */pane: MacPane?, 
+        /**
+         * The pane's welcome takes a message for when the agent is done.
+         */queues: Bool, 
+        /**
+         * The computer as the sidebar names it.
+         */computer: String) {
+        self.at = at
+        self.live = live
+        self.pane = pane
+        self.queues = queues
+        self.computer = computer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldNow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldNow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldNow {
+        return
+            try HeldNow(
+                at: FfiConverterTypeTimestamp.read(from: &buf), 
+                live: FfiConverterBool.read(from: &buf), 
+                pane: FfiConverterOptionTypeMacPane.read(from: &buf), 
+                queues: FfiConverterBool.read(from: &buf), 
+                computer: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldNow, into buf: inout [UInt8]) {
+        FfiConverterTypeTimestamp.write(value.at, into: &buf)
+        FfiConverterBool.write(value.live, into: &buf)
+        FfiConverterOptionTypeMacPane.write(value.pane, into: &buf)
+        FfiConverterBool.write(value.queues, into: &buf)
+        FfiConverterString.write(value.computer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldNow_lift(_ buf: RustBuffer) throws -> HeldNow {
+    return try FfiConverterTypeHeldNow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldNow_lower(_ value: HeldNow) -> RustBuffer {
+    return FfiConverterTypeHeldNow.lower(value)
+}
+
+
+/**
+ * One thing the chat draws for a pane.
+ */
+public struct HeldShown: Equatable, Hashable {
+    public var uuid: String
+    public var kind: HeldShownKind
+    /**
+     * What stands out at the line's start: "Allow".
+     */
+    public var lead: String
+    /**
+     * The rest of the line, with its leading space; a message's line under
+     * its bubble.
+     */
+    public var words: String
+    /**
+     * A message's text.
+     */
+    public var text: String
+    /**
+     * How many files go with it.
+     */
+    public var files: Count
+    /**
+     * It is on its way: too late to take back.
+     */
+    public var going: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, kind: HeldShownKind, 
+        /**
+         * What stands out at the line's start: "Allow".
+         */lead: String, 
+        /**
+         * The rest of the line, with its leading space; a message's line under
+         * its bubble.
+         */words: String, 
+        /**
+         * A message's text.
+         */text: String, 
+        /**
+         * How many files go with it.
+         */files: Count, 
+        /**
+         * It is on its way: too late to take back.
+         */going: Bool) {
+        self.uuid = uuid
+        self.kind = kind
+        self.lead = lead
+        self.words = words
+        self.text = text
+        self.files = files
+        self.going = going
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldShown: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldShown: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldShown {
+        return
+            try HeldShown(
+                uuid: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeHeldShownKind.read(from: &buf), 
+                lead: FfiConverterString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                files: FfiConverterTypeCount.read(from: &buf), 
+                going: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldShown, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterTypeHeldShownKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.lead, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterTypeCount.write(value.files, into: &buf)
+        FfiConverterBool.write(value.going, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldShown_lift(_ buf: RustBuffer) throws -> HeldShown {
+    return try FfiConverterTypeHeldShown.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldShown_lower(_ value: HeldShown) -> RustBuffer {
+    return FfiConverterTypeHeldShown.lower(value)
 }
 
 
@@ -41822,6 +42807,285 @@ public func FfiConverterTypeGlyphChoice_lift(_ buf: RustBuffer) throws -> GlyphC
 
 
 /**
+ * What to do for a pane's line now.
+ */
+
+public enum HeldNext: Equatable, Hashable {
+    
+    /**
+     * Nothing waits.
+     */
+    case idle
+    /**
+     * Not yet: ask again when the computer says something, or in a moment.
+     */
+    case wait
+    /**
+     * By its `digest`, or a form's line by its `form` and tab.
+     */
+    case answer(uuid: String, digest: String?, form: String?, line: HeldAnswerLine
+    )
+    case approve(uuid: String, approval: String, decision: String
+    )
+    case message(uuid: String, road: HeldRoad, text: String, files: [HeldFile]
+    )
+    /**
+     * The head left the line unsent. An answer left a note; a message's
+     * words are given back, with `reason`.
+     */
+    case dropped(back: HeldMessage?, reason: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HeldNext: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldNext: FfiConverterRustBuffer {
+    typealias SwiftType = HeldNext
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldNext {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .idle
+        
+        case 2: return .wait
+        
+        case 3: return .answer(uuid: try FfiConverterString.read(from: &buf), digest: try FfiConverterOptionString.read(from: &buf), form: try FfiConverterOptionString.read(from: &buf), line: try FfiConverterTypeHeldAnswerLine.read(from: &buf)
+        )
+        
+        case 4: return .approve(uuid: try FfiConverterString.read(from: &buf), approval: try FfiConverterString.read(from: &buf), decision: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 5: return .message(uuid: try FfiConverterString.read(from: &buf), road: try FfiConverterTypeHeldRoad.read(from: &buf), text: try FfiConverterString.read(from: &buf), files: try FfiConverterSequenceTypeHeldFile.read(from: &buf)
+        )
+        
+        case 6: return .dropped(back: try FfiConverterOptionTypeHeldMessage.read(from: &buf), reason: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HeldNext, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .idle:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .wait:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .answer(uuid,digest,form,line):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(uuid, into: &buf)
+            FfiConverterOptionString.write(digest, into: &buf)
+            FfiConverterOptionString.write(form, into: &buf)
+            FfiConverterTypeHeldAnswerLine.write(line, into: &buf)
+            
+        
+        case let .approve(uuid,approval,decision):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(uuid, into: &buf)
+            FfiConverterString.write(approval, into: &buf)
+            FfiConverterString.write(decision, into: &buf)
+            
+        
+        case let .message(uuid,road,text,files):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(uuid, into: &buf)
+            FfiConverterTypeHeldRoad.write(road, into: &buf)
+            FfiConverterString.write(text, into: &buf)
+            FfiConverterSequenceTypeHeldFile.write(files, into: &buf)
+            
+        
+        case let .dropped(back,reason):
+            writeInt(&buf, Int32(6))
+            FfiConverterOptionTypeHeldMessage.write(back, into: &buf)
+            FfiConverterString.write(reason, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldNext_lift(_ buf: RustBuffer) throws -> HeldNext {
+    return try FfiConverterTypeHeldNext.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldNext_lower(_ value: HeldNext) -> RustBuffer {
+    return FfiConverterTypeHeldNext.lower(value)
+}
+
+
+
+/**
+ * The verb a message goes out by.
+ */
+
+public enum HeldRoad: Equatable, Hashable {
+    
+    case send
+    /**
+     * Into the computer's queue, to go in once the agent is done.
+     */
+    case queue
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HeldRoad: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldRoad: FfiConverterRustBuffer {
+    typealias SwiftType = HeldRoad
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldRoad {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .send
+        
+        case 2: return .queue
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HeldRoad, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .send:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .queue:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldRoad_lift(_ buf: RustBuffer) throws -> HeldRoad {
+    return try FfiConverterTypeHeldRoad.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldRoad_lower(_ value: HeldRoad) -> RustBuffer {
+    return FfiConverterTypeHeldRoad.lower(value)
+}
+
+
+
+
+public enum HeldShownKind: Equatable, Hashable {
+    
+    case answer
+    case message
+    /**
+     * Why an answer wasn't sent.
+     */
+    case note
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension HeldShownKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldShownKind: FfiConverterRustBuffer {
+    typealias SwiftType = HeldShownKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldShownKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .answer
+        
+        case 2: return .message
+        
+        case 3: return .note
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: HeldShownKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .answer:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .message:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .note:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldShownKind_lift(_ buf: RustBuffer) throws -> HeldShownKind {
+    return try FfiConverterTypeHeldShownKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldShownKind_lower(_ value: HeldShownKind) -> RustBuffer {
+    return FfiConverterTypeHeldShownKind.lower(value)
+}
+
+
+
+/**
  * What a client writes to herdr.
  */
 
@@ -49451,6 +50715,54 @@ fileprivate struct FfiConverterOptionTypeHeadFix: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHeldAsk: FfiConverterRustBuffer {
+    typealias SwiftType = HeldAsk?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHeldAsk.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHeldAsk.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHeldMessage: FfiConverterRustBuffer {
+    typealias SwiftType = HeldMessage?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHeldMessage.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHeldMessage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHerdGraphicsAsset: FfiConverterRustBuffer {
     typealias SwiftType = HerdGraphicsAsset?
 
@@ -49827,6 +51139,30 @@ fileprivate struct FfiConverterOptionTypeLaterMark: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLaterMark.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeMacPane: FfiConverterRustBuffer {
+    typealias SwiftType = MacPane?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeMacPane.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeMacPane.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -53690,6 +55026,131 @@ fileprivate struct FfiConverterSequenceTypeHeadStatus: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHeadStatus.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeldAnswerLine: FfiConverterRustBuffer {
+    typealias SwiftType = [HeldAnswerLine]
+
+    public static func write(_ value: [HeldAnswerLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeldAnswerLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HeldAnswerLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HeldAnswerLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeldAnswerLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeldFile: FfiConverterRustBuffer {
+    typealias SwiftType = [HeldFile]
+
+    public static func write(_ value: [HeldFile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeldFile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HeldFile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HeldFile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeldFile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeldLine: FfiConverterRustBuffer {
+    typealias SwiftType = [HeldLine]
+
+    public static func write(_ value: [HeldLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeldLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HeldLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HeldLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeldLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeldMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [HeldMessage]
+
+    public static func write(_ value: [HeldMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeldMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HeldMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HeldMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeldMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeldShown: FfiConverterRustBuffer {
+    typealias SwiftType = [HeldShown]
+
+    public static func write(_ value: [HeldShown], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeldShown.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HeldShown] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HeldShown]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeldShown.read(from: &buf))
         }
         return seq
     }
@@ -61583,6 +63044,48 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_framereconciler_state() != 48916) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_heldoutbox_dismiss() != 22705) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_forget() != 24817) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_answer() != 41435) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_approval() != 11642) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_message() != 4984) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_kept() != 9284) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_lines() != 7263) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_next() != 57808) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_refused() != 39861) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_shown() != 48667) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_take_back() != 20945) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_take_back_message() != 36468) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_took() != 27238) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_heldoutbox_writing() != 13035) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_hostchattrack_body() != 9965) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -62121,6 +63624,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_framereconciler_new() != 41871) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_heldoutbox_new() != 45436) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_hostattachgate_new() != 6626) {
