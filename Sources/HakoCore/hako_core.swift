@@ -22523,6 +22523,10 @@ public struct LaneWelcome: Equatable, Hashable {
     public var prompts: Bool
     public var pastedImage: Bool
     public var sessionStats: Bool
+    /**
+     * The bridge follows the shell a chat's command runs in.
+     */
+    public var commandFollow: Bool
     public var bridgeUpdate: Bool
     public var bridgeUpdateCheck: WelcomeBridgeUpdateCheck?
     public var bridgeMenuBar: Bool
@@ -22640,7 +22644,10 @@ public struct LaneWelcome: Equatable, Hashable {
          * `switch`: for each agent, what of a running session `set_model`
          * changes (`model`, `effort`); none from a bridge without it, and none
          * for a pane whose backend can't.
-         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
+         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
+        /**
+         * The bridge follows the shell a chat's command runs in.
+         */commandFollow: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
          * `draft.images`.
          */draftImages: Bool = false, 
@@ -22726,6 +22733,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.prompts = prompts
         self.pastedImage = pastedImage
         self.sessionStats = sessionStats
+        self.commandFollow = commandFollow
         self.bridgeUpdate = bridgeUpdate
         self.bridgeUpdateCheck = bridgeUpdateCheck
         self.bridgeMenuBar = bridgeMenuBar
@@ -22824,6 +22832,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 prompts: FfiConverterBool.read(from: &buf), 
                 pastedImage: FfiConverterBool.read(from: &buf), 
                 sessionStats: FfiConverterBool.read(from: &buf), 
+                commandFollow: FfiConverterBool.read(from: &buf), 
                 bridgeUpdate: FfiConverterBool.read(from: &buf), 
                 bridgeUpdateCheck: FfiConverterOptionTypeWelcomeBridgeUpdateCheck.read(from: &buf), 
                 bridgeMenuBar: FfiConverterBool.read(from: &buf), 
@@ -22908,6 +22917,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.prompts, into: &buf)
         FfiConverterBool.write(value.pastedImage, into: &buf)
         FfiConverterBool.write(value.sessionStats, into: &buf)
+        FfiConverterBool.write(value.commandFollow, into: &buf)
         FfiConverterBool.write(value.bridgeUpdate, into: &buf)
         FfiConverterOptionTypeWelcomeBridgeUpdateCheck.write(value.bridgeUpdateCheck, into: &buf)
         FfiConverterBool.write(value.bridgeMenuBar, into: &buf)
@@ -23461,6 +23471,7 @@ public struct MacPane: Equatable, Hashable {
         var foreground: String?
         var foregroundModel: String?
         var atPrompt: Bool
+        var waiting: String?
         var control: PaneControl?
         var projects: [PaneProject]
         var later: LaterMark?
@@ -23475,7 +23486,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -23505,6 +23516,7 @@ public struct MacPane: Equatable, Hashable {
             self.foreground = foreground
             self.foregroundModel = foregroundModel
             self.atPrompt = atPrompt
+            self.waiting = waiting
             self.control = control
             self.projects = projects
             self.later = later
@@ -23521,7 +23533,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -23771,6 +23783,17 @@ public struct MacPane: Equatable, Hashable {
         }
     }
     /**
+     * What the command a device follows here waits for a person to type:
+     * `question`, `password` or `choice` (`command_waiting_words`).
+     */
+    public var waiting: String? {
+        get { storage.waiting }
+        set {
+            ensureUnique()
+            storage.waiting = newValue
+        }
+    }
+    /**
      * Its Codex app-server, while the computer has joined it: the turn it
      * runs and the approvals it waits on.
      */
@@ -23934,6 +23957,10 @@ public struct MacPane: Equatable, Hashable {
          * Its shell sits at its prompt.
          */atPrompt: Bool = false, 
         /**
+         * What the command a device follows here waits for a person to type:
+         * `question`, `password` or `choice` (`command_waiting_words`).
+         */waiting: String? = nil, 
+        /**
          * Its Codex app-server, while the computer has joined it: the turn it
          * runs and the approvals it waits on.
          */control: PaneControl? = nil, 
@@ -23968,7 +23995,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -24002,6 +24029,7 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.foreground == rhs.storage.foreground
             && lhs.storage.foregroundModel == rhs.storage.foregroundModel
             && lhs.storage.atPrompt == rhs.storage.atPrompt
+            && lhs.storage.waiting == rhs.storage.waiting
             && lhs.storage.control == rhs.storage.control
             && lhs.storage.projects == rhs.storage.projects
             && lhs.storage.later == rhs.storage.later
@@ -24047,6 +24075,7 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.foreground)
         hasher.combine(storage.foregroundModel)
         hasher.combine(storage.atPrompt)
+        hasher.combine(storage.waiting)
         hasher.combine(storage.control)
         hasher.combine(storage.projects)
         hasher.combine(storage.later)
@@ -24103,6 +24132,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 foreground: FfiConverterOptionString.read(from: &buf), 
                 foregroundModel: FfiConverterOptionString.read(from: &buf), 
                 atPrompt: FfiConverterBool.read(from: &buf), 
+                waiting: FfiConverterOptionString.read(from: &buf), 
                 control: FfiConverterOptionTypePaneControl.read(from: &buf), 
                 projects: FfiConverterSequenceTypePaneProject.read(from: &buf), 
                 later: FfiConverterOptionTypeLaterMark.read(from: &buf), 
@@ -24149,6 +24179,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.foreground, into: &buf)
         FfiConverterOptionString.write(value.foregroundModel, into: &buf)
         FfiConverterBool.write(value.atPrompt, into: &buf)
+        FfiConverterOptionString.write(value.waiting, into: &buf)
         FfiConverterOptionTypePaneControl.write(value.control, into: &buf)
         FfiConverterSequenceTypePaneProject.write(value.projects, into: &buf)
         FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
@@ -61420,6 +61451,18 @@ public func agentUsageRefreshed(usage: AgentUsage) -> AgentUsage  {
 })
 }
 /**
+ * What a shell's chip and title say while its command waits
+ * (`MacPane.waiting`).
+ */
+public func commandWaitingWords(waiting: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_command_waiting_words(
+        FfiConverterString.lower(waiting),uniffiCallStatus
+    )
+})
+}
+/**
  * A snapshot line (`{"snapshot":{…}}`) as its computer's sidebar, read by
  * what the lane's welcome states: a block, target or field it doesn't
  * carry is left out (`unread` sets `read_state_known`, `host_stats`,
@@ -62804,6 +62847,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_agent_usage_refreshed() != 33564) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_command_waiting_words() != 13224) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_mac_sidebar() != 63158) {
