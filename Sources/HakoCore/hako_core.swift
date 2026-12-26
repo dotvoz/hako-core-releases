@@ -9880,6 +9880,237 @@ public func FfiConverterTypeAgentUsage_lift(_ buf: RustBuffer) throws -> AgentUs
 
 
 /**
+ * The hours and the number of archives a computer closes by until someone
+ * chooses.
+ */
+public struct ArchiveDefaults: Equatable, Hashable {
+    public var hours: Count
+    public var keep: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(hours: Count, keep: Count) {
+        self.hours = hours
+        self.keep = keep
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ArchiveDefaults: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeArchiveDefaults: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ArchiveDefaults {
+        return
+            try ArchiveDefaults(
+                hours: FfiConverterTypeCount.read(from: &buf), 
+                keep: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ArchiveDefaults, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.hours, into: &buf)
+        FfiConverterTypeCount.write(value.keep, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeArchiveDefaults_lift(_ buf: RustBuffer) throws -> ArchiveDefaults {
+    return try FfiConverterTypeArchiveDefaults.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeArchiveDefaults_lower(_ value: ArchiveDefaults) -> RustBuffer {
+    return FfiConverterTypeArchiveDefaults.lower(value)
+}
+
+
+/**
+ * What this device wants kept open on a computer.
+ */
+public struct ArchiveHold: Equatable, Hashable {
+    public var panes: [String]
+    public var workspaces: [String]
+    public var roots: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(panes: [String], workspaces: [String], roots: [String]) {
+        self.panes = panes
+        self.workspaces = workspaces
+        self.roots = roots
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ArchiveHold: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeArchiveHold: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ArchiveHold {
+        return
+            try ArchiveHold(
+                panes: FfiConverterSequenceString.read(from: &buf), 
+                workspaces: FfiConverterSequenceString.read(from: &buf), 
+                roots: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ArchiveHold, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.panes, into: &buf)
+        FfiConverterSequenceString.write(value.workspaces, into: &buf)
+        FfiConverterSequenceString.write(value.roots, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeArchiveHold_lift(_ buf: RustBuffer) throws -> ArchiveHold {
+    return try FfiConverterTypeArchiveHold.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeArchiveHold_lower(_ value: ArchiveHold) -> RustBuffer {
+    return FfiConverterTypeArchiveHold.lower(value)
+}
+
+
+/**
+ * Many archived agents about to close for the first time: how many, and when
+ * closing starts, unix seconds.
+ */
+public struct ArchiveNotice: Equatable, Hashable {
+    public var count: Count
+    public var from: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(count: Count, from: Int64) {
+        self.count = count
+        self.from = from
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ArchiveNotice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeArchiveNotice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ArchiveNotice {
+        return
+            try ArchiveNotice(
+                count: FfiConverterTypeCount.read(from: &buf), 
+                from: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ArchiveNotice, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.count, into: &buf)
+        FfiConverterInt64.write(value.from, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeArchiveNotice_lift(_ buf: RustBuffer) throws -> ArchiveNotice {
+    return try FfiConverterTypeArchiveNotice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeArchiveNotice_lower(_ value: ArchiveNotice) -> RustBuffer {
+    return FfiConverterTypeArchiveNotice.lower(value)
+}
+
+
+public struct ArchiveNoticeWords: Equatable, Hashable {
+    public var title: String
+    public var message: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, message: String) {
+        self.title = title
+        self.message = message
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ArchiveNoticeWords: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeArchiveNoticeWords: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ArchiveNoticeWords {
+        return
+            try ArchiveNoticeWords(
+                title: FfiConverterString.read(from: &buf), 
+                message: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ArchiveNoticeWords, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.message, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeArchiveNoticeWords_lift(_ buf: RustBuffer) throws -> ArchiveNoticeWords {
+    return try FfiConverterTypeArchiveNoticeWords.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeArchiveNoticeWords_lower(_ value: ArchiveNoticeWords) -> RustBuffer {
+    return FfiConverterTypeArchiveNoticeWords.lower(value)
+}
+
+
+/**
  * What the Archives are made by, besides the rows.
  */
 public struct ArchiveOptions: Equatable, Hashable {
@@ -22587,6 +22818,11 @@ public struct MacSidebar: Equatable, Hashable {
     public var hostStats: HostStats?
     public var archiveRetentionHours: Count?
     /**
+     * How many archived agents it keeps, 0 for no limit.
+     */
+    public var archiveKeep: Count?
+    public var archiveNotice: ArchiveNotice?
+    /**
      * Its pseudo-terminals, only while their limit is near.
      */
     public var terminals: Terminals?
@@ -22655,6 +22891,9 @@ public struct MacSidebar: Equatable, Hashable {
          * The snapshot carries its queue at all.
          */queueKnown: Bool = false, machineModel: String? = nil, machineChip: String? = nil, usage: [AgentUsage] = [], herdr: HerdrInfo? = nil, herdrStatus: String? = nil, hostStats: HostStats? = nil, archiveRetentionHours: Count? = nil, 
         /**
+         * How many archived agents it keeps, 0 for no limit.
+         */archiveKeep: Count? = nil, archiveNotice: ArchiveNotice? = nil, 
+        /**
          * Its pseudo-terminals, only while their limit is near.
          */terminals: Terminals? = nil, 
         /**
@@ -22711,6 +22950,8 @@ public struct MacSidebar: Equatable, Hashable {
         self.herdrStatus = herdrStatus
         self.hostStats = hostStats
         self.archiveRetentionHours = archiveRetentionHours
+        self.archiveKeep = archiveKeep
+        self.archiveNotice = archiveNotice
         self.terminals = terminals
         self.readStateKnown = readStateKnown
         self.moves = moves
@@ -22761,6 +23002,8 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
                 herdrStatus: FfiConverterOptionString.read(from: &buf), 
                 hostStats: FfiConverterOptionTypeHostStats.read(from: &buf), 
                 archiveRetentionHours: FfiConverterOptionTypeCount.read(from: &buf), 
+                archiveKeep: FfiConverterOptionTypeCount.read(from: &buf), 
+                archiveNotice: FfiConverterOptionTypeArchiveNotice.read(from: &buf), 
                 terminals: FfiConverterOptionTypeTerminals.read(from: &buf), 
                 readStateKnown: FfiConverterBool.read(from: &buf), 
                 moves: FfiConverterSequenceTypePaneMove.read(from: &buf), 
@@ -22797,6 +23040,8 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.herdrStatus, into: &buf)
         FfiConverterOptionTypeHostStats.write(value.hostStats, into: &buf)
         FfiConverterOptionTypeCount.write(value.archiveRetentionHours, into: &buf)
+        FfiConverterOptionTypeCount.write(value.archiveKeep, into: &buf)
+        FfiConverterOptionTypeArchiveNotice.write(value.archiveNotice, into: &buf)
         FfiConverterOptionTypeTerminals.write(value.terminals, into: &buf)
         FfiConverterBool.write(value.readStateKnown, into: &buf)
         FfiConverterSequenceTypePaneMove.write(value.moves, into: &buf)
@@ -24557,6 +24802,77 @@ public func FfiConverterTypeNoticeFace_lift(_ buf: RustBuffer) throws -> NoticeF
 #endif
 @Sendable public func FfiConverterTypeNoticeFace_lower(_ value: NoticeFace) -> RustBuffer {
     return FfiConverterTypeNoticeFace.lower(value)
+}
+
+
+/**
+ * A computer with a notice to show, and what it closes by.
+ */
+public struct NoticedComputer: Equatable, Hashable {
+    public var name: String
+    public var notice: ArchiveNotice
+    public var hours: Count
+    /**
+     * 0 for no limit.
+     */
+    public var keep: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, notice: ArchiveNotice, hours: Count, 
+        /**
+         * 0 for no limit.
+         */keep: Count) {
+        self.name = name
+        self.notice = notice
+        self.hours = hours
+        self.keep = keep
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoticedComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoticedComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoticedComputer {
+        return
+            try NoticedComputer(
+                name: FfiConverterString.read(from: &buf), 
+                notice: FfiConverterTypeArchiveNotice.read(from: &buf), 
+                hours: FfiConverterTypeCount.read(from: &buf), 
+                keep: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoticedComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeArchiveNotice.write(value.notice, into: &buf)
+        FfiConverterTypeCount.write(value.hours, into: &buf)
+        FfiConverterTypeCount.write(value.keep, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoticedComputer_lift(_ buf: RustBuffer) throws -> NoticedComputer {
+    return try FfiConverterTypeNoticedComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeNoticedComputer_lower(_ value: NoticedComputer) -> RustBuffer {
+    return FfiConverterTypeNoticedComputer.lower(value)
 }
 
 
@@ -47808,6 +48124,54 @@ fileprivate struct FfiConverterOptionTypeAgentSession: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeArchiveNotice: FfiConverterRustBuffer {
+    typealias SwiftType = ArchiveNotice?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeArchiveNotice.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeArchiveNotice.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeArchiveNoticeWords: FfiConverterRustBuffer {
+    typealias SwiftType = ArchiveNoticeWords?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeArchiveNoticeWords.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeArchiveNoticeWords.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeBridgeMachine: FfiConverterRustBuffer {
     typealias SwiftType = BridgeMachine?
 
@@ -53324,6 +53688,31 @@ fileprivate struct FfiConverterSequenceTypeNamedPane: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeNoticedComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [NoticedComputer]
+
+    public static func write(_ value: [NoticedComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNoticedComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NoticedComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NoticedComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNoticedComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOfferChoice: FfiConverterRustBuffer {
     typealias SwiftType = [OfferChoice]
 
@@ -58160,6 +58549,41 @@ public func readSessionUsage(body: String) -> SessionUsage?  {
     )
 })
 }
+public func archiveDefaults() -> ArchiveDefaults  {
+    return try!  FfiConverterTypeArchiveDefaults_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_archive_defaults(uniffiCallStatus
+    )
+})
+}
+/**
+ * The hold for `host`: `drafted` is its panes with an unsent message here,
+ * `pinned` this person's project pins.
+ */
+public func archiveHold(sidebar: PairedSidebar, rows: [SidebarRow], host: String, pinned: [String], drafted: [String]) -> ArchiveHold  {
+    return try!  FfiConverterTypeArchiveHold_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_archive_hold(
+        FfiConverterTypePairedSidebar_lower(sidebar),
+        FfiConverterSequenceTypeSidebarRow.lower(rows),
+        FfiConverterString.lower(host),
+        FfiConverterSequenceString.lower(pinned),
+        FfiConverterSequenceString.lower(drafted),uniffiCallStatus
+    )
+})
+}
+/**
+ * The notice's words, one for every computer that has it; none with none.
+ */
+public func archiveNoticeWords(computers: [NoticedComputer], now: Timestamp) -> ArchiveNoticeWords?  {
+    return try!  FfiConverterOptionTypeArchiveNoticeWords.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_archive_notice_words(
+        FfiConverterSequenceTypeNoticedComputer.lower(computers),
+        FfiConverterTypeTimestamp_lower(now),uniffiCallStatus
+    )
+})
+}
 /**
  * The part of an agent's terminal title that names its task, or none when
  * none of it does.
@@ -60049,6 +60473,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_read_session_usage() != 62542) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_archive_defaults() != 55451) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_archive_hold() != 34719) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_archive_notice_words() != 44642) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_agent_title() != 34905) {
