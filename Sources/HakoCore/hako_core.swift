@@ -24561,6 +24561,79 @@ public func FfiConverterTypeNoticeFace_lift(_ buf: RustBuffer) throws -> NoticeF
 
 
 /**
+ * One of the things an offered command can be run with.
+ */
+public struct OfferChoice: Equatable, Hashable {
+    /**
+     * What a `run` names it by.
+     */
+    public var id: String
+    public var title: String
+    /**
+     * A line on what it does.
+     */
+    public var words: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What a `run` names it by.
+         */id: String, title: String, 
+        /**
+         * A line on what it does.
+         */words: String?) {
+        self.id = id
+        self.title = title
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OfferChoice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOfferChoice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OfferChoice {
+        return
+            try OfferChoice(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                words: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OfferChoice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOfferChoice_lift(_ buf: RustBuffer) throws -> OfferChoice {
+    return try FfiConverterTypeOfferChoice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeOfferChoice_lower(_ value: OfferChoice) -> RustBuffer {
+    return FfiConverterTypeOfferChoice.lower(value)
+}
+
+
+/**
  * Where to pair: the scan road and the manual road leave the same record.
  */
 public struct PairUrl: Equatable, Hashable {
@@ -25003,6 +25076,19 @@ public struct PaneCommand: Equatable, Hashable {
      * The menu item's accessibility identifier.
      */
     public var identifier: String
+    /**
+     * Its extension offered it on this pane: a `run` says `offered`.
+     */
+    public var offered: Bool
+    /**
+     * Only for the panes it is offered on, which a pane's own list has
+     * already kept to.
+     */
+    public var offeredOnly: Bool
+    /**
+     * What the person picks one of first; a `run` names it as `choice`.
+     */
+    public var choices: [OfferChoice]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -25015,7 +25101,17 @@ public struct PaneCommand: Equatable, Hashable {
          */id: String, 
         /**
          * The menu item's accessibility identifier.
-         */identifier: String) {
+         */identifier: String, 
+        /**
+         * Its extension offered it on this pane: a `run` says `offered`.
+         */offered: Bool = false, 
+        /**
+         * Only for the panes it is offered on, which a pane's own list has
+         * already kept to.
+         */offeredOnly: Bool = false, 
+        /**
+         * What the person picks one of first; a `run` names it as `choice`.
+         */choices: [OfferChoice] = []) {
         self.extensionId = extensionId
         self.extensionName = extensionName
         self.actionId = actionId
@@ -25023,6 +25119,9 @@ public struct PaneCommand: Equatable, Hashable {
         self.confirm = confirm
         self.id = id
         self.identifier = identifier
+        self.offered = offered
+        self.offeredOnly = offeredOnly
+        self.choices = choices
     }
 
     
@@ -25047,7 +25146,10 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
                 title: FfiConverterString.read(from: &buf), 
                 confirm: FfiConverterOptionString.read(from: &buf), 
                 id: FfiConverterString.read(from: &buf), 
-                identifier: FfiConverterString.read(from: &buf)
+                identifier: FfiConverterString.read(from: &buf), 
+                offered: FfiConverterBool.read(from: &buf), 
+                offeredOnly: FfiConverterBool.read(from: &buf), 
+                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf)
         )
     }
 
@@ -25059,6 +25161,9 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.confirm, into: &buf)
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.identifier, into: &buf)
+        FfiConverterBool.write(value.offered, into: &buf)
+        FfiConverterBool.write(value.offeredOnly, into: &buf)
+        FfiConverterSequenceTypeOfferChoice.write(value.choices, into: &buf)
     }
 }
 
@@ -25210,9 +25315,10 @@ public struct PaneDecorations: Equatable, Hashable {
         var actions: [DecorationAction]
         var facts: [PaneFact]
         var notices: [PaneNotice]
+        var offers: [PaneOffer]
         var dictationTerms: [String]
 
-        init(badges: [Badge], mark: PaneMark?, marks: [PaneMark], details: [DetailSection], actions: [DecorationAction], facts: [PaneFact], notices: [PaneNotice], dictationTerms: [String]) {
+        init(badges: [Badge], mark: PaneMark?, marks: [PaneMark], details: [DetailSection], actions: [DecorationAction], facts: [PaneFact], notices: [PaneNotice], offers: [PaneOffer], dictationTerms: [String]) {
             self.badges = badges
             self.mark = mark
             self.marks = marks
@@ -25220,11 +25326,12 @@ public struct PaneDecorations: Equatable, Hashable {
             self.actions = actions
             self.facts = facts
             self.notices = notices
+            self.offers = offers
             self.dictationTerms = dictationTerms
         }
 
         func copy() -> Storage {
-            Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, dictationTerms: dictationTerms)
+            Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, offers: offers, dictationTerms: dictationTerms)
         }
     }
 
@@ -25293,6 +25400,17 @@ public struct PaneDecorations: Equatable, Hashable {
         }
     }
     /**
+     * What its extensions say of their own commands here (bridge 0.685.0);
+     * a pane's `commands` have them laid over already.
+     */
+    public var offers: [PaneOffer] {
+        get { storage.offers }
+        set {
+            ensureUnique()
+            storage.offers = newValue
+        }
+    }
+    /**
      * The words a dictation into the pane may carry in its prompt, most
      * useful first (bridge 0.580.0); only when the welcome's snapshot
      * carries `dictation`.
@@ -25315,11 +25433,15 @@ public struct PaneDecorations: Equatable, Hashable {
          * The marks behind it, newest first.
          */marks: [PaneMark] = [], details: [DetailSection] = [], actions: [DecorationAction] = [], facts: [PaneFact] = [], notices: [PaneNotice] = [], 
         /**
+         * What its extensions say of their own commands here (bridge 0.685.0);
+         * a pane's `commands` have them laid over already.
+         */offers: [PaneOffer] = [], 
+        /**
          * The words a dictation into the pane may carry in its prompt, most
          * useful first (bridge 0.580.0); only when the welcome's snapshot
          * carries `dictation`.
          */dictationTerms: [String] = []) {
-        self.storage = Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, dictationTerms: dictationTerms)
+        self.storage = Storage(badges: badges, mark: mark, marks: marks, details: details, actions: actions, facts: facts, notices: notices, offers: offers, dictationTerms: dictationTerms)
     }
 
     public static func == (lhs: PaneDecorations, rhs: PaneDecorations) -> Bool {
@@ -25331,6 +25453,7 @@ public struct PaneDecorations: Equatable, Hashable {
             && lhs.storage.actions == rhs.storage.actions
             && lhs.storage.facts == rhs.storage.facts
             && lhs.storage.notices == rhs.storage.notices
+            && lhs.storage.offers == rhs.storage.offers
             && lhs.storage.dictationTerms == rhs.storage.dictationTerms
     }
 
@@ -25342,6 +25465,7 @@ public struct PaneDecorations: Equatable, Hashable {
         hasher.combine(storage.actions)
         hasher.combine(storage.facts)
         hasher.combine(storage.notices)
+        hasher.combine(storage.offers)
         hasher.combine(storage.dictationTerms)
     }
 }
@@ -25364,6 +25488,7 @@ public struct FfiConverterTypePaneDecorations: FfiConverterRustBuffer {
                 actions: FfiConverterSequenceTypeDecorationAction.read(from: &buf), 
                 facts: FfiConverterSequenceTypePaneFact.read(from: &buf), 
                 notices: FfiConverterSequenceTypePaneNotice.read(from: &buf), 
+                offers: FfiConverterSequenceTypePaneOffer.read(from: &buf), 
                 dictationTerms: FfiConverterSequenceString.read(from: &buf)
         )
     }
@@ -25376,6 +25501,7 @@ public struct FfiConverterTypePaneDecorations: FfiConverterRustBuffer {
         FfiConverterSequenceTypeDecorationAction.write(value.actions, into: &buf)
         FfiConverterSequenceTypePaneFact.write(value.facts, into: &buf)
         FfiConverterSequenceTypePaneNotice.write(value.notices, into: &buf)
+        FfiConverterSequenceTypePaneOffer.write(value.offers, into: &buf)
         FfiConverterSequenceString.write(value.dictationTerms, into: &buf)
     }
 }
@@ -26770,6 +26896,75 @@ public func FfiConverterTypePaneNotice_lift(_ buf: RustBuffer) throws -> PaneNot
 #endif
 @Sendable public func FfiConverterTypePaneNotice_lower(_ value: PaneNotice) -> RustBuffer {
     return FfiConverterTypePaneNotice.lower(value)
+}
+
+
+/**
+ * An extension's offer of one of its commands on a pane.
+ */
+public struct PaneOffer: Equatable, Hashable {
+    public var extensionId: String
+    public var actionId: String
+    public var title: String?
+    public var confirm: String?
+    public var choices: [OfferChoice]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(extensionId: String, actionId: String, title: String?, confirm: String?, choices: [OfferChoice]) {
+        self.extensionId = extensionId
+        self.actionId = actionId
+        self.title = title
+        self.confirm = confirm
+        self.choices = choices
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneOffer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneOffer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneOffer {
+        return
+            try PaneOffer(
+                extensionId: FfiConverterString.read(from: &buf), 
+                actionId: FfiConverterString.read(from: &buf), 
+                title: FfiConverterOptionString.read(from: &buf), 
+                confirm: FfiConverterOptionString.read(from: &buf), 
+                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneOffer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.extensionId, into: &buf)
+        FfiConverterString.write(value.actionId, into: &buf)
+        FfiConverterOptionString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.confirm, into: &buf)
+        FfiConverterSequenceTypeOfferChoice.write(value.choices, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneOffer_lift(_ buf: RustBuffer) throws -> PaneOffer {
+    return try FfiConverterTypePaneOffer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneOffer_lower(_ value: PaneOffer) -> RustBuffer {
+    return FfiConverterTypePaneOffer.lower(value)
 }
 
 
@@ -31539,6 +31734,7 @@ public struct SidebarPane: Equatable, Hashable {
         var exitedServers: [SidebarServerRow]
         var badges: [Badge]
         var actions: [DecorationAction]
+        var offers: [PaneOffer]
         var commands: [PaneCommand]
         var openingRequestId: String?
         var ghost: Bool
@@ -31561,7 +31757,7 @@ public struct SidebarPane: Equatable, Hashable {
         var marks: String?
         var detail: String
 
-        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], offers: [PaneOffer], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
             self.host = host
             self.id = id
             self.name = name
@@ -31612,6 +31808,7 @@ public struct SidebarPane: Equatable, Hashable {
             self.exitedServers = exitedServers
             self.badges = badges
             self.actions = actions
+            self.offers = offers
             self.commands = commands
             self.openingRequestId = openingRequestId
             self.ghost = ghost
@@ -31636,7 +31833,7 @@ public struct SidebarPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
         }
     }
 
@@ -32031,7 +32228,17 @@ public struct SidebarPane: Equatable, Hashable {
         }
     }
     /**
-     * What its computer's extensions run from its menu.
+     * What its extensions say of their commands here.
+     */
+    public var offers: [PaneOffer] {
+        get { storage.offers }
+        set {
+            ensureUnique()
+            storage.offers = newValue
+        }
+    }
+    /**
+     * What its computer's extensions run from its menu, `offers` laid over.
      */
     public var commands: [PaneCommand] {
         get { storage.commands }
@@ -32243,7 +32450,10 @@ public struct SidebarPane: Equatable, Hashable {
          * Its newest PR, drawn at the row's end.
          */pull: PaneMark? = nil, pulls: [PullRequest] = [], titleLock: TitleLock? = nil, server: SidebarServerRow? = nil, exitedServers: [SidebarServerRow] = [], badges: [Badge] = [], actions: [DecorationAction] = [], 
         /**
-         * What its computer's extensions run from its menu.
+         * What its extensions say of their commands here.
+         */offers: [PaneOffer] = [], 
+        /**
+         * What its computer's extensions run from its menu, `offers` laid over.
          */commands: [PaneCommand] = [], 
         /**
          * A pane this device asked a computer to open, not in a snapshot yet.
@@ -32272,7 +32482,7 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
     public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
@@ -32327,6 +32537,7 @@ public struct SidebarPane: Equatable, Hashable {
             && lhs.storage.exitedServers == rhs.storage.exitedServers
             && lhs.storage.badges == rhs.storage.badges
             && lhs.storage.actions == rhs.storage.actions
+            && lhs.storage.offers == rhs.storage.offers
             && lhs.storage.commands == rhs.storage.commands
             && lhs.storage.openingRequestId == rhs.storage.openingRequestId
             && lhs.storage.ghost == rhs.storage.ghost
@@ -32401,6 +32612,7 @@ public struct SidebarPane: Equatable, Hashable {
         hasher.combine(storage.exitedServers)
         hasher.combine(storage.badges)
         hasher.combine(storage.actions)
+        hasher.combine(storage.offers)
         hasher.combine(storage.commands)
         hasher.combine(storage.openingRequestId)
         hasher.combine(storage.ghost)
@@ -32486,6 +32698,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
                 exitedServers: FfiConverterSequenceTypeSidebarServerRow.read(from: &buf), 
                 badges: FfiConverterSequenceTypeBadge.read(from: &buf), 
                 actions: FfiConverterSequenceTypeDecorationAction.read(from: &buf), 
+                offers: FfiConverterSequenceTypePaneOffer.read(from: &buf), 
                 commands: FfiConverterSequenceTypePaneCommand.read(from: &buf), 
                 openingRequestId: FfiConverterOptionString.read(from: &buf), 
                 ghost: FfiConverterBool.read(from: &buf), 
@@ -32561,6 +32774,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
         FfiConverterSequenceTypeSidebarServerRow.write(value.exitedServers, into: &buf)
         FfiConverterSequenceTypeBadge.write(value.badges, into: &buf)
         FfiConverterSequenceTypeDecorationAction.write(value.actions, into: &buf)
+        FfiConverterSequenceTypePaneOffer.write(value.offers, into: &buf)
         FfiConverterSequenceTypePaneCommand.write(value.commands, into: &buf)
         FfiConverterOptionString.write(value.openingRequestId, into: &buf)
         FfiConverterBool.write(value.ghost, into: &buf)
@@ -53110,6 +53324,31 @@ fileprivate struct FfiConverterSequenceTypeNamedPane: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOfferChoice: FfiConverterRustBuffer {
+    typealias SwiftType = [OfferChoice]
+
+    public static func write(_ value: [OfferChoice], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOfferChoice.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OfferChoice] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OfferChoice]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOfferChoice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePairedMac: FfiConverterRustBuffer {
     typealias SwiftType = [PairedMac]
 
@@ -53352,6 +53591,31 @@ fileprivate struct FfiConverterSequenceTypePaneNotice: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePaneNotice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePaneOffer: FfiConverterRustBuffer {
+    typealias SwiftType = [PaneOffer]
+
+    public static func write(_ value: [PaneOffer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePaneOffer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PaneOffer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PaneOffer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePaneOffer.read(from: &buf))
         }
         return seq
     }
