@@ -6863,6 +6863,37 @@ public func FfiConverterTypePackedLines_lift(_ handle: UInt64) throws -> PackedL
 public protocol PaneSeenProtocol: AnyObject, Sendable {
     
     /**
+     * Bring Back Now: the pane is as it was, green if it was.
+     */
+    func bringBack(host: String, paneId: String)  -> Bool
+    
+    func latersJson()  -> String
+    
+    /**
+     * The panes still away.
+     */
+    func latersWaiting()  -> [LaterWaiting]
+    
+    /**
+     * Puts `pane`, as its computer says it, away until `until`, which
+     * `clock` writes as a row does (`9:00`, `#88`). False for a pane that
+     * can't wait: a shell, or an agent at work.
+     */
+    func putAway(host: String, pane: MacPane, until: LaterUntil, clock: String)  -> Bool
+    
+    /**
+     * Takes up what `laters_json` kept across launches.
+     */
+    func restoreLaters(json: String) 
+    
+    /**
+     * Brings back the panes due by `now`, merged or moved on, before
+     * `apply_snapshots` over the same computers. `utc_offset`: seconds the
+     * device's clock is ahead of UTC.
+     */
+    func settleLaters(macs: [SeenMac], now: Timestamp, utcOffset: Double)  -> [LaterReturn]
+    
+    /**
      * The sidebar as this device draws it: read completions idle, panes
      * marked unread done, each with what its computer said kept beside.
      */
@@ -7001,6 +7032,88 @@ public convenience init(looked: [String: Double], unread: [String: Double], firs
 
     
 
+    
+    /**
+     * Bring Back Now: the pane is as it was, green if it was.
+     */
+open func bringBack(host: String, paneId: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_bring_back(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),
+        FfiConverterString.lower(paneId),uniffiCallStatus
+    )
+})
+}
+    
+open func latersJson() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_laters_json(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The panes still away.
+     */
+open func latersWaiting() -> [LaterWaiting]  {
+    return try!  FfiConverterSequenceTypeLaterWaiting.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_laters_waiting(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Puts `pane`, as its computer says it, away until `until`, which
+     * `clock` writes as a row does (`9:00`, `#88`). False for a pane that
+     * can't wait: a shell, or an agent at work.
+     */
+open func putAway(host: String, pane: MacPane, until: LaterUntil, clock: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_put_away(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(host),
+        FfiConverterTypeMacPane_lower(pane),
+        FfiConverterTypeLaterUntil_lower(until),
+        FfiConverterString.lower(clock),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes up what `laters_json` kept across launches.
+     */
+open func restoreLaters(json: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_restore_laters(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(json),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Brings back the panes due by `now`, merged or moved on, before
+     * `apply_snapshots` over the same computers. `utc_offset`: seconds the
+     * device's clock is ahead of UTC.
+     */
+open func settleLaters(macs: [SeenMac], now: Timestamp, utcOffset: Double) -> [LaterReturn]  {
+    return try!  FfiConverterSequenceTypeLaterReturn.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_paneseen_settle_laters(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeSeenMac.lower(macs),
+        FfiConverterTypeTimestamp_lower(now),
+        FfiConverterDouble.lower(utcOffset),uniffiCallStatus
+    )
+})
+}
     
     /**
      * The sidebar as this device draws it: read completions idle, panes
@@ -21772,6 +21885,310 @@ public func FfiConverterTypeLaneWelcome_lift(_ buf: RustBuffer) throws -> LaneWe
 
 
 /**
+ * One choice under Remind Me.
+ */
+public struct LaterChoice: Equatable, Hashable {
+    public var title: String
+    /**
+     * What to say under it; none for a time.
+     */
+    public var note: String?
+    public var when: LaterWhen
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, 
+        /**
+         * What to say under it; none for a time.
+         */note: String? = nil, when: LaterWhen) {
+        self.title = title
+        self.note = note
+        self.when = when
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LaterChoice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterChoice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterChoice {
+        return
+            try LaterChoice(
+                title: FfiConverterString.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf), 
+                when: FfiConverterTypeLaterWhen.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LaterChoice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterTypeLaterWhen.write(value.when, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterChoice_lift(_ buf: RustBuffer) throws -> LaterChoice {
+    return try FfiConverterTypeLaterChoice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterChoice_lower(_ value: LaterChoice) -> RustBuffer {
+    return FfiConverterTypeLaterChoice.lower(value)
+}
+
+
+/**
+ * What a row says of a pane put away until later, or just back.
+ */
+public struct LaterMark: Equatable, Hashable {
+    /**
+     * In the Later group; else back in its place, and why.
+     */
+    public var away: Bool
+    /**
+     * When it comes back; none for a merge.
+     */
+    public var at: Timestamp?
+    /**
+     * `9:00`, or the pull request's `#88`.
+     */
+    public var clock: String
+    /**
+     * `Tomorrow morning`, `Until it is merged`, or once back
+     * `You asked for it at 9:00`.
+     */
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * In the Later group; else back in its place, and why.
+         */away: Bool, 
+        /**
+         * When it comes back; none for a merge.
+         */at: Timestamp? = nil, 
+        /**
+         * `9:00`, or the pull request's `#88`.
+         */clock: String, 
+        /**
+         * `Tomorrow morning`, `Until it is merged`, or once back
+         * `You asked for it at 9:00`.
+         */words: String) {
+        self.away = away
+        self.at = at
+        self.clock = clock
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LaterMark: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterMark: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterMark {
+        return
+            try LaterMark(
+                away: FfiConverterBool.read(from: &buf), 
+                at: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                clock: FfiConverterString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LaterMark, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.away, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.at, into: &buf)
+        FfiConverterString.write(value.clock, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterMark_lift(_ buf: RustBuffer) throws -> LaterMark {
+    return try FfiConverterTypeLaterMark.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterMark_lower(_ value: LaterMark) -> RustBuffer {
+    return FfiConverterTypeLaterMark.lower(value)
+}
+
+
+/**
+ * A pane out of the Later group again.
+ */
+public struct LaterReturn: Equatable, Hashable {
+    public var host: String
+    public var paneId: String
+    public var cause: LaterCause
+    /**
+     * `You asked for it at 9:00`, or `#88 is merged`.
+     */
+    public var why: String?
+    /**
+     * The app marks it unread.
+     */
+    public var markUnread: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, paneId: String, cause: LaterCause, 
+        /**
+         * `You asked for it at 9:00`, or `#88 is merged`.
+         */why: String? = nil, 
+        /**
+         * The app marks it unread.
+         */markUnread: Bool) {
+        self.host = host
+        self.paneId = paneId
+        self.cause = cause
+        self.why = why
+        self.markUnread = markUnread
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LaterReturn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterReturn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterReturn {
+        return
+            try LaterReturn(
+                host: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                cause: FfiConverterTypeLaterCause.read(from: &buf), 
+                why: FfiConverterOptionString.read(from: &buf), 
+                markUnread: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LaterReturn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterTypeLaterCause.write(value.cause, into: &buf)
+        FfiConverterOptionString.write(value.why, into: &buf)
+        FfiConverterBool.write(value.markUnread, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterReturn_lift(_ buf: RustBuffer) throws -> LaterReturn {
+    return try FfiConverterTypeLaterReturn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterReturn_lower(_ value: LaterReturn) -> RustBuffer {
+    return FfiConverterTypeLaterReturn.lower(value)
+}
+
+
+/**
+ * A pane still away: a time is one the app sets a notification for.
+ */
+public struct LaterWaiting: Equatable, Hashable {
+    public var host: String
+    public var paneId: String
+    public var at: Timestamp?
+    public var clock: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, paneId: String, at: Timestamp? = nil, clock: String) {
+        self.host = host
+        self.paneId = paneId
+        self.at = at
+        self.clock = clock
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LaterWaiting: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterWaiting: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterWaiting {
+        return
+            try LaterWaiting(
+                host: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionTypeTimestamp.read(from: &buf), 
+                clock: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LaterWaiting, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterOptionTypeTimestamp.write(value.at, into: &buf)
+        FfiConverterString.write(value.clock, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterWaiting_lift(_ buf: RustBuffer) throws -> LaterWaiting {
+    return try FfiConverterTypeLaterWaiting.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterWaiting_lower(_ value: LaterWaiting) -> RustBuffer {
+    return FfiConverterTypeLaterWaiting.lower(value)
+}
+
+
+/**
  * One paired computer, as Home's composer sees it: what its live welcome
  * says, and what it said when it was last connected.
  */
@@ -21975,6 +22392,7 @@ public struct MacPane: Equatable, Hashable {
         var atPrompt: Bool
         var control: PaneControl?
         var projects: [PaneProject]
+        var later: LaterMark?
         var decorations: PaneDecorations?
         var isShell: Bool
         var isResting: Bool
@@ -21986,7 +22404,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, projects: [PaneProject], decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -22018,6 +22436,7 @@ public struct MacPane: Equatable, Hashable {
             self.atPrompt = atPrompt
             self.control = control
             self.projects = projects
+            self.later = later
             self.decorations = decorations
             self.isShell = isShell
             self.isResting = isResting
@@ -22031,7 +22450,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -22302,6 +22721,16 @@ public struct MacPane: Equatable, Hashable {
         }
     }
     /**
+     * Put away until later on this device, or just back.
+     */
+    public var later: LaterMark? {
+        get { storage.later }
+        set {
+            ensureUnique()
+            storage.later = newValue
+        }
+    }
+    /**
      * What the computer's extensions draw on it; none with nothing.
      */
     public var decorations: PaneDecorations? {
@@ -22441,6 +22870,9 @@ public struct MacPane: Equatable, Hashable {
          * The projects its agent worked in, the latest first.
          */projects: [PaneProject] = [], 
         /**
+         * Put away until later on this device, or just back.
+         */later: LaterMark? = nil, 
+        /**
          * What the computer's extensions draw on it; none with nothing.
          */decorations: PaneDecorations? = nil, isShell: Bool = false, 
         /**
@@ -22465,7 +22897,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -22501,6 +22933,7 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.atPrompt == rhs.storage.atPrompt
             && lhs.storage.control == rhs.storage.control
             && lhs.storage.projects == rhs.storage.projects
+            && lhs.storage.later == rhs.storage.later
             && lhs.storage.decorations == rhs.storage.decorations
             && lhs.storage.isShell == rhs.storage.isShell
             && lhs.storage.isResting == rhs.storage.isResting
@@ -22545,6 +22978,7 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.atPrompt)
         hasher.combine(storage.control)
         hasher.combine(storage.projects)
+        hasher.combine(storage.later)
         hasher.combine(storage.decorations)
         hasher.combine(storage.isShell)
         hasher.combine(storage.isResting)
@@ -22600,6 +23034,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 atPrompt: FfiConverterBool.read(from: &buf), 
                 control: FfiConverterOptionTypePaneControl.read(from: &buf), 
                 projects: FfiConverterSequenceTypePaneProject.read(from: &buf), 
+                later: FfiConverterOptionTypeLaterMark.read(from: &buf), 
                 decorations: FfiConverterOptionTypePaneDecorations.read(from: &buf), 
                 isShell: FfiConverterBool.read(from: &buf), 
                 isResting: FfiConverterBool.read(from: &buf), 
@@ -22645,6 +23080,7 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterBool.write(value.atPrompt, into: &buf)
         FfiConverterOptionTypePaneControl.write(value.control, into: &buf)
         FfiConverterSequenceTypePaneProject.write(value.projects, into: &buf)
+        FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
         FfiConverterOptionTypePaneDecorations.write(value.decorations, into: &buf)
         FfiConverterBool.write(value.isShell, into: &buf)
         FfiConverterBool.write(value.isResting, into: &buf)
@@ -30080,10 +30516,17 @@ public struct SeenPanePatch: Equatable, Hashable {
     public var isResting: Bool
     public var leftRunning: [PaneShell]
     public var wedgedShells: [PaneShell]
+    /**
+     * Put away until later on this device, or just back.
+     */
+    public var later: LaterMark?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(mac: Count, workspace: Count, tab: Count, pane: Count, status: PaneStatus, heardStatus: PaneStatus? = nil, heardSince: Timestamp? = nil, readAt: Timestamp? = nil, holdsPlace: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell]) {
+    public init(mac: Count, workspace: Count, tab: Count, pane: Count, status: PaneStatus, heardStatus: PaneStatus? = nil, heardSince: Timestamp? = nil, readAt: Timestamp? = nil, holdsPlace: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], 
+        /**
+         * Put away until later on this device, or just back.
+         */later: LaterMark? = nil) {
         self.mac = mac
         self.workspace = workspace
         self.tab = tab
@@ -30096,6 +30539,7 @@ public struct SeenPanePatch: Equatable, Hashable {
         self.isResting = isResting
         self.leftRunning = leftRunning
         self.wedgedShells = wedgedShells
+        self.later = later
     }
 
     
@@ -30125,7 +30569,8 @@ public struct FfiConverterTypeSeenPanePatch: FfiConverterRustBuffer {
                 holdsPlace: FfiConverterBool.read(from: &buf), 
                 isResting: FfiConverterBool.read(from: &buf), 
                 leftRunning: FfiConverterSequenceTypePaneShell.read(from: &buf), 
-                wedgedShells: FfiConverterSequenceTypePaneShell.read(from: &buf)
+                wedgedShells: FfiConverterSequenceTypePaneShell.read(from: &buf), 
+                later: FfiConverterOptionTypeLaterMark.read(from: &buf)
         )
     }
 
@@ -30142,6 +30587,7 @@ public struct FfiConverterTypeSeenPanePatch: FfiConverterRustBuffer {
         FfiConverterBool.write(value.isResting, into: &buf)
         FfiConverterSequenceTypePaneShell.write(value.leftRunning, into: &buf)
         FfiConverterSequenceTypePaneShell.write(value.wedgedShells, into: &buf)
+        FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
     }
 }
 
@@ -31867,6 +32313,7 @@ public struct SidebarPane: Equatable, Hashable {
         var commands: [PaneCommand]
         var openingRequestId: String?
         var ghost: Bool
+        var later: LaterMark?
         var readAt: Timestamp?
         var inlineArchive: Bool
         var archiveAt: Timestamp?
@@ -31886,7 +32333,7 @@ public struct SidebarPane: Equatable, Hashable {
         var marks: String?
         var detail: String
 
-        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], offers: [PaneOffer], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], offers: [PaneOffer], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, later: LaterMark?, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
             self.host = host
             self.id = id
             self.name = name
@@ -31941,6 +32388,7 @@ public struct SidebarPane: Equatable, Hashable {
             self.commands = commands
             self.openingRequestId = openingRequestId
             self.ghost = ghost
+            self.later = later
             self.readAt = readAt
             self.inlineArchive = inlineArchive
             self.archiveAt = archiveAt
@@ -31962,7 +32410,7 @@ public struct SidebarPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
         }
     }
 
@@ -32396,6 +32844,16 @@ public struct SidebarPane: Equatable, Hashable {
             storage.ghost = newValue
         }
     }
+    /**
+     * Put away until later on this device, or just back and why.
+     */
+    public var later: LaterMark? {
+        get { storage.later }
+        set {
+            ensureUnique()
+            storage.later = newValue
+        }
+    }
     public var readAt: Timestamp? {
         get { storage.readAt }
         set {
@@ -32589,7 +33047,10 @@ public struct SidebarPane: Equatable, Hashable {
          */openingRequestId: String? = nil, 
         /**
          * Just gone, drawn struck until the next snapshot.
-         */ghost: Bool = false, readAt: Timestamp? = nil, 
+         */ghost: Bool = false, 
+        /**
+         * Put away until later on this device, or just back and why.
+         */later: LaterMark? = nil, readAt: Timestamp? = nil, 
         /**
          * Past the archive age, kept inline as its family's lone quiet pane.
          */inlineArchive: Bool = false, 
@@ -32611,7 +33072,7 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
     public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
@@ -32670,6 +33131,7 @@ public struct SidebarPane: Equatable, Hashable {
             && lhs.storage.commands == rhs.storage.commands
             && lhs.storage.openingRequestId == rhs.storage.openingRequestId
             && lhs.storage.ghost == rhs.storage.ghost
+            && lhs.storage.later == rhs.storage.later
             && lhs.storage.readAt == rhs.storage.readAt
             && lhs.storage.inlineArchive == rhs.storage.inlineArchive
             && lhs.storage.archiveAt == rhs.storage.archiveAt
@@ -32745,6 +33207,7 @@ public struct SidebarPane: Equatable, Hashable {
         hasher.combine(storage.commands)
         hasher.combine(storage.openingRequestId)
         hasher.combine(storage.ghost)
+        hasher.combine(storage.later)
         hasher.combine(storage.readAt)
         hasher.combine(storage.inlineArchive)
         hasher.combine(storage.archiveAt)
@@ -32831,6 +33294,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
                 commands: FfiConverterSequenceTypePaneCommand.read(from: &buf), 
                 openingRequestId: FfiConverterOptionString.read(from: &buf), 
                 ghost: FfiConverterBool.read(from: &buf), 
+                later: FfiConverterOptionTypeLaterMark.read(from: &buf), 
                 readAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
                 inlineArchive: FfiConverterBool.read(from: &buf), 
                 archiveAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
@@ -32907,6 +33371,7 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
         FfiConverterSequenceTypePaneCommand.write(value.commands, into: &buf)
         FfiConverterOptionString.write(value.openingRequestId, into: &buf)
         FfiConverterBool.write(value.ghost, into: &buf)
+        FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.readAt, into: &buf)
         FfiConverterBool.write(value.inlineArchive, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.archiveAt, into: &buf)
@@ -43948,6 +44413,272 @@ public func FfiConverterTypeLaneLine_lift(_ buf: RustBuffer) throws -> LaneLine 
 
 
 /**
+ * Why a pane came back.
+ */
+
+public enum LaterCause: Equatable, Hashable {
+    
+    /**
+     * Its time came: the notification set for it says so.
+     */
+    case time
+    /**
+     * Its pull request merged or closed: nothing was set for that.
+     */
+    case merge
+    /**
+     * Its agent moved on.
+     */
+    case moved
+    /**
+     * The pane is gone.
+     */
+    case gone
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LaterCause: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterCause: FfiConverterRustBuffer {
+    typealias SwiftType = LaterCause
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterCause {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .time
+        
+        case 2: return .merge
+        
+        case 3: return .moved
+        
+        case 4: return .gone
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LaterCause, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .time:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .merge:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .moved:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .gone:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterCause_lift(_ buf: RustBuffer) throws -> LaterCause {
+    return try FfiConverterTypeLaterCause.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterCause_lower(_ value: LaterCause) -> RustBuffer {
+    return FfiConverterTypeLaterCause.lower(value)
+}
+
+
+
+/**
+ * What a pane is put away until.
+ */
+
+public enum LaterUntil: Equatable, Hashable {
+    
+    case time(at: Timestamp
+    )
+    case merged(url: Url
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LaterUntil: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterUntil: FfiConverterRustBuffer {
+    typealias SwiftType = LaterUntil
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterUntil {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .time(at: try FfiConverterTypeTimestamp.read(from: &buf)
+        )
+        
+        case 2: return .merged(url: try FfiConverterTypeUrl.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LaterUntil, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .time(at):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeTimestamp.write(at, into: &buf)
+            
+        
+        case let .merged(url):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeUrl.write(url, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterUntil_lift(_ buf: RustBuffer) throws -> LaterUntil {
+    return try FfiConverterTypeLaterUntil.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterUntil_lower(_ value: LaterUntil) -> RustBuffer {
+    return FfiConverterTypeLaterUntil.lower(value)
+}
+
+
+
+/**
+ * When a choice under Remind Me brings its pane back.
+ */
+
+public enum LaterWhen: Equatable, Hashable {
+    
+    /**
+     * This many seconds from now.
+     */
+    case after(seconds: Count
+    )
+    /**
+     * On the hour, `day` days from today by the device's calendar.
+     */
+    case on(day: Count, hour: Count
+    )
+    /**
+     * Once this pull request is merged, `reference` its `#88`.
+     */
+    case merged(url: Url, reference: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LaterWhen: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLaterWhen: FfiConverterRustBuffer {
+    typealias SwiftType = LaterWhen
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LaterWhen {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .after(seconds: try FfiConverterTypeCount.read(from: &buf)
+        )
+        
+        case 2: return .on(day: try FfiConverterTypeCount.read(from: &buf), hour: try FfiConverterTypeCount.read(from: &buf)
+        )
+        
+        case 3: return .merged(url: try FfiConverterTypeUrl.read(from: &buf), reference: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LaterWhen, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .after(seconds):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeCount.write(seconds, into: &buf)
+            
+        
+        case let .on(day,hour):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeCount.write(day, into: &buf)
+            FfiConverterTypeCount.write(hour, into: &buf)
+            
+        
+        case let .merged(url,reference):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeUrl.write(url, into: &buf)
+            FfiConverterString.write(reference, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLaterWhen_lift(_ buf: RustBuffer) throws -> LaterWhen {
+    return try FfiConverterTypeLaterWhen.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLaterWhen_lower(_ value: LaterWhen) -> RustBuffer {
+    return FfiConverterTypeLaterWhen.lower(value)
+}
+
+
+
+/**
  * Where a link lands.
  */
 
@@ -46444,6 +47175,12 @@ public enum SidebarRow: Equatable, Hashable {
     case archive(host: String, count: Count, workspace: String?
     )
     /**
+     * The panes this device put away until later, at the computer's foot
+     * over its Archive: open unless folded.
+     */
+    case later(host: String, count: Count
+    )
+    /**
      * A line of plain words under a computer.
      */
     case note(host: String, text: String
@@ -46491,13 +47228,16 @@ public struct FfiConverterTypeSidebarRow: FfiConverterRustBuffer {
         case 6: return .archive(host: try FfiConverterString.read(from: &buf), count: try FfiConverterTypeCount.read(from: &buf), workspace: try FfiConverterOptionString.read(from: &buf)
         )
         
-        case 7: return .note(host: try FfiConverterString.read(from: &buf), text: try FfiConverterString.read(from: &buf)
+        case 7: return .later(host: try FfiConverterString.read(from: &buf), count: try FfiConverterTypeCount.read(from: &buf)
         )
         
-        case 8: return .servers(try FfiConverterTypeSidebarServersRow.read(from: &buf)
+        case 8: return .note(host: try FfiConverterString.read(from: &buf), text: try FfiConverterString.read(from: &buf)
         )
         
-        case 9: return .server(try FfiConverterTypeSidebarServerRow.read(from: &buf)
+        case 9: return .servers(try FfiConverterTypeSidebarServersRow.read(from: &buf)
+        )
+        
+        case 10: return .server(try FfiConverterTypeSidebarServerRow.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -46542,19 +47282,25 @@ public struct FfiConverterTypeSidebarRow: FfiConverterRustBuffer {
             FfiConverterOptionString.write(workspace, into: &buf)
             
         
-        case let .note(host,text):
+        case let .later(host,count):
             writeInt(&buf, Int32(7))
+            FfiConverterString.write(host, into: &buf)
+            FfiConverterTypeCount.write(count, into: &buf)
+            
+        
+        case let .note(host,text):
+            writeInt(&buf, Int32(8))
             FfiConverterString.write(host, into: &buf)
             FfiConverterString.write(text, into: &buf)
             
         
         case let .servers(v1):
-            writeInt(&buf, Int32(8))
+            writeInt(&buf, Int32(9))
             FfiConverterTypeSidebarServersRow.write(v1, into: &buf)
             
         
         case let .server(v1):
-            writeInt(&buf, Int32(9))
+            writeInt(&buf, Int32(10))
             FfiConverterTypeSidebarServerRow.write(v1, into: &buf)
             
         }
@@ -49057,6 +49803,30 @@ fileprivate struct FfiConverterOptionTypeLaneWelcome: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLaneWelcome.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeLaterMark: FfiConverterRustBuffer {
+    typealias SwiftType = LaterMark?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLaterMark.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLaterMark.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -53120,6 +53890,81 @@ fileprivate struct FfiConverterSequenceTypeLaneBackend: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeLaneBackend.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeLaterChoice: FfiConverterRustBuffer {
+    typealias SwiftType = [LaterChoice]
+
+    public static func write(_ value: [LaterChoice], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLaterChoice.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LaterChoice] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LaterChoice]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLaterChoice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeLaterReturn: FfiConverterRustBuffer {
+    typealias SwiftType = [LaterReturn]
+
+    public static func write(_ value: [LaterReturn], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLaterReturn.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LaterReturn] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LaterReturn]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLaterReturn.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeLaterWaiting: FfiConverterRustBuffer {
+    typealias SwiftType = [LaterWaiting]
+
+    public static func write(_ value: [LaterWaiting], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLaterWaiting.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LaterWaiting] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LaterWaiting]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLaterWaiting.read(from: &buf))
         }
         return seq
     }
@@ -58942,6 +59787,19 @@ public func sidebarRowsKeptWithHeads(sidebar: PairedSidebar, now: Timestamp, hid
 })
 }
 /**
+ * The choices at `hour` of the device's day for a pane with `pulls`: the
+ * times, then its newest open pull request's merge.
+ */
+public func laterChoices(hour: Count, pulls: [PullRequest]) -> [LaterChoice]  {
+    return try!  FfiConverterSequenceTypeLaterChoice.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_later_choices(
+        FfiConverterTypeCount_lower(hour),
+        FfiConverterSequenceTypePullRequest.lower(pulls),uniffiCallStatus
+    )
+})
+}
+/**
  * An agent's session an app changed or put together itself, its resume
  * words and context share worked out again.
  */
@@ -60362,6 +61220,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_sidebar_rows_kept_with_heads() != 21893) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_later_choices() != 47556) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_agent_session_refreshed() != 27885) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -61140,6 +62001,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_focushold_point() != 63522) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_bring_back() != 17774) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_laters_json() != 51590) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_laters_waiting() != 37484) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_put_away() != 40096) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_restore_laters() != 62455) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_paneseen_settle_laters() != 6807) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_paneseen_apply() != 49571) {
