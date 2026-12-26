@@ -20947,6 +20947,10 @@ public struct LaneBackend: Equatable, Hashable {
      * The bridge selected its built-in herdr; none when unknown.
      */
     public var bundled: Bool?
+    /**
+     * The person chose new terminals to open in it on this computer.
+     */
+    public var main: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -20956,7 +20960,10 @@ public struct LaneBackend: Equatable, Hashable {
          */blocks: [String] = [], `open`: [String] = [], action: [String] = [], layout: [String] = [], 
         /**
          * The bridge selected its built-in herdr; none when unknown.
-         */bundled: Bool? = nil) {
+         */bundled: Bool? = nil, 
+        /**
+         * The person chose new terminals to open in it on this computer.
+         */main: Bool = false) {
         self.id = id
         self.kind = kind
         self.running = running
@@ -20966,6 +20973,7 @@ public struct LaneBackend: Equatable, Hashable {
         self.action = action
         self.layout = layout
         self.bundled = bundled
+        self.main = main
     }
 
     
@@ -20992,7 +21000,8 @@ public struct FfiConverterTypeLaneBackend: FfiConverterRustBuffer {
                 open: FfiConverterSequenceString.read(from: &buf), 
                 action: FfiConverterSequenceString.read(from: &buf), 
                 layout: FfiConverterSequenceString.read(from: &buf), 
-                bundled: FfiConverterOptionBool.read(from: &buf)
+                bundled: FfiConverterOptionBool.read(from: &buf), 
+                main: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -21006,6 +21015,7 @@ public struct FfiConverterTypeLaneBackend: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.action, into: &buf)
         FfiConverterSequenceString.write(value.layout, into: &buf)
         FfiConverterOptionBool.write(value.bundled, into: &buf)
+        FfiConverterBool.write(value.main, into: &buf)
     }
 }
 
@@ -21154,6 +21164,11 @@ public struct LaneWelcome: Equatable, Hashable {
      * `open.folders`.
      */
     public var taskFolders: Bool
+    /**
+     * `open.backends`: an open takes `shown` and `backend`, and the bridge
+     * `main_backend`.
+     */
+    public var openBackends: Bool
     public var icon: Bool
     public var project: Bool
     /**
@@ -21290,7 +21305,11 @@ public struct LaneWelcome: Equatable, Hashable {
          */taskCatalog: WelcomeTaskCatalog? = nil, 
         /**
          * `open.folders`.
-         */taskFolders: Bool = false, icon: Bool = false, project: Bool = false, 
+         */taskFolders: Bool = false, 
+        /**
+         * `open.backends`: an open takes `shown` and `backend`, and the bridge
+         * `main_backend`.
+         */openBackends: Bool = false, icon: Bool = false, project: Bool = false, 
         /**
          * `project.names`: smart project names (`name_auto`, `platform`,
          * `project_icons`' `names`, `smart_name`).
@@ -21380,6 +21399,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.notificationAnswer = notificationAnswer
         self.taskCatalog = taskCatalog
         self.taskFolders = taskFolders
+        self.openBackends = openBackends
         self.icon = icon
         self.project = project
         self.projectNames = projectNames
@@ -21477,6 +21497,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 notificationAnswer: FfiConverterOptionTypeWelcomeAnswer.read(from: &buf), 
                 taskCatalog: FfiConverterOptionTypeWelcomeTaskCatalog.read(from: &buf), 
                 taskFolders: FfiConverterBool.read(from: &buf), 
+                openBackends: FfiConverterBool.read(from: &buf), 
                 icon: FfiConverterBool.read(from: &buf), 
                 project: FfiConverterBool.read(from: &buf), 
                 projectNames: FfiConverterBool.read(from: &buf), 
@@ -21560,6 +21581,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeAnswer.write(value.notificationAnswer, into: &buf)
         FfiConverterOptionTypeWelcomeTaskCatalog.write(value.taskCatalog, into: &buf)
         FfiConverterBool.write(value.taskFolders, into: &buf)
+        FfiConverterBool.write(value.openBackends, into: &buf)
         FfiConverterBool.write(value.icon, into: &buf)
         FfiConverterBool.write(value.project, into: &buf)
         FfiConverterBool.write(value.projectNames, into: &buf)
@@ -23400,6 +23422,114 @@ public func FfiConverterTypeMachineStamp_lift(_ buf: RustBuffer) throws -> Machi
 }
 
 
+public struct MainMultiplexer: Equatable, Hashable {
+    /**
+     * The ones running that the sidebar shows, in the bridge's order.
+     */
+    public var choices: [MultiplexerChoice]
+    /**
+     * The one of them a new terminal opens in now; `None` with none.
+     */
+    public var opensIn: String?
+    /**
+     * Whether to draw the setting.
+     */
+    public var offered: Bool
+    /**
+     * Why the chosen one isn't used, and which is.
+     */
+    public var note: String?
+    /**
+     * The ids an `open` says the sidebar shows, running or not.
+     */
+    public var shown: [String]
+    /**
+     * The kinds running that the sidebar hides, while it shows none that
+     * runs: a terminal would open where the person can't see it.
+     */
+    public var hiddenOnly: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The ones running that the sidebar shows, in the bridge's order.
+         */choices: [MultiplexerChoice], 
+        /**
+         * The one of them a new terminal opens in now; `None` with none.
+         */opensIn: String?, 
+        /**
+         * Whether to draw the setting.
+         */offered: Bool, 
+        /**
+         * Why the chosen one isn't used, and which is.
+         */note: String?, 
+        /**
+         * The ids an `open` says the sidebar shows, running or not.
+         */shown: [String], 
+        /**
+         * The kinds running that the sidebar hides, while it shows none that
+         * runs: a terminal would open where the person can't see it.
+         */hiddenOnly: [String]) {
+        self.choices = choices
+        self.opensIn = opensIn
+        self.offered = offered
+        self.note = note
+        self.shown = shown
+        self.hiddenOnly = hiddenOnly
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MainMultiplexer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMainMultiplexer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MainMultiplexer {
+        return
+            try MainMultiplexer(
+                choices: FfiConverterSequenceTypeMultiplexerChoice.read(from: &buf), 
+                opensIn: FfiConverterOptionString.read(from: &buf), 
+                offered: FfiConverterBool.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf), 
+                shown: FfiConverterSequenceString.read(from: &buf), 
+                hiddenOnly: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MainMultiplexer, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeMultiplexerChoice.write(value.choices, into: &buf)
+        FfiConverterOptionString.write(value.opensIn, into: &buf)
+        FfiConverterBool.write(value.offered, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterSequenceString.write(value.shown, into: &buf)
+        FfiConverterSequenceString.write(value.hiddenOnly, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMainMultiplexer_lift(_ buf: RustBuffer) throws -> MainMultiplexer {
+    return try FfiConverterTypeMainMultiplexer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMainMultiplexer_lower(_ value: MainMultiplexer) -> RustBuffer {
+    return FfiConverterTypeMainMultiplexer.lower(value)
+}
+
+
 /**
  * A page a mark links to, and the menu item that opens it.
  */
@@ -24211,6 +24341,69 @@ public func FfiConverterTypeModelMark_lift(_ buf: RustBuffer) throws -> ModelMar
 #endif
 @Sendable public func FfiConverterTypeModelMark_lower(_ value: ModelMark) -> RustBuffer {
     return FfiConverterTypeModelMark.lower(value)
+}
+
+
+/**
+ * A multiplexer a new terminal can open in.
+ */
+public struct MultiplexerChoice: Equatable, Hashable {
+    /**
+     * The backend's id, as an `open` and `main_backend` name it.
+     */
+    public var id: String
+    public var label: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The backend's id, as an `open` and `main_backend` name it.
+         */id: String, label: String) {
+        self.id = id
+        self.label = label
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MultiplexerChoice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMultiplexerChoice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MultiplexerChoice {
+        return
+            try MultiplexerChoice(
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MultiplexerChoice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMultiplexerChoice_lift(_ buf: RustBuffer) throws -> MultiplexerChoice {
+    return try FfiConverterTypeMultiplexerChoice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeMultiplexerChoice_lower(_ value: MultiplexerChoice) -> RustBuffer {
+    return FfiConverterTypeMultiplexerChoice.lower(value)
 }
 
 
@@ -52867,6 +53060,31 @@ fileprivate struct FfiConverterSequenceTypeModelChipModel: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeMultiplexerChoice: FfiConverterRustBuffer {
+    typealias SwiftType = [MultiplexerChoice]
+
+    public static func write(_ value: [MultiplexerChoice], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMultiplexerChoice.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MultiplexerChoice] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MultiplexerChoice]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMultiplexerChoice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeNamedPane: FfiConverterRustBuffer {
     typealias SwiftType = [NamedPane]
 
@@ -57358,6 +57576,33 @@ public func machineRecordsMerge(copies: [MachineRecord]) -> MachineMerge  {
 })
 }
 /**
+ * `backends` as the snapshot lists them, and the kinds the sidebar hides.
+ */
+public func mainMultiplexer(backends: [LaneBackend], hiddenKinds: [String]) -> MainMultiplexer  {
+    return try!  FfiConverterTypeMainMultiplexer_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_main_multiplexer(
+        FfiConverterSequenceTypeLaneBackend.lower(backends),
+        FfiConverterSequenceString.lower(hiddenKinds),uniffiCallStatus
+    )
+})
+}
+/**
+ * What to say when a terminal opened in another multiplexer than the one
+ * wanted: an `opened` line's `instead_of` (its `backend` and `why`), and the
+ * pane it opened as.
+ */
+public func openedElsewhereNote(wanted: String, why: String, paneId: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_opened_elsewhere_note(
+        FfiConverterString.lower(wanted),
+        FfiConverterString.lower(why),
+        FfiConverterString.lower(paneId),uniffiCallStatus
+    )
+})
+}
+/**
  * A lane line read as the answer to a `set_model`: none for any line but an
  * `ack` or an `error` with an `id`. Match its `uuid` before taking it, since
  * every verb's answers look alike.
@@ -59462,6 +59707,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_machine_records_merge() != 35625) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_main_multiplexer() != 24429) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_opened_elsewhere_note() != 32224) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_set_model_reply() != 4358) {
