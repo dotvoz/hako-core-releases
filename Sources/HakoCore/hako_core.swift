@@ -11341,6 +11341,78 @@ public func FfiConverterTypeChatChecks_lift(_ buf: RustBuffer) throws -> ChatChe
 
 
 /**
+ * What the agent's last words ask, and the short list the person can pick
+ * from (`Chat::choices`).
+ */
+public struct ChatChoices: Equatable, Hashable {
+    /**
+     * The question's sentence, in plain words.
+     */
+    public var question: String
+    /**
+     * Each choice, in the order written: a button's title, and the words
+     * that answer with it.
+     */
+    public var options: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The question's sentence, in plain words.
+         */question: String, 
+        /**
+         * Each choice, in the order written: a button's title, and the words
+         * that answer with it.
+         */options: [String]) {
+        self.question = question
+        self.options = options
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatChoices: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatChoices: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatChoices {
+        return
+            try ChatChoices(
+                question: FfiConverterString.read(from: &buf), 
+                options: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatChoices, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.question, into: &buf)
+        FfiConverterSequenceString.write(value.options, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatChoices_lift(_ buf: RustBuffer) throws -> ChatChoices {
+    return try FfiConverterTypeChatChoices.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatChoices_lower(_ value: ChatChoices) -> RustBuffer {
+    return FfiConverterTypeChatChoices.lower(value)
+}
+
+
+/**
  * One compiler error.
  */
 public struct ChatCompileError: Equatable, Hashable {
@@ -13373,6 +13445,12 @@ public struct ChatUpdate: Equatable, Hashable {
      * saying so (`subagent_chat_gone_words`), and nothing more comes.
      */
     public var gone: Bool
+    /**
+     * The choices the agent's last words offer: buttons under the last
+     * row, each putting its words in the message box. `None` unless the
+     * agent is at rest after a plain question with a short list.
+     */
+    public var choices: ChatChoices?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13435,7 +13513,12 @@ public struct ChatUpdate: Equatable, Hashable {
          * A sub-agent's chat whose session is no longer the pane's (a `gone`
          * reset, `Chat::gone`): the rows stay as they were, under the words
          * saying so (`subagent_chat_gone_words`), and nothing more comes.
-         */gone: Bool) {
+         */gone: Bool, 
+        /**
+         * The choices the agent's last words offer: buttons under the last
+         * row, each putting its words in the message box. `None` unless the
+         * agent is at rest after a plain question with a short list.
+         */choices: ChatChoices? = nil) {
         self.rows = rows
         self.ids = ids
         self.changed = changed
@@ -13450,6 +13533,7 @@ public struct ChatUpdate: Equatable, Hashable {
         self.askPulls = askPulls
         self.askFiles = askFiles
         self.gone = gone
+        self.choices = choices
     }
 
     
@@ -13481,7 +13565,8 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
                 agents: FfiConverterSequenceTypeChatAgent.read(from: &buf), 
                 askPulls: FfiConverterSequenceTypeChatPullRef.read(from: &buf), 
                 askFiles: FfiConverterSequenceTypeChatFileRef.read(from: &buf), 
-                gone: FfiConverterBool.read(from: &buf)
+                gone: FfiConverterBool.read(from: &buf), 
+                choices: FfiConverterOptionTypeChatChoices.read(from: &buf)
         )
     }
 
@@ -13500,6 +13585,7 @@ public struct FfiConverterTypeChatUpdate: FfiConverterRustBuffer {
         FfiConverterSequenceTypeChatPullRef.write(value.askPulls, into: &buf)
         FfiConverterSequenceTypeChatFileRef.write(value.askFiles, into: &buf)
         FfiConverterBool.write(value.gone, into: &buf)
+        FfiConverterOptionTypeChatChoices.write(value.choices, into: &buf)
     }
 }
 
@@ -50011,6 +50097,30 @@ fileprivate struct FfiConverterOptionTypeChatChecks: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeChatChecks.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatChoices: FfiConverterRustBuffer {
+    typealias SwiftType = ChatChoices?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatChoices.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatChoices.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
