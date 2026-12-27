@@ -3333,10 +3333,10 @@ public protocol HeldOutboxProtocol: AnyObject, Sendable {
     func holdApproval(from: HeldFrom, said: String, approval: String, decision: String)  -> Bool
     
     /**
-     * Keeps a message written to `agent` in the conversation `session`;
-     * `answers` where that agent takes it as the answer to its question.
+     * Keeps a message written to `agent`; `answers` where that agent takes
+     * it as the answer to its question.
      */
-    func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?, session: String?)  -> Bool
+    func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?)  -> Bool
     
     /**
      * What to write down after every change; empty when nothing waits.
@@ -3512,10 +3512,10 @@ open func holdApproval(from: HeldFrom, said: String, approval: String, decision:
 }
     
     /**
-     * Keeps a message written to `agent` in the conversation `session`;
-     * `answers` where that agent takes it as the answer to its question.
+     * Keeps a message written to `agent`; `answers` where that agent takes
+     * it as the answer to its question.
      */
-open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?, session: String? = nil) -> Bool  {
+open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_heldoutbox_hold_message(
@@ -3524,8 +3524,7 @@ open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: St
         FfiConverterString.lower(text),
         FfiConverterSequenceTypeHeldFile.lower(files),
         FfiConverterOptionString.lower(agent),
-        FfiConverterOptionTypeHeldAsk.lower(answers),
-        FfiConverterOptionString.lower(session),uniffiCallStatus
+        FfiConverterOptionTypeHeldAsk.lower(answers),uniffiCallStatus
     )
 })
 }
@@ -63213,7 +63212,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_heldoutbox_hold_approval() != 11642) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_heldoutbox_hold_message() != 38483) {
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_message() != 4984) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_heldoutbox_kept() != 9284) {
