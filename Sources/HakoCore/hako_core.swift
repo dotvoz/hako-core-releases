@@ -3323,20 +3323,21 @@ public protocol HeldOutboxProtocol: AnyObject, Sendable {
     
     /**
      * Keeps an answer, `said` in a word or two ("Allow"); empty for a
-     * form's. False while another is on its way.
+     * form's, `about` the command or question it answers. False while
+     * another is on its way.
      */
-    func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine])  -> Bool
+    func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine], about: String?)  -> Bool
     
     /**
      * Keeps a decision for an approval of a joined Codex pane's app-server.
      */
-    func holdApproval(from: HeldFrom, said: String, approval: String, decision: String)  -> Bool
+    func holdApproval(from: HeldFrom, said: String, approval: String, decision: String, about: String?)  -> Bool
     
     /**
-     * Keeps a message written to `agent`; `answers` where that agent takes
-     * it as the answer to its question.
+     * Keeps a message written to `agent` in the conversation `session`;
+     * `answers` where that agent takes it as the answer to its question.
      */
-    func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?)  -> Bool
+    func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?, session: String?)  -> Bool
     
     /**
      * What to write down after every change; empty when nothing waits.
@@ -3480,9 +3481,10 @@ open func forget(host: String) -> [HeldMessage]  {
     
     /**
      * Keeps an answer, `said` in a word or two ("Allow"); empty for a
-     * form's. False while another is on its way.
+     * form's, `about` the command or question it answers. False while
+     * another is on its way.
      */
-open func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine]) -> Bool  {
+open func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAnswerLine], about: String? = nil) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_heldoutbox_hold_answer(
@@ -3490,7 +3492,8 @@ open func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAns
         FfiConverterTypeHeldFrom_lower(from),
         FfiConverterString.lower(said),
         FfiConverterTypeHeldAsk_lower(ask),
-        FfiConverterSequenceTypeHeldAnswerLine.lower(lines),uniffiCallStatus
+        FfiConverterSequenceTypeHeldAnswerLine.lower(lines),
+        FfiConverterOptionString.lower(about),uniffiCallStatus
     )
 })
 }
@@ -3498,7 +3501,7 @@ open func holdAnswer(from: HeldFrom, said: String, ask: HeldAsk, lines: [HeldAns
     /**
      * Keeps a decision for an approval of a joined Codex pane's app-server.
      */
-open func holdApproval(from: HeldFrom, said: String, approval: String, decision: String) -> Bool  {
+open func holdApproval(from: HeldFrom, said: String, approval: String, decision: String, about: String? = nil) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_heldoutbox_hold_approval(
@@ -3506,16 +3509,17 @@ open func holdApproval(from: HeldFrom, said: String, approval: String, decision:
         FfiConverterTypeHeldFrom_lower(from),
         FfiConverterString.lower(said),
         FfiConverterString.lower(approval),
-        FfiConverterString.lower(decision),uniffiCallStatus
+        FfiConverterString.lower(decision),
+        FfiConverterOptionString.lower(about),uniffiCallStatus
     )
 })
 }
     
     /**
-     * Keeps a message written to `agent`; `answers` where that agent takes
-     * it as the answer to its question.
+     * Keeps a message written to `agent` in the conversation `session`;
+     * `answers` where that agent takes it as the answer to its question.
      */
-open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?) -> Bool  {
+open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: String?, answers: HeldAsk?, session: String? = nil) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_heldoutbox_hold_message(
@@ -3524,7 +3528,8 @@ open func holdMessage(from: HeldFrom, text: String, files: [HeldFile], agent: St
         FfiConverterString.lower(text),
         FfiConverterSequenceTypeHeldFile.lower(files),
         FfiConverterOptionString.lower(agent),
-        FfiConverterOptionTypeHeldAsk.lower(answers),uniffiCallStatus
+        FfiConverterOptionTypeHeldAsk.lower(answers),
+        FfiConverterOptionString.lower(session),uniffiCallStatus
     )
 })
 }
@@ -18875,6 +18880,11 @@ public struct HeldShown: Equatable, Hashable {
      */
     public var text: String
     /**
+     * What an answer, or a note on one, is about, on one line: the command
+     * it allows, the question it answers. Empty where that wasn't said.
+     */
+    public var about: String
+    /**
      * How many files go with it.
      */
     public var files: Count
@@ -18897,6 +18907,10 @@ public struct HeldShown: Equatable, Hashable {
          * A message's text.
          */text: String, 
         /**
+         * What an answer, or a note on one, is about, on one line: the command
+         * it allows, the question it answers. Empty where that wasn't said.
+         */about: String, 
+        /**
          * How many files go with it.
          */files: Count, 
         /**
@@ -18907,6 +18921,7 @@ public struct HeldShown: Equatable, Hashable {
         self.lead = lead
         self.words = words
         self.text = text
+        self.about = about
         self.files = files
         self.going = going
     }
@@ -18932,6 +18947,7 @@ public struct FfiConverterTypeHeldShown: FfiConverterRustBuffer {
                 lead: FfiConverterString.read(from: &buf), 
                 words: FfiConverterString.read(from: &buf), 
                 text: FfiConverterString.read(from: &buf), 
+                about: FfiConverterString.read(from: &buf), 
                 files: FfiConverterTypeCount.read(from: &buf), 
                 going: FfiConverterBool.read(from: &buf)
         )
@@ -18943,6 +18959,7 @@ public struct FfiConverterTypeHeldShown: FfiConverterRustBuffer {
         FfiConverterString.write(value.lead, into: &buf)
         FfiConverterString.write(value.words, into: &buf)
         FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.about, into: &buf)
         FfiConverterTypeCount.write(value.files, into: &buf)
         FfiConverterBool.write(value.going, into: &buf)
     }
@@ -63206,13 +63223,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_heldoutbox_forget() != 24817) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_heldoutbox_hold_answer() != 41435) {
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_answer() != 41942) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_heldoutbox_hold_approval() != 11642) {
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_approval() != 43737) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_heldoutbox_hold_message() != 4984) {
+    if (uniffi_hako_core_checksum_method_heldoutbox_hold_message() != 38483) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_heldoutbox_kept() != 9284) {
