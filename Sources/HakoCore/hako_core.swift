@@ -26245,6 +26245,64 @@ public func FfiConverterTypeNoticeFace_lift(_ buf: RustBuffer) throws -> NoticeF
 
 
 /**
+ * A piece of news a notice announces, and when it is over (seconds since
+ * 1970). A device keeps those it has announced for `notice_unfolds`.
+ */
+public struct NoticeNews: Equatable, Hashable {
+    public var key: String
+    public var until: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, until: Int64) {
+        self.key = key
+        self.until = until
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoticeNews: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoticeNews: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoticeNews {
+        return
+            try NoticeNews(
+                key: FfiConverterString.read(from: &buf), 
+                until: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoticeNews, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterInt64.write(value.until, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoticeNews_lift(_ buf: RustBuffer) throws -> NoticeNews {
+    return try FfiConverterTypeNoticeNews.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeNoticeNews_lower(_ value: NoticeNews) -> RustBuffer {
+    return FfiConverterTypeNoticeNews.lower(value)
+}
+
+
+/**
  * One of the things an offered command can be run with.
  */
 public struct OfferChoice: Equatable, Hashable {
@@ -28504,6 +28562,15 @@ public struct PaneNotice: Equatable, Hashable {
      * timer for one that counts down and a plain sign for one that doesn't.
      */
     public var drawnGlyph: Glyph?
+    /**
+     * What it announces (bridge 0.705.0).
+     */
+    public var once: NoticeNews?
+    /**
+     * Whether it folds down to its glyph once announced; one that counts
+     * down doesn't.
+     */
+    public var folds: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -28527,7 +28594,14 @@ public struct PaneNotice: Equatable, Hashable {
         /**
          * The glyph it stands on where it hangs off no mark: its own, else a
          * timer for one that counts down and a plain sign for one that doesn't.
-         */drawnGlyph: Glyph? = nil) {
+         */drawnGlyph: Glyph? = nil, 
+        /**
+         * What it announces (bridge 0.705.0).
+         */once: NoticeNews? = nil, 
+        /**
+         * Whether it folds down to its glyph once announced; one that counts
+         * down doesn't.
+         */folds: Bool = false) {
         self.extensionId = extensionId
         self.label = label
         self.words = words
@@ -28540,6 +28614,8 @@ public struct PaneNotice: Equatable, Hashable {
         self.drawnTone = drawnTone
         self.glyph = glyph
         self.drawnGlyph = drawnGlyph
+        self.once = once
+        self.folds = folds
     }
 
     
@@ -28569,7 +28645,9 @@ public struct FfiConverterTypePaneNotice: FfiConverterRustBuffer {
                 onMark: FfiConverterBool.read(from: &buf), 
                 drawnTone: FfiConverterOptionTypeTone.read(from: &buf), 
                 glyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
-                drawnGlyph: FfiConverterOptionTypeGlyph.read(from: &buf)
+                drawnGlyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                once: FfiConverterOptionTypeNoticeNews.read(from: &buf), 
+                folds: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -28586,6 +28664,8 @@ public struct FfiConverterTypePaneNotice: FfiConverterRustBuffer {
         FfiConverterOptionTypeTone.write(value.drawnTone, into: &buf)
         FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
         FfiConverterOptionTypeGlyph.write(value.drawnGlyph, into: &buf)
+        FfiConverterOptionTypeNoticeNews.write(value.once, into: &buf)
+        FfiConverterBool.write(value.folds, into: &buf)
     }
 }
 
@@ -51591,6 +51671,30 @@ fileprivate struct FfiConverterOptionTypeNoticeFace: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeNoticeNews: FfiConverterRustBuffer {
+    typealias SwiftType = NoticeNews?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeNoticeNews.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeNoticeNews.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePairUrl: FfiConverterRustBuffer {
     typealias SwiftType = PairUrl?
 
@@ -53895,6 +53999,30 @@ fileprivate struct FfiConverterOptionSequenceTypeLaneBackend: FfiConverterRustBu
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionSequenceTypeNoticeNews: FfiConverterRustBuffer {
+    typealias SwiftType = [NoticeNews]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterSequenceTypeNoticeNews.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterSequenceTypeNoticeNews.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionSequenceTypeQueuedAttachment: FfiConverterRustBuffer {
     typealias SwiftType = [QueuedAttachment]?
 
@@ -55931,6 +56059,31 @@ fileprivate struct FfiConverterSequenceTypeNamedPane: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeNamedPane.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeNoticeNews: FfiConverterRustBuffer {
+    typealias SwiftType = [NoticeNews]
+
+    public static func write(_ value: [NoticeNews], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNoticeNews.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NoticeNews] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NoticeNews]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNoticeNews.read(from: &buf))
         }
         return seq
     }
@@ -58710,6 +58863,23 @@ public func noticeFace(notice: PaneNotice, working: Bool, now: Double, previous:
         FfiConverterBool.lower(working),
         FfiConverterDouble.lower(now),
         FfiConverterOptionDouble.lower(previous),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether a folding notice's words come up by themselves on `place` (the
+ * computer and its pane) at `now`, seconds since 1970, on a device that has
+ * announced `seen`: what it has announced from now on when they do, for the
+ * device to keep; none when the notice stays folded, or counts down.
+ */
+public func noticeUnfolds(notice: PaneNotice, place: String, seen: [NoticeNews], now: Double) -> [NoticeNews]?  {
+    return try!  FfiConverterOptionSequenceTypeNoticeNews.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_notice_unfolds(
+        FfiConverterTypePaneNotice_lower(notice),
+        FfiConverterString.lower(place),
+        FfiConverterSequenceTypeNoticeNews.lower(seen),
+        FfiConverterDouble.lower(now),uniffiCallStatus
     )
 })
 }
@@ -62196,6 +62366,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_notice_face() != 60911) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_notice_unfolds() != 20485) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_command_answer_timeout() != 53895) {
