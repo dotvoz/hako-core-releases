@@ -28495,6 +28495,15 @@ public struct PaneNotice: Equatable, Hashable {
      * The tone it draws: its own, else the mark's it hangs off.
      */
     public var drawnTone: Tone?
+    /**
+     * Its own glyph (bridge 0.704.0).
+     */
+    public var glyph: Glyph?
+    /**
+     * The glyph it stands on where it hangs off no mark: its own, else a
+     * timer for one that counts down and a plain sign for one that doesn't.
+     */
+    public var drawnGlyph: Glyph?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -28511,7 +28520,14 @@ public struct PaneNotice: Equatable, Hashable {
          */onMark: Bool, 
         /**
          * The tone it draws: its own, else the mark's it hangs off.
-         */drawnTone: Tone?) {
+         */drawnTone: Tone?, 
+        /**
+         * Its own glyph (bridge 0.704.0).
+         */glyph: Glyph? = nil, 
+        /**
+         * The glyph it stands on where it hangs off no mark: its own, else a
+         * timer for one that counts down and a plain sign for one that doesn't.
+         */drawnGlyph: Glyph? = nil) {
         self.extensionId = extensionId
         self.label = label
         self.words = words
@@ -28522,6 +28538,8 @@ public struct PaneNotice: Equatable, Hashable {
         self.whileQuiet = whileQuiet
         self.onMark = onMark
         self.drawnTone = drawnTone
+        self.glyph = glyph
+        self.drawnGlyph = drawnGlyph
     }
 
     
@@ -28549,7 +28567,9 @@ public struct FfiConverterTypePaneNotice: FfiConverterRustBuffer {
                 counter: FfiConverterOptionTypeCounter.read(from: &buf), 
                 whileQuiet: FfiConverterBool.read(from: &buf), 
                 onMark: FfiConverterBool.read(from: &buf), 
-                drawnTone: FfiConverterOptionTypeTone.read(from: &buf)
+                drawnTone: FfiConverterOptionTypeTone.read(from: &buf), 
+                glyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                drawnGlyph: FfiConverterOptionTypeGlyph.read(from: &buf)
         )
     }
 
@@ -28564,6 +28584,8 @@ public struct FfiConverterTypePaneNotice: FfiConverterRustBuffer {
         FfiConverterBool.write(value.whileQuiet, into: &buf)
         FfiConverterBool.write(value.onMark, into: &buf)
         FfiConverterOptionTypeTone.write(value.drawnTone, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.drawnGlyph, into: &buf)
     }
 }
 
