@@ -793,6 +793,13 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func keep(maxBytes: UInt32)  -> String?
     
     /**
+     * Opens what a skill's chip stands for (`ChatSkill::call`), unfolding
+     * the rows it is folded away in, and says which row to scroll to;
+     * `None` when the chat no longer holds it.
+     */
+    func openCall(call: String)  -> ChatOpenedCall?
+    
+    /**
      * A picture's bytes by its `thumb` or `reference`, once every page of
      * it has arrived; `None` before.
      */
@@ -1111,6 +1118,21 @@ open func keep(maxBytes: UInt32) -> String?  {
     uniffi_hako_core_fn_method_chatmodel_keep(
             self.uniffiCloneHandle(),
         FfiConverterUInt32.lower(maxBytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Opens what a skill's chip stands for (`ChatSkill::call`), unfolding
+     * the rows it is folded away in, and says which row to scroll to;
+     * `None` when the chat no longer holds it.
+     */
+open func openCall(call: String) -> ChatOpenedCall?  {
+    return try!  FfiConverterOptionTypeChatOpenedCall.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_open_call(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(call),uniffiCallStatus
     )
 })
 }
@@ -12450,6 +12472,69 @@ public func FfiConverterTypeChatLinkChip_lift(_ buf: RustBuffer) throws -> ChatL
 
 
 /**
+ * A call opened from its skill's chip ([`ChatModel::open_call`]).
+ */
+public struct ChatOpenedCall: Equatable, Hashable {
+    /**
+     * The row to bring in sight.
+     */
+    public var row: String
+    public var update: ChatUpdate
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The row to bring in sight.
+         */row: String, update: ChatUpdate) {
+        self.row = row
+        self.update = update
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatOpenedCall: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatOpenedCall: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatOpenedCall {
+        return
+            try ChatOpenedCall(
+                row: FfiConverterString.read(from: &buf), 
+                update: FfiConverterTypeChatUpdate.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatOpenedCall, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.row, into: &buf)
+        FfiConverterTypeChatUpdate.write(value.update, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatOpenedCall_lift(_ buf: RustBuffer) throws -> ChatOpenedCall {
+    return try FfiConverterTypeChatOpenedCall.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatOpenedCall_lower(_ value: ChatOpenedCall) -> RustBuffer {
+    return FfiConverterTypeChatOpenedCall.lower(value)
+}
+
+
+/**
  * A picture a call returned.
  */
 public struct ChatPicture: Equatable, Hashable {
@@ -13090,6 +13175,18 @@ public struct ChatRow: Equatable, Hashable {
      * turn opened: the time to show beside it. 0 otherwise.
      */
     public var sent: Int64
+    /**
+     * A tools or worked row: the skills loaded in the work it stands for,
+     * in order, as chips on it folded or not. Each is on one row of its
+     * turn. A row the app leaves out because others name its calls still
+     * draws these.
+     */
+    public var skills: [ChatSkill]
+    /**
+     * A worked row with `skills`: the words beside their chips, in place of
+     * `label`; `""` where loading them is all it did.
+     */
+    public var beside: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13161,7 +13258,17 @@ public struct ChatRow: Equatable, Hashable {
         /**
          * A user row: when the person sent it, where that isn't `at`, when its
          * turn opened: the time to show beside it. 0 otherwise.
-         */sent: Int64 = Int64(0)) {
+         */sent: Int64 = Int64(0), 
+        /**
+         * A tools or worked row: the skills loaded in the work it stands for,
+         * in order, as chips on it folded or not. Each is on one row of its
+         * turn. A row the app leaves out because others name its calls still
+         * draws these.
+         */skills: [ChatSkill] = [], 
+        /**
+         * A worked row with `skills`: the words beside their chips, in place of
+         * `label`; `""` where loading them is all it did.
+         */beside: String = "") {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -13201,6 +13308,8 @@ public struct ChatRow: Equatable, Hashable {
         self.words = words
         self.peer = peer
         self.sent = sent
+        self.skills = skills
+        self.beside = beside
     }
 
     
@@ -13257,7 +13366,9 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
                 words: FfiConverterString.read(from: &buf), 
                 peer: FfiConverterOptionTypePeerSender.read(from: &buf), 
-                sent: FfiConverterInt64.read(from: &buf)
+                sent: FfiConverterInt64.read(from: &buf), 
+                skills: FfiConverterSequenceTypeChatSkill.read(from: &buf), 
+                beside: FfiConverterString.read(from: &buf)
         )
     }
 
@@ -13301,6 +13412,8 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterString.write(value.words, into: &buf)
         FfiConverterOptionTypePeerSender.write(value.peer, into: &buf)
         FfiConverterInt64.write(value.sent, into: &buf)
+        FfiConverterSequenceTypeChatSkill.write(value.skills, into: &buf)
+        FfiConverterString.write(value.beside, into: &buf)
     }
 }
 
@@ -13430,6 +13543,100 @@ public func FfiConverterTypeChatRun_lift(_ buf: RustBuffer) throws -> ChatRun {
 #endif
 @Sendable public func FfiConverterTypeChatRun_lower(_ value: ChatRun) -> RustBuffer {
     return FfiConverterTypeChatRun.lower(value)
+}
+
+
+/**
+ * A skill the agent loaded: a chip with its name, in a colour of its own
+ * that is the same everywhere, and an icon where one clearly fits.
+ */
+public struct ChatSkill: Equatable, Hashable {
+    public var name: String
+    /**
+     * What loaded it: a tap on the chip opens it ([`ChatModel::open_call`]).
+     */
+    public var call: String
+    /**
+     * Its ink on a light and on a dark ground, `0xRRGGBB`. The chip's
+     * ground is the same colour at 16% at most, for the name to read.
+     */
+    public var light: UInt32
+    public var dark: UInt32
+    /**
+     * `cart`, `globe`, `mail`, `branch`, `share`, `eye`, `photo`, `note`,
+     * `rocket`, `calendar`, `chart`, `flask`, `chat`, `language`, `lock` or
+     * `list`, the app's own glyph for each; `""` for none.
+     */
+    public var icon: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, 
+        /**
+         * What loaded it: a tap on the chip opens it ([`ChatModel::open_call`]).
+         */call: String, 
+        /**
+         * Its ink on a light and on a dark ground, `0xRRGGBB`. The chip's
+         * ground is the same colour at 16% at most, for the name to read.
+         */light: UInt32, dark: UInt32, 
+        /**
+         * `cart`, `globe`, `mail`, `branch`, `share`, `eye`, `photo`, `note`,
+         * `rocket`, `calendar`, `chart`, `flask`, `chat`, `language`, `lock` or
+         * `list`, the app's own glyph for each; `""` for none.
+         */icon: String) {
+        self.name = name
+        self.call = call
+        self.light = light
+        self.dark = dark
+        self.icon = icon
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatSkill: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatSkill: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatSkill {
+        return
+            try ChatSkill(
+                name: FfiConverterString.read(from: &buf), 
+                call: FfiConverterString.read(from: &buf), 
+                light: FfiConverterUInt32.read(from: &buf), 
+                dark: FfiConverterUInt32.read(from: &buf), 
+                icon: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatSkill, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.call, into: &buf)
+        FfiConverterUInt32.write(value.light, into: &buf)
+        FfiConverterUInt32.write(value.dark, into: &buf)
+        FfiConverterString.write(value.icon, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatSkill_lift(_ buf: RustBuffer) throws -> ChatSkill {
+    return try FfiConverterTypeChatSkill.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatSkill_lower(_ value: ChatSkill) -> RustBuffer {
+    return FfiConverterTypeChatSkill.lower(value)
 }
 
 
@@ -13733,6 +13940,10 @@ public struct ChatToolLine: Equatable, Hashable {
      * The work it left running in the background.
      */
     public var background: ChatBackground?
+    /**
+     * The skill a skill call loads: its chip stands in place of `summary`.
+     */
+    public var skill: ChatSkill?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13774,7 +13985,10 @@ public struct ChatToolLine: Equatable, Hashable {
          */edit: ChatLineEdit?, 
         /**
          * The work it left running in the background.
-         */background: ChatBackground?) {
+         */background: ChatBackground?, 
+        /**
+         * The skill a skill call loads: its chip stands in place of `summary`.
+         */skill: ChatSkill? = nil) {
         self.id = id
         self.icon = icon
         self.label = label
@@ -13790,6 +14004,7 @@ public struct ChatToolLine: Equatable, Hashable {
         self.note = note
         self.edit = edit
         self.background = background
+        self.skill = skill
     }
 
     
@@ -13822,7 +14037,8 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
                 exit: FfiConverterOptionInt32.read(from: &buf), 
                 note: FfiConverterString.read(from: &buf), 
                 edit: FfiConverterOptionTypeChatLineEdit.read(from: &buf), 
-                background: FfiConverterOptionTypeChatBackground.read(from: &buf)
+                background: FfiConverterOptionTypeChatBackground.read(from: &buf), 
+                skill: FfiConverterOptionTypeChatSkill.read(from: &buf)
         )
     }
 
@@ -13842,6 +14058,7 @@ public struct FfiConverterTypeChatToolLine: FfiConverterRustBuffer {
         FfiConverterString.write(value.note, into: &buf)
         FfiConverterOptionTypeChatLineEdit.write(value.edit, into: &buf)
         FfiConverterOptionTypeChatBackground.write(value.background, into: &buf)
+        FfiConverterOptionTypeChatSkill.write(value.skill, into: &buf)
     }
 }
 
@@ -51940,6 +52157,30 @@ fileprivate struct FfiConverterOptionTypeChatLinkChip: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeChatOpenedCall: FfiConverterRustBuffer {
+    typealias SwiftType = ChatOpenedCall?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatOpenedCall.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatOpenedCall.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeChatPicture: FfiConverterRustBuffer {
     typealias SwiftType = ChatPicture?
 
@@ -52004,6 +52245,30 @@ fileprivate struct FfiConverterOptionTypeChatPullCard: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeChatPullCard.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeChatSkill: FfiConverterRustBuffer {
+    typealias SwiftType = ChatSkill?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeChatSkill.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeChatSkill.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -56318,6 +56583,31 @@ fileprivate struct FfiConverterSequenceTypeChatRun: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeChatRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatSkill: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatSkill]
+
+    public static func write(_ value: [ChatSkill], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatSkill.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatSkill] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatSkill]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatSkill.read(from: &buf))
         }
         return seq
     }
@@ -65044,6 +65334,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_keep() != 61734) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_open_call() != 51447) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_picture() != 39831) {
