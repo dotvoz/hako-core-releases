@@ -12494,6 +12494,12 @@ public struct ChatRow: Equatable, Hashable {
      */
     public var tags: [MessageTag]
     public var words: String
+    /**
+     * A notice row that is another session's message: who sent it. `blocks`
+     * and `plain` are then its words alone, `label` its title ("From
+     * Garden"). Never the person's own message.
+     */
+    public var peer: PeerSender?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -12556,7 +12562,12 @@ public struct ChatRow: Equatable, Hashable {
          * in place of what the message starts with. `blocks` and `words` are
          * then the rest of it; `plain` is the message as sent, whatever is
          * drawn, so Copy and search read that. `words` is `""` with no tag.
-         */tags: [MessageTag] = [], words: String = "") {
+         */tags: [MessageTag] = [], words: String = "", 
+        /**
+         * A notice row that is another session's message: who sent it. `blocks`
+         * and `plain` are then its words alone, `label` its title ("From
+         * Garden"). Never the person's own message.
+         */peer: PeerSender? = nil) {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -12594,6 +12605,7 @@ public struct ChatRow: Equatable, Hashable {
         self.checks = checks
         self.tags = tags
         self.words = words
+        self.peer = peer
     }
 
     
@@ -12648,7 +12660,8 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 picture: FfiConverterOptionTypeChatPicture.read(from: &buf), 
                 checks: FfiConverterOptionTypeChatChecks.read(from: &buf), 
                 tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
-                words: FfiConverterString.read(from: &buf)
+                words: FfiConverterString.read(from: &buf), 
+                peer: FfiConverterOptionTypePeerSender.read(from: &buf)
         )
     }
 
@@ -12690,6 +12703,7 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatChecks.write(value.checks, into: &buf)
         FfiConverterSequenceTypeMessageTag.write(value.tags, into: &buf)
         FfiConverterString.write(value.words, into: &buf)
+        FfiConverterOptionTypePeerSender.write(value.peer, into: &buf)
     }
 }
 
@@ -18857,6 +18871,153 @@ public func FfiConverterTypeHeldNow_lift(_ buf: RustBuffer) throws -> HeldNow {
 #endif
 @Sendable public func FfiConverterTypeHeldNow_lower(_ value: HeldNow) -> RustBuffer {
     return FfiConverterTypeHeldNow.lower(value)
+}
+
+
+public struct HeldPeerAnswers: Equatable, Hashable {
+    public var deliver: Count
+    public var decline: Count
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(deliver: Count, decline: Count) {
+        self.deliver = deliver
+        self.decline = decline
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldPeerAnswers: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldPeerAnswers: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldPeerAnswers {
+        return
+            try HeldPeerAnswers(
+                deliver: FfiConverterTypeCount.read(from: &buf), 
+                decline: FfiConverterTypeCount.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldPeerAnswers, into buf: inout [UInt8]) {
+        FfiConverterTypeCount.write(value.deliver, into: &buf)
+        FfiConverterTypeCount.write(value.decline, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldPeerAnswers_lift(_ buf: RustBuffer) throws -> HeldPeerAnswers {
+    return try FfiConverterTypeHeldPeerAnswers.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldPeerAnswers_lower(_ value: HeldPeerAnswers) -> RustBuffer {
+    return FfiConverterTypeHeldPeerAnswers.lower(value)
+}
+
+
+/**
+ * A message waiting to be let in.
+ */
+public struct HeldPeerMessage: Equatable, Hashable {
+    public var id: String?
+    public var sender: PeerSender
+    /**
+     * "Message from Garden".
+     */
+    public var title: String
+    public var text: String
+    /**
+     * What of the text is missing, in words.
+     */
+    public var note: String?
+    /**
+     * The options that let it in and drop it; none when the prompt couldn't
+     * be read for certain (`held_unread_note`) and the terminal answers it.
+     */
+    public var answers: HeldPeerAnswers?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String? = nil, sender: PeerSender, 
+        /**
+         * "Message from Garden".
+         */title: String, text: String, 
+        /**
+         * What of the text is missing, in words.
+         */note: String? = nil, 
+        /**
+         * The options that let it in and drop it; none when the prompt couldn't
+         * be read for certain (`held_unread_note`) and the terminal answers it.
+         */answers: HeldPeerAnswers? = nil) {
+        self.id = id
+        self.sender = sender
+        self.title = title
+        self.text = text
+        self.note = note
+        self.answers = answers
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HeldPeerMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeldPeerMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HeldPeerMessage {
+        return
+            try HeldPeerMessage(
+                id: FfiConverterOptionString.read(from: &buf), 
+                sender: FfiConverterTypePeerSender.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf), 
+                answers: FfiConverterOptionTypeHeldPeerAnswers.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HeldPeerMessage, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterTypePeerSender.write(value.sender, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterOptionTypeHeldPeerAnswers.write(value.answers, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeldPeerMessage_lift(_ buf: RustBuffer) throws -> HeldPeerMessage {
+    return try FfiConverterTypeHeldPeerMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeHeldPeerMessage_lower(_ value: HeldPeerMessage) -> RustBuffer {
+    return FfiConverterTypeHeldPeerMessage.lower(value)
 }
 
 
@@ -28937,10 +29098,11 @@ public struct PaneQuestion: Equatable, Hashable {
         var submit: QuestionSubmit?
         var form: QuestionForm?
         var request: PermissionRequest?
+        var held: HeldPeerMessage?
         var occurrence: QuestionOccurrence?
         var takesTyping: Bool
 
-        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, form: QuestionForm?, request: PermissionRequest?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
+        init(paneId: String, digest: String?, text: String?, options: [QuestionOption], selected: Count, submit: QuestionSubmit?, form: QuestionForm?, request: PermissionRequest?, held: HeldPeerMessage?, occurrence: QuestionOccurrence?, takesTyping: Bool) {
             self.paneId = paneId
             self.digest = digest
             self.text = text
@@ -28949,12 +29111,13 @@ public struct PaneQuestion: Equatable, Hashable {
             self.submit = submit
             self.form = form
             self.request = request
+            self.held = held
             self.occurrence = occurrence
             self.takesTyping = takesTyping
         }
 
         func copy() -> Storage {
-            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, occurrence: occurrence, takesTyping: takesTyping)
+            Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, held: held, occurrence: occurrence, takesTyping: takesTyping)
         }
     }
 
@@ -29035,6 +29198,17 @@ public struct PaneQuestion: Equatable, Hashable {
             storage.request = newValue
         }
     }
+    /**
+     * A message from another session waiting to be let in, which the
+     * question then is. Set without a `digest` too: the terminal answers it.
+     */
+    public var held: HeldPeerMessage? {
+        get { storage.held }
+        set {
+            ensureUnique()
+            storage.held = newValue
+        }
+    }
     public var occurrence: QuestionOccurrence? {
         get { storage.occurrence }
         set {
@@ -29068,12 +29242,16 @@ public struct PaneQuestion: Equatable, Hashable {
          */submit: QuestionSubmit? = nil, form: QuestionForm? = nil, 
         /**
          * What a permission prompt asks leave for, whole.
-         */request: PermissionRequest? = nil, occurrence: QuestionOccurrence? = nil, 
+         */request: PermissionRequest? = nil, 
+        /**
+         * A message from another session waiting to be let in, which the
+         * question then is. Set without a `digest` too: the terminal answers it.
+         */held: HeldPeerMessage? = nil, occurrence: QuestionOccurrence? = nil, 
         /**
          * A field under the cursor takes words: a free-text prompt, or the
          * menu's "Type something." row selected.
          */takesTyping: Bool = false) {
-        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, occurrence: occurrence, takesTyping: takesTyping)
+        self.storage = Storage(paneId: paneId, digest: digest, text: text, options: options, selected: selected, submit: submit, form: form, request: request, held: held, occurrence: occurrence, takesTyping: takesTyping)
     }
 
     public static func == (lhs: PaneQuestion, rhs: PaneQuestion) -> Bool {
@@ -29086,6 +29264,7 @@ public struct PaneQuestion: Equatable, Hashable {
             && lhs.storage.submit == rhs.storage.submit
             && lhs.storage.form == rhs.storage.form
             && lhs.storage.request == rhs.storage.request
+            && lhs.storage.held == rhs.storage.held
             && lhs.storage.occurrence == rhs.storage.occurrence
             && lhs.storage.takesTyping == rhs.storage.takesTyping
     }
@@ -29099,6 +29278,7 @@ public struct PaneQuestion: Equatable, Hashable {
         hasher.combine(storage.submit)
         hasher.combine(storage.form)
         hasher.combine(storage.request)
+        hasher.combine(storage.held)
         hasher.combine(storage.occurrence)
         hasher.combine(storage.takesTyping)
     }
@@ -29123,6 +29303,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
                 submit: FfiConverterOptionTypeQuestionSubmit.read(from: &buf), 
                 form: FfiConverterOptionTypeQuestionForm.read(from: &buf), 
                 request: FfiConverterOptionTypePermissionRequest.read(from: &buf), 
+                held: FfiConverterOptionTypeHeldPeerMessage.read(from: &buf), 
                 occurrence: FfiConverterOptionTypeQuestionOccurrence.read(from: &buf), 
                 takesTyping: FfiConverterBool.read(from: &buf)
         )
@@ -29137,6 +29318,7 @@ public struct FfiConverterTypePaneQuestion: FfiConverterRustBuffer {
         FfiConverterOptionTypeQuestionSubmit.write(value.submit, into: &buf)
         FfiConverterOptionTypeQuestionForm.write(value.form, into: &buf)
         FfiConverterOptionTypePermissionRequest.write(value.request, into: &buf)
+        FfiConverterOptionTypeHeldPeerMessage.write(value.held, into: &buf)
         FfiConverterOptionTypeQuestionOccurrence.write(value.occurrence, into: &buf)
         FfiConverterBool.write(value.takesTyping, into: &buf)
     }
@@ -29375,6 +29557,93 @@ public func FfiConverterTypePaneSkill_lift(_ buf: RustBuffer) throws -> PaneSkil
 #endif
 @Sendable public func FfiConverterTypePaneSkill_lower(_ value: PaneSkill) -> RustBuffer {
     return FfiConverterTypePaneSkill.lower(value)
+}
+
+
+/**
+ * Which session a message came from.
+ */
+public struct PeerSender: Equatable, Hashable {
+    public var name: String
+    /**
+     * The computer checked which session it is.
+     */
+    public var verified: Bool
+    /**
+     * The pane it runs in on the same computer: a link.
+     */
+    public var paneId: String?
+    public var session: String?
+    /**
+     * What to know about the name, in words, under it.
+     */
+    public var note: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, 
+        /**
+         * The computer checked which session it is.
+         */verified: Bool, 
+        /**
+         * The pane it runs in on the same computer: a link.
+         */paneId: String? = nil, session: String? = nil, 
+        /**
+         * What to know about the name, in words, under it.
+         */note: String? = nil) {
+        self.name = name
+        self.verified = verified
+        self.paneId = paneId
+        self.session = session
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PeerSender: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePeerSender: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PeerSender {
+        return
+            try PeerSender(
+                name: FfiConverterString.read(from: &buf), 
+                verified: FfiConverterBool.read(from: &buf), 
+                paneId: FfiConverterOptionString.read(from: &buf), 
+                session: FfiConverterOptionString.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PeerSender, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.verified, into: &buf)
+        FfiConverterOptionString.write(value.paneId, into: &buf)
+        FfiConverterOptionString.write(value.session, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerSender_lift(_ buf: RustBuffer) throws -> PeerSender {
+    return try FfiConverterTypePeerSender.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePeerSender_lower(_ value: PeerSender) -> RustBuffer {
+    return FfiConverterTypePeerSender.lower(value)
 }
 
 
@@ -51023,6 +51292,54 @@ fileprivate struct FfiConverterOptionTypeHeldMessage: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHeldPeerAnswers: FfiConverterRustBuffer {
+    typealias SwiftType = HeldPeerAnswers?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHeldPeerAnswers.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHeldPeerAnswers.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHeldPeerMessage: FfiConverterRustBuffer {
+    typealias SwiftType = HeldPeerMessage?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHeldPeerMessage.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHeldPeerMessage.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHerdGraphicsAsset: FfiConverterRustBuffer {
     typealias SwiftType = HerdGraphicsAsset?
 
@@ -51951,6 +52268,30 @@ fileprivate struct FfiConverterOptionTypePaneSkill: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePaneSkill.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePeerSender: FfiConverterRustBuffer {
+    typealias SwiftType = PeerSender?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePeerSender.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePeerSender.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -59473,6 +59814,17 @@ public func readHandedOver(message: String) -> HandedOverMessage?  {
 })
 }
 /**
+ * What a held message's card says in place of its buttons when the prompt
+ * couldn't be read for certain.
+ */
+public func heldUnreadNote() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_held_unread_note(uniffiCallStatus
+    )
+})
+}
+/**
  * The probe's output read; `None` for output past
  * [`host_probe_output_cap`], without its markers, or with a stray field.
  */
@@ -62519,6 +62871,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_read_handed_over() != 54784) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_held_unread_note() != 8480) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_host_capabilities() != 31976) {
