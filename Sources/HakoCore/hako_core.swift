@@ -885,6 +885,12 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setShareHosts(hosts: [String])  -> ChatUpdate
     
     /**
+     * What the pane's skills say they do, from its catalog: one whose name
+     * gives no icon wears the one its description clearly gives.
+     */
+    func setSkillAbouts(abouts: [ChatSkillAbout])  -> ChatUpdate
+    
+    /**
      * Whether the pane works now, as the Mac's snapshot says: while it
      * does, its last turn stays open (`Chat::set_working`).
      */
@@ -1305,6 +1311,20 @@ open func setShareHosts(hosts: [String]) -> ChatUpdate  {
     uniffi_hako_core_fn_method_chatmodel_set_share_hosts(
             self.uniffiCloneHandle(),
         FfiConverterSequenceString.lower(hosts),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the pane's skills say they do, from its catalog: one whose name
+     * gives no icon wears the one its description clearly gives.
+     */
+open func setSkillAbouts(abouts: [ChatSkillAbout]) -> ChatUpdate  {
+    return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_set_skill_abouts(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeChatSkillAbout.lower(abouts),uniffiCallStatus
     )
 })
 }
@@ -13550,7 +13570,7 @@ public func FfiConverterTypeChatRun_lift(_ buf: RustBuffer) throws -> ChatRun {
 
 /**
  * A skill the agent loaded: a chip with its name, in a colour of its own
- * that is the same everywhere, and an icon where one clearly fits.
+ * that is the same everywhere, and an icon.
  */
 public struct ChatSkill: Equatable, Hashable {
     public var name: String
@@ -13565,9 +13585,10 @@ public struct ChatSkill: Equatable, Hashable {
     public var light: UInt32
     public var dark: UInt32
     /**
-     * `cart`, `globe`, `mail`, `branch`, `share`, `eye`, `photo`, `note`,
-     * `rocket`, `calendar`, `chart`, `flask`, `chat`, `language`, `lock` or
-     * `list`, the app's own glyph for each; `""` for none.
+     * The key of its icon, one of [`chat_skill_icons`]; draw none for a key
+     * the app has no glyph for. `default` where its name says nothing: the
+     * app then hands over what the skills say they do, once it has read
+     * them ([`ChatModel::set_skill_abouts`]).
      */
     public var icon: String
 
@@ -13582,9 +13603,10 @@ public struct ChatSkill: Equatable, Hashable {
          * ground is the same colour at 16% at most, for the name to read.
          */light: UInt32, dark: UInt32, 
         /**
-         * `cart`, `globe`, `mail`, `branch`, `share`, `eye`, `photo`, `note`,
-         * `rocket`, `calendar`, `chart`, `flask`, `chat`, `language`, `lock` or
-         * `list`, the app's own glyph for each; `""` for none.
+         * The key of its icon, one of [`chat_skill_icons`]; draw none for a key
+         * the app has no glyph for. `default` where its name says nothing: the
+         * app then hands over what the skills say they do, once it has read
+         * them ([`ChatModel::set_skill_abouts`]).
          */icon: String) {
         self.name = name
         self.call = call
@@ -13639,6 +13661,152 @@ public func FfiConverterTypeChatSkill_lift(_ buf: RustBuffer) throws -> ChatSkil
 #endif
 @Sendable public func FfiConverterTypeChatSkill_lower(_ value: ChatSkill) -> RustBuffer {
     return FfiConverterTypeChatSkill.lower(value)
+}
+
+
+/**
+ * What a skill says it does, for its icon.
+ */
+public struct ChatSkillAbout: Equatable, Hashable {
+    /**
+     * Its name or its command (`/share`).
+     */
+    public var name: String
+    public var about: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its name or its command (`/share`).
+         */name: String, about: String) {
+        self.name = name
+        self.about = about
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatSkillAbout: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatSkillAbout: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatSkillAbout {
+        return
+            try ChatSkillAbout(
+                name: FfiConverterString.read(from: &buf), 
+                about: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatSkillAbout, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.about, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatSkillAbout_lift(_ buf: RustBuffer) throws -> ChatSkillAbout {
+    return try FfiConverterTypeChatSkillAbout.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatSkillAbout_lower(_ value: ChatSkillAbout) -> RustBuffer {
+    return FfiConverterTypeChatSkillAbout.lower(value)
+}
+
+
+/**
+ * An icon a skill's chip can wear, and its glyph in each platform's set.
+ */
+public struct ChatSkillIcon: Equatable, Hashable {
+    public var key: String
+    /**
+     * Apple's SF Symbols, iOS 17 and macOS 14 on.
+     */
+    public var sfSymbol: String
+    /**
+     * Android's Material icon.
+     */
+    public var material: String
+    /**
+     * Windows' and Linux's Tabler icon.
+     */
+    public var tabler: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, 
+        /**
+         * Apple's SF Symbols, iOS 17 and macOS 14 on.
+         */sfSymbol: String, 
+        /**
+         * Android's Material icon.
+         */material: String, 
+        /**
+         * Windows' and Linux's Tabler icon.
+         */tabler: String) {
+        self.key = key
+        self.sfSymbol = sfSymbol
+        self.material = material
+        self.tabler = tabler
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatSkillIcon: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatSkillIcon: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatSkillIcon {
+        return
+            try ChatSkillIcon(
+                key: FfiConverterString.read(from: &buf), 
+                sfSymbol: FfiConverterString.read(from: &buf), 
+                material: FfiConverterString.read(from: &buf), 
+                tabler: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatSkillIcon, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.sfSymbol, into: &buf)
+        FfiConverterString.write(value.material, into: &buf)
+        FfiConverterString.write(value.tabler, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatSkillIcon_lift(_ buf: RustBuffer) throws -> ChatSkillIcon {
+    return try FfiConverterTypeChatSkillIcon.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatSkillIcon_lower(_ value: ChatSkillIcon) -> RustBuffer {
+    return FfiConverterTypeChatSkillIcon.lower(value)
 }
 
 
@@ -56696,6 +56864,56 @@ fileprivate struct FfiConverterSequenceTypeChatSkill: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeChatSkillAbout: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatSkillAbout]
+
+    public static func write(_ value: [ChatSkillAbout], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatSkillAbout.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatSkillAbout] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatSkillAbout]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatSkillAbout.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatSkillIcon: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatSkillIcon]
+
+    public static func write(_ value: [ChatSkillIcon], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatSkillIcon.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatSkillIcon] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatSkillIcon]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatSkillIcon.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatTableRow: FfiConverterRustBuffer {
     typealias SwiftType = [ChatTableRow]
 
@@ -60697,6 +60915,16 @@ public func chatNoticeWords(notice: String) -> String  {
 })
 }
 /**
+ * Every icon a skill's chip can wear, the plain `default` first.
+ */
+public func chatSkillIcons() -> [ChatSkillIcon]  {
+    return try!  FfiConverterSequenceTypeChatSkillIcon.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_chat_skill_icons(uniffiCallStatus
+    )
+})
+}
+/**
  * A thinking row's words for its seconds: `Thought for 8s`,
  * `Thought for 1m 5s`, or `Thought` for 0.
  */
@@ -64465,6 +64693,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_chat_notice_words() != 59393) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_chat_skill_icons() != 28685) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_chat_thought_words() != 60932) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -65450,6 +65681,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_share_hosts() != 27230) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_chatmodel_set_skill_abouts() != 56921) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_working() != 65506) {
