@@ -9328,6 +9328,155 @@ public func FfiConverterTypeSidebarRows_lift(_ handle: UInt64) throws -> Sidebar
 
 
 /**
+ * One `change_agent` to send, on the lane the pane is on. Written again on
+ * each new connection until it is answered: the bridge runs it once.
+ */
+public struct AgentChange: Equatable, Hashable {
+    /**
+     * The line's `id` and `uuid` both, as the app gave it.
+     */
+    public var uuid: String
+    public var paneId: String
+    public var kind: AgentChangeKind
+    public var agent: String?
+    /**
+     * The person agreed to cut a turn off or leave a question.
+     */
+    public var confirm: Bool
+    /**
+     * The mode the agent named starts in (`auto`, `bypassPermissions`).
+     */
+    public var permission: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The line's `id` and `uuid` both, as the app gave it.
+         */uuid: String, paneId: String, kind: AgentChangeKind, agent: String? = nil, 
+        /**
+         * The person agreed to cut a turn off or leave a question.
+         */confirm: Bool = false, 
+        /**
+         * The mode the agent named starts in (`auto`, `bypassPermissions`).
+         */permission: String? = nil) {
+        self.uuid = uuid
+        self.paneId = paneId
+        self.kind = kind
+        self.agent = agent
+        self.confirm = confirm
+        self.permission = permission
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentChange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentChange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentChange {
+        return
+            try AgentChange(
+                uuid: FfiConverterString.read(from: &buf), 
+                paneId: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeAgentChangeKind.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf), 
+                confirm: FfiConverterBool.read(from: &buf), 
+                permission: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentChange, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterString.write(value.paneId, into: &buf)
+        FfiConverterTypeAgentChangeKind.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterBool.write(value.confirm, into: &buf)
+        FfiConverterOptionString.write(value.permission, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentChange_lift(_ buf: RustBuffer) throws -> AgentChange {
+    return try FfiConverterTypeAgentChange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentChange_lower(_ value: AgentChange) -> RustBuffer {
+    return FfiConverterTypeAgentChange.lower(value)
+}
+
+
+/**
+ * The answer to the change `uuid` was.
+ */
+public struct AgentChangeReply: Equatable, Hashable {
+    public var uuid: String
+    public var answer: AgentChangeAnswer
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uuid: String, answer: AgentChangeAnswer) {
+        self.uuid = uuid
+        self.answer = answer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentChangeReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentChangeReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentChangeReply {
+        return
+            try AgentChangeReply(
+                uuid: FfiConverterString.read(from: &buf), 
+                answer: FfiConverterTypeAgentChangeAnswer.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentChangeReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uuid, into: &buf)
+        FfiConverterTypeAgentChangeAnswer.write(value.answer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentChangeReply_lift(_ buf: RustBuffer) throws -> AgentChangeReply {
+    return try FfiConverterTypeAgentChangeReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentChangeReply_lower(_ value: AgentChangeReply) -> RustBuffer {
+    return FfiConverterTypeAgentChangeReply.lower(value)
+}
+
+
+/**
  * Text an agent link hands over (`attach=…&attach_title=…&attach_subtitle=…
  * &attach_icon=…`): Home's composer holds it as a pasted-text tile, sent
  * ahead of the typed words. The link is untrusted and the label only names
@@ -9789,6 +9938,442 @@ public func FfiConverterTypeAgentLinkStart_lift(_ buf: RustBuffer) throws -> Age
 #endif
 @Sendable public func FfiConverterTypeAgentLinkStart_lower(_ value: AgentLinkStart) -> RustBuffer {
     return FfiConverterTypeAgentLinkStart.lower(value)
+}
+
+
+/**
+ * The menu, top to bottom: `headline` and `detail`, `lead`, `rows`, `agents`.
+ */
+public struct AgentMenu: Equatable, Hashable {
+    public var state: AgentMenuState
+    public var agent: String
+    public var headline: String?
+    public var detail: String?
+    public var lead: AgentMenuRow?
+    public var rows: [AgentMenuRow]
+    public var agents: AgentMenuAgents?
+    /**
+     * Whom the work can be handed to.
+     */
+    public var handOver: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(state: AgentMenuState, agent: String, headline: String?, detail: String?, lead: AgentMenuRow?, rows: [AgentMenuRow], agents: AgentMenuAgents?, 
+        /**
+         * Whom the work can be handed to.
+         */handOver: [String]) {
+        self.state = state
+        self.agent = agent
+        self.headline = headline
+        self.detail = detail
+        self.lead = lead
+        self.rows = rows
+        self.agents = agents
+        self.handOver = handOver
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentMenu: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenu: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenu {
+        return
+            try AgentMenu(
+                state: FfiConverterTypeAgentMenuState.read(from: &buf), 
+                agent: FfiConverterString.read(from: &buf), 
+                headline: FfiConverterOptionString.read(from: &buf), 
+                detail: FfiConverterOptionString.read(from: &buf), 
+                lead: FfiConverterOptionTypeAgentMenuRow.read(from: &buf), 
+                rows: FfiConverterSequenceTypeAgentMenuRow.read(from: &buf), 
+                agents: FfiConverterOptionTypeAgentMenuAgents.read(from: &buf), 
+                handOver: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentMenu, into buf: inout [UInt8]) {
+        FfiConverterTypeAgentMenuState.write(value.state, into: &buf)
+        FfiConverterString.write(value.agent, into: &buf)
+        FfiConverterOptionString.write(value.headline, into: &buf)
+        FfiConverterOptionString.write(value.detail, into: &buf)
+        FfiConverterOptionTypeAgentMenuRow.write(value.lead, into: &buf)
+        FfiConverterSequenceTypeAgentMenuRow.write(value.rows, into: &buf)
+        FfiConverterOptionTypeAgentMenuAgents.write(value.agents, into: &buf)
+        FfiConverterSequenceString.write(value.handOver, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenu_lift(_ buf: RustBuffer) throws -> AgentMenu {
+    return try FfiConverterTypeAgentMenu.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenu_lower(_ value: AgentMenu) -> RustBuffer {
+    return FfiConverterTypeAgentMenu.lower(value)
+}
+
+
+/**
+ * The agents a tap starts one of.
+ */
+public struct AgentMenuAgents: Equatable, Hashable {
+    public var title: String
+    /**
+     * In a session of its own beside this one, not in this pane.
+     */
+    public var beside: Bool
+    public var ids: [String]
+    /**
+     * The one that runs now.
+     */
+    public var current: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, 
+        /**
+         * In a session of its own beside this one, not in this pane.
+         */beside: Bool, ids: [String], 
+        /**
+         * The one that runs now.
+         */current: String?) {
+        self.title = title
+        self.beside = beside
+        self.ids = ids
+        self.current = current
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentMenuAgents: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuAgents: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuAgents {
+        return
+            try AgentMenuAgents(
+                title: FfiConverterString.read(from: &buf), 
+                beside: FfiConverterBool.read(from: &buf), 
+                ids: FfiConverterSequenceString.read(from: &buf), 
+                current: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentMenuAgents, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterBool.write(value.beside, into: &buf)
+        FfiConverterSequenceString.write(value.ids, into: &buf)
+        FfiConverterOptionString.write(value.current, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuAgents_lift(_ buf: RustBuffer) throws -> AgentMenuAgents {
+    return try FfiConverterTypeAgentMenuAgents.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuAgents_lower(_ value: AgentMenuAgents) -> RustBuffer {
+    return FfiConverterTypeAgentMenuAgents.lower(value)
+}
+
+
+/**
+ * What the menu reads of its pane.
+ */
+public struct AgentMenuPane: Equatable, Hashable {
+    /**
+     * The agent that runs; none for a shell.
+     */
+    public var agent: String?
+    public var working: Bool
+    public var blocked: Bool
+    /**
+     * A person has said something in the session.
+     */
+    public var talked: Bool
+    /**
+     * The agent that quit here, and whether it can be resumed.
+     */
+    public var ended: String?
+    public var resumes: Bool
+    /**
+     * The welcome's `change_agent`; empty from a bridge without it.
+     */
+    public var kinds: [String]
+    public var handsOver: [String]
+    /**
+     * The agents this computer can start, as it lists them.
+     */
+    public var starts: [String]
+    /**
+     * The agent this device last started.
+     */
+    public var favourite: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The agent that runs; none for a shell.
+         */agent: String?, working: Bool = false, blocked: Bool = false, 
+        /**
+         * A person has said something in the session.
+         */talked: Bool = false, 
+        /**
+         * The agent that quit here, and whether it can be resumed.
+         */ended: String? = nil, resumes: Bool = false, 
+        /**
+         * The welcome's `change_agent`; empty from a bridge without it.
+         */kinds: [String] = [], handsOver: [String] = [], 
+        /**
+         * The agents this computer can start, as it lists them.
+         */starts: [String] = [], 
+        /**
+         * The agent this device last started.
+         */favourite: String? = nil) {
+        self.agent = agent
+        self.working = working
+        self.blocked = blocked
+        self.talked = talked
+        self.ended = ended
+        self.resumes = resumes
+        self.kinds = kinds
+        self.handsOver = handsOver
+        self.starts = starts
+        self.favourite = favourite
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentMenuPane: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuPane: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuPane {
+        return
+            try AgentMenuPane(
+                agent: FfiConverterOptionString.read(from: &buf), 
+                working: FfiConverterBool.read(from: &buf), 
+                blocked: FfiConverterBool.read(from: &buf), 
+                talked: FfiConverterBool.read(from: &buf), 
+                ended: FfiConverterOptionString.read(from: &buf), 
+                resumes: FfiConverterBool.read(from: &buf), 
+                kinds: FfiConverterSequenceString.read(from: &buf), 
+                handsOver: FfiConverterSequenceString.read(from: &buf), 
+                starts: FfiConverterSequenceString.read(from: &buf), 
+                favourite: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentMenuPane, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.agent, into: &buf)
+        FfiConverterBool.write(value.working, into: &buf)
+        FfiConverterBool.write(value.blocked, into: &buf)
+        FfiConverterBool.write(value.talked, into: &buf)
+        FfiConverterOptionString.write(value.ended, into: &buf)
+        FfiConverterBool.write(value.resumes, into: &buf)
+        FfiConverterSequenceString.write(value.kinds, into: &buf)
+        FfiConverterSequenceString.write(value.handsOver, into: &buf)
+        FfiConverterSequenceString.write(value.starts, into: &buf)
+        FfiConverterOptionString.write(value.favourite, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuPane_lift(_ buf: RustBuffer) throws -> AgentMenuPane {
+    return try FfiConverterTypeAgentMenuPane.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuPane_lower(_ value: AgentMenuPane) -> RustBuffer {
+    return FfiConverterTypeAgentMenuPane.lower(value)
+}
+
+
+/**
+ * What a row asks before it acts.
+ */
+public struct AgentMenuQuestion: Equatable, Hashable {
+    public var title: String
+    public var detail: String
+    /**
+     * The button that agrees.
+     */
+    public var agree: String
+    public var destructive: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, detail: String, 
+        /**
+         * The button that agrees.
+         */agree: String, destructive: Bool) {
+        self.title = title
+        self.detail = detail
+        self.agree = agree
+        self.destructive = destructive
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentMenuQuestion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuQuestion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuQuestion {
+        return
+            try AgentMenuQuestion(
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf), 
+                agree: FfiConverterString.read(from: &buf), 
+                destructive: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentMenuQuestion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+        FfiConverterString.write(value.agree, into: &buf)
+        FfiConverterBool.write(value.destructive, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuQuestion_lift(_ buf: RustBuffer) throws -> AgentMenuQuestion {
+    return try FfiConverterTypeAgentMenuQuestion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuQuestion_lower(_ value: AgentMenuQuestion) -> RustBuffer {
+    return FfiConverterTypeAgentMenuQuestion.lower(value)
+}
+
+
+public struct AgentMenuRow: Equatable, Hashable {
+    public var act: AgentMenuAct
+    public var title: String
+    public var detail: String?
+    public var destructive: Bool
+    public var question: AgentMenuQuestion?
+    /**
+     * The command it sends the agent (`/clear`).
+     */
+    public var command: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(act: AgentMenuAct, title: String, detail: String?, destructive: Bool, question: AgentMenuQuestion?, 
+        /**
+         * The command it sends the agent (`/clear`).
+         */command: String?) {
+        self.act = act
+        self.title = title
+        self.detail = detail
+        self.destructive = destructive
+        self.question = question
+        self.command = command
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentMenuRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuRow {
+        return
+            try AgentMenuRow(
+                act: FfiConverterTypeAgentMenuAct.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterOptionString.read(from: &buf), 
+                destructive: FfiConverterBool.read(from: &buf), 
+                question: FfiConverterOptionTypeAgentMenuQuestion.read(from: &buf), 
+                command: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentMenuRow, into buf: inout [UInt8]) {
+        FfiConverterTypeAgentMenuAct.write(value.act, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.detail, into: &buf)
+        FfiConverterBool.write(value.destructive, into: &buf)
+        FfiConverterOptionTypeAgentMenuQuestion.write(value.question, into: &buf)
+        FfiConverterOptionString.write(value.command, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuRow_lift(_ buf: RustBuffer) throws -> AgentMenuRow {
+    return try FfiConverterTypeAgentMenuRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuRow_lower(_ value: AgentMenuRow) -> RustBuffer {
+    return FfiConverterTypeAgentMenuRow.lower(value)
 }
 
 
@@ -22695,6 +23280,11 @@ public struct LaneWelcome: Equatable, Hashable {
      * for a pane whose backend can't.
      */
     public var `switch`: [String: [String]]?
+    /**
+     * `change_agent`: what a pane's agent can be put through; none from a
+     * bridge without it.
+     */
+    public var changeAgent: WelcomeChangeAgent?
     public var changes: Bool
     public var commits: Bool
     public var pullChanges: Bool
@@ -22822,7 +23412,11 @@ public struct LaneWelcome: Equatable, Hashable {
          * `switch`: for each agent, what of a running session `set_model`
          * changes (`model`, `effort`); none from a bridge without it, and none
          * for a pane whose backend can't.
-         */`switch`: [String: [String]]? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
+         */`switch`: [String: [String]]? = nil, 
+        /**
+         * `change_agent`: what a pane's agent can be put through; none from a
+         * bridge without it.
+         */changeAgent: WelcomeChangeAgent? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
         /**
          * The bridge follows the shell a chat's command runs in.
          */commandFollow: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
@@ -22905,6 +23499,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.chat = chat
         self.control = control
         self.`switch` = `switch`
+        self.changeAgent = changeAgent
         self.changes = changes
         self.commits = commits
         self.pullChanges = pullChanges
@@ -23004,6 +23599,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 chat: FfiConverterOptionTypeWelcomeChat.read(from: &buf), 
                 control: FfiConverterOptionTypeWelcomeControl.read(from: &buf), 
                 switch: FfiConverterOptionDictionaryStringSequenceString.read(from: &buf), 
+                changeAgent: FfiConverterOptionTypeWelcomeChangeAgent.read(from: &buf), 
                 changes: FfiConverterBool.read(from: &buf), 
                 commits: FfiConverterBool.read(from: &buf), 
                 pullChanges: FfiConverterBool.read(from: &buf), 
@@ -23089,6 +23685,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeChat.write(value.chat, into: &buf)
         FfiConverterOptionTypeWelcomeControl.write(value.control, into: &buf)
         FfiConverterOptionDictionaryStringSequenceString.write(value.`switch`, into: &buf)
+        FfiConverterOptionTypeWelcomeChangeAgent.write(value.changeAgent, into: &buf)
         FfiConverterBool.write(value.changes, into: &buf)
         FfiConverterBool.write(value.commits, into: &buf)
         FfiConverterBool.write(value.pullChanges, into: &buf)
@@ -23650,6 +24247,8 @@ public struct MacPane: Equatable, Hashable {
         var foregroundModel: String?
         var atPrompt: Bool
         var waiting: String?
+        var ended: PaneEnded?
+        var changing: PaneChanging?
         var control: PaneControl?
         var projects: [PaneProject]
         var later: LaterMark?
@@ -23664,7 +24263,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, ended: PaneEnded?, changing: PaneChanging?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -23695,6 +24294,8 @@ public struct MacPane: Equatable, Hashable {
             self.foregroundModel = foregroundModel
             self.atPrompt = atPrompt
             self.waiting = waiting
+            self.ended = ended
+            self.changing = changing
             self.control = control
             self.projects = projects
             self.later = later
@@ -23711,7 +24312,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -23972,6 +24573,26 @@ public struct MacPane: Equatable, Hashable {
         }
     }
     /**
+     * The agent that quit here, its shell at its prompt.
+     */
+    public var ended: PaneEnded? {
+        get { storage.ended }
+        set {
+            ensureUnique()
+            storage.ended = newValue
+        }
+    }
+    /**
+     * The change of agent it is going through.
+     */
+    public var changing: PaneChanging? {
+        get { storage.changing }
+        set {
+            ensureUnique()
+            storage.changing = newValue
+        }
+    }
+    /**
      * Its Codex app-server, while the computer has joined it: the turn it
      * runs and the approvals it waits on.
      */
@@ -24139,6 +24760,12 @@ public struct MacPane: Equatable, Hashable {
          * `question`, `password` or `choice` (`command_waiting_words`).
          */waiting: String? = nil, 
         /**
+         * The agent that quit here, its shell at its prompt.
+         */ended: PaneEnded? = nil, 
+        /**
+         * The change of agent it is going through.
+         */changing: PaneChanging? = nil, 
+        /**
          * Its Codex app-server, while the computer has joined it: the turn it
          * runs and the approvals it waits on.
          */control: PaneControl? = nil, 
@@ -24173,7 +24800,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -24208,6 +24835,8 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.foregroundModel == rhs.storage.foregroundModel
             && lhs.storage.atPrompt == rhs.storage.atPrompt
             && lhs.storage.waiting == rhs.storage.waiting
+            && lhs.storage.ended == rhs.storage.ended
+            && lhs.storage.changing == rhs.storage.changing
             && lhs.storage.control == rhs.storage.control
             && lhs.storage.projects == rhs.storage.projects
             && lhs.storage.later == rhs.storage.later
@@ -24254,6 +24883,8 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.foregroundModel)
         hasher.combine(storage.atPrompt)
         hasher.combine(storage.waiting)
+        hasher.combine(storage.ended)
+        hasher.combine(storage.changing)
         hasher.combine(storage.control)
         hasher.combine(storage.projects)
         hasher.combine(storage.later)
@@ -24311,6 +24942,8 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 foregroundModel: FfiConverterOptionString.read(from: &buf), 
                 atPrompt: FfiConverterBool.read(from: &buf), 
                 waiting: FfiConverterOptionString.read(from: &buf), 
+                ended: FfiConverterOptionTypePaneEnded.read(from: &buf), 
+                changing: FfiConverterOptionTypePaneChanging.read(from: &buf), 
                 control: FfiConverterOptionTypePaneControl.read(from: &buf), 
                 projects: FfiConverterSequenceTypePaneProject.read(from: &buf), 
                 later: FfiConverterOptionTypeLaterMark.read(from: &buf), 
@@ -24358,6 +24991,8 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.foregroundModel, into: &buf)
         FfiConverterBool.write(value.atPrompt, into: &buf)
         FfiConverterOptionString.write(value.waiting, into: &buf)
+        FfiConverterOptionTypePaneEnded.write(value.ended, into: &buf)
+        FfiConverterOptionTypePaneChanging.write(value.changing, into: &buf)
         FfiConverterOptionTypePaneControl.write(value.control, into: &buf)
         FfiConverterSequenceTypePaneProject.write(value.projects, into: &buf)
         FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
@@ -26960,6 +27595,63 @@ public func FfiConverterTypePaneBackend_lift(_ buf: RustBuffer) throws -> PaneBa
 
 
 /**
+ * A change of agent under way, and the agent it is for.
+ */
+public struct PaneChanging: Equatable, Hashable {
+    public var kind: AgentChangeKind
+    public var agent: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: AgentChangeKind, agent: String? = nil) {
+        self.kind = kind
+        self.agent = agent
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneChanging: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneChanging: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneChanging {
+        return
+            try PaneChanging(
+                kind: FfiConverterTypeAgentChangeKind.read(from: &buf), 
+                agent: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneChanging, into buf: inout [UInt8]) {
+        FfiConverterTypeAgentChangeKind.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.agent, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneChanging_lift(_ buf: RustBuffer) throws -> PaneChanging {
+    return try FfiConverterTypePaneChanging.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneChanging_lower(_ value: PaneChanging) -> RustBuffer {
+    return FfiConverterTypePaneChanging.lower(value)
+}
+
+
+/**
  * A command a pane's menu offers: an enabled extension's declared action.
  */
 public struct PaneCommand: Equatable, Hashable {
@@ -27479,6 +28171,64 @@ public func FfiConverterTypePaneDecorationsEntry_lift(_ buf: RustBuffer) throws 
 #endif
 @Sendable public func FfiConverterTypePaneDecorationsEntry_lower(_ value: PaneDecorationsEntry) -> RustBuffer {
     return FfiConverterTypePaneDecorationsEntry.lower(value)
+}
+
+
+/**
+ * The agent that quit in a pane whose shell is still there, and whether its
+ * conversation can be resumed in it.
+ */
+public struct PaneEnded: Equatable, Hashable {
+    public var agent: String
+    public var resumes: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(agent: String, resumes: Bool = false) {
+        self.agent = agent
+        self.resumes = resumes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaneEnded: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaneEnded: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaneEnded {
+        return
+            try PaneEnded(
+                agent: FfiConverterString.read(from: &buf), 
+                resumes: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaneEnded, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.agent, into: &buf)
+        FfiConverterBool.write(value.resumes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaneEnded_lift(_ buf: RustBuffer) throws -> PaneEnded {
+    return try FfiConverterTypePaneEnded.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaneEnded_lower(_ value: PaneEnded) -> RustBuffer {
+    return FfiConverterTypePaneEnded.lower(value)
 }
 
 
@@ -38155,6 +38905,60 @@ public func FfiConverterTypeWelcomeCapabilities_lift(_ buf: RustBuffer) throws -
 }
 
 
+public struct WelcomeChangeAgent: Equatable, Hashable {
+    public var kinds: [String]
+    public var handsOver: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kinds: [String], handsOver: [String]) {
+        self.kinds = kinds
+        self.handsOver = handsOver
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeChangeAgent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeChangeAgent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeChangeAgent {
+        return
+            try WelcomeChangeAgent(
+                kinds: FfiConverterSequenceString.read(from: &buf), 
+                handsOver: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeChangeAgent, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.kinds, into: &buf)
+        FfiConverterSequenceString.write(value.handsOver, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeChangeAgent_lift(_ buf: RustBuffer) throws -> WelcomeChangeAgent {
+    return try FfiConverterTypeWelcomeChangeAgent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeChangeAgent_lower(_ value: WelcomeChangeAgent) -> RustBuffer {
+    return FfiConverterTypeWelcomeChangeAgent.lower(value)
+}
+
+
 /**
  * `chat`: the agents whose panes the bridge reads as a chat, the event
  * kinds it sends, and the agents whose sub-agents open as chats of their
@@ -40248,6 +41052,175 @@ public func FfiConverterTypeWorkspaceProject_lift(_ buf: RustBuffer) throws -> W
 
 
 /**
+ * How a change ended.
+ */
+
+public enum AgentChangeAnswer: Equatable, Hashable {
+    
+    case changed(
+        /**
+         * The pane to look at now: a hand over's new one.
+         */paneId: String?, 
+        /**
+         * What was in the old agent's prompt box.
+         */draft: String?
+    )
+    case refused(reason: String, 
+        /**
+         * The bridge's sentence; empty when it gave none.
+         */words: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentChangeAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentChangeAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = AgentChangeAnswer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentChangeAnswer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .changed(paneId: try FfiConverterOptionString.read(from: &buf), draft: try FfiConverterOptionString.read(from: &buf)
+        )
+        
+        case 2: return .refused(reason: try FfiConverterString.read(from: &buf), words: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentChangeAnswer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .changed(paneId,draft):
+            writeInt(&buf, Int32(1))
+            FfiConverterOptionString.write(paneId, into: &buf)
+            FfiConverterOptionString.write(draft, into: &buf)
+            
+        
+        case let .refused(reason,words):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(reason, into: &buf)
+            FfiConverterString.write(words, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentChangeAnswer_lift(_ buf: RustBuffer) throws -> AgentChangeAnswer {
+    return try FfiConverterTypeAgentChangeAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentChangeAnswer_lower(_ value: AgentChangeAnswer) -> RustBuffer {
+    return FfiConverterTypeAgentChangeAnswer.lower(value)
+}
+
+
+
+/**
+ * What a change of a pane's agent does.
+ */
+
+public enum AgentChangeKind: Equatable, Hashable {
+    
+    case quit
+    case `switch`
+    case resume
+    case handOver
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentChangeKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentChangeKind: FfiConverterRustBuffer {
+    typealias SwiftType = AgentChangeKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentChangeKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .quit
+        
+        case 2: return .`switch`
+        
+        case 3: return .resume
+        
+        case 4: return .handOver
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentChangeKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .quit:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .`switch`:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .resume:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .handOver:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentChangeKind_lift(_ buf: RustBuffer) throws -> AgentChangeKind {
+    return try FfiConverterTypeAgentChangeKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentChangeKind_lower(_ value: AgentChangeKind) -> RustBuffer {
+    return FfiConverterTypeAgentChangeKind.lower(value)
+}
+
+
+
+/**
  * What an attachment's tile draws beside its title.
  */
 
@@ -40504,6 +41477,197 @@ public func FfiConverterTypeAgentLinkReason_lift(_ buf: RustBuffer) throws -> Ag
 #endif
 @Sendable public func FfiConverterTypeAgentLinkReason_lower(_ value: AgentLinkReason) -> RustBuffer {
     return FfiConverterTypeAgentLinkReason.lower(value)
+}
+
+
+
+
+public enum AgentMenuAct: Equatable, Hashable {
+    
+    case resume
+    case close
+    case quit
+    case clear
+    case compact
+    case handOver
+    case dismissQuestion
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentMenuAct: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuAct: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenuAct
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuAct {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .resume
+        
+        case 2: return .close
+        
+        case 3: return .quit
+        
+        case 4: return .clear
+        
+        case 5: return .compact
+        
+        case 6: return .handOver
+        
+        case 7: return .dismissQuestion
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentMenuAct, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .resume:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .close:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .quit:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .clear:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .compact:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .handOver:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .dismissQuestion:
+            writeInt(&buf, Int32(7))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuAct_lift(_ buf: RustBuffer) throws -> AgentMenuAct {
+    return try FfiConverterTypeAgentMenuAct.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuAct_lower(_ value: AgentMenuAct) -> RustBuffer {
+    return FfiConverterTypeAgentMenuAct.lower(value)
+}
+
+
+
+
+public enum AgentMenuState: Equatable, Hashable {
+    
+    case fresh
+    case idle
+    case working
+    case blocked
+    /**
+     * The agent has quit, and its shell is still there.
+     */
+    case ended
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension AgentMenuState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentMenuState: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenuState
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentMenuState {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .fresh
+        
+        case 2: return .idle
+        
+        case 3: return .working
+        
+        case 4: return .blocked
+        
+        case 5: return .ended
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: AgentMenuState, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .fresh:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .idle:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .working:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .blocked:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .ended:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentMenuState_lift(_ buf: RustBuffer) throws -> AgentMenuState {
+    return try FfiConverterTypeAgentMenuState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeAgentMenuState_lower(_ value: AgentMenuState) -> RustBuffer {
+    return FfiConverterTypeAgentMenuState.lower(value)
 }
 
 
@@ -50404,6 +51568,30 @@ fileprivate struct FfiConverterOptionTypeQuestionCarousel: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeAgentChangeReply: FfiConverterRustBuffer {
+    typealias SwiftType = AgentChangeReply?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentChangeReply.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentChangeReply.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeAgentLinkAttachment: FfiConverterRustBuffer {
     typealias SwiftType = AgentLinkAttachment?
 
@@ -50420,6 +51608,102 @@ fileprivate struct FfiConverterOptionTypeAgentLinkAttachment: FfiConverterRustBu
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeAgentLinkAttachment.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAgentMenu: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenu?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentMenu.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentMenu.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAgentMenuAgents: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenuAgents?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentMenuAgents.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentMenuAgents.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAgentMenuQuestion: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenuQuestion?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentMenuQuestion.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentMenuQuestion.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAgentMenuRow: FfiConverterRustBuffer {
+    typealias SwiftType = AgentMenuRow?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAgentMenuRow.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAgentMenuRow.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -52084,6 +53368,30 @@ fileprivate struct FfiConverterOptionTypePaneBackend: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePaneChanging: FfiConverterRustBuffer {
+    typealias SwiftType = PaneChanging?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePaneChanging.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePaneChanging.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypePaneControl: FfiConverterRustBuffer {
     typealias SwiftType = PaneControl?
 
@@ -52124,6 +53432,30 @@ fileprivate struct FfiConverterOptionTypePaneDecorations: FfiConverterRustBuffer
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePaneDecorations.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePaneEnded: FfiConverterRustBuffer {
+    typealias SwiftType = PaneEnded?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePaneEnded.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePaneEnded.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -53084,6 +54416,30 @@ fileprivate struct FfiConverterOptionTypeWelcomeCapabilities: FfiConverterRustBu
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeWelcomeCapabilities.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeWelcomeChangeAgent: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeChangeAgent?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeChangeAgent.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeChangeAgent.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -54600,6 +55956,31 @@ fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeAgentMenuRow: FfiConverterRustBuffer {
+    typealias SwiftType = [AgentMenuRow]
+
+    public static func write(_ value: [AgentMenuRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeAgentMenuRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [AgentMenuRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [AgentMenuRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeAgentMenuRow.read(from: &buf))
         }
         return seq
     }
@@ -58875,6 +60256,54 @@ public func resolveAgentLink(link: AgentLinkParams, choices: AgentLinkChoices, c
 })
 }
 /**
+ * `change` as its NDJSON line, without the newline.
+ */
+public func agentChangeLine(change: AgentChange) -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_change_line(
+        FfiConverterTypeAgentChange_lower(change),uniffiCallStatus
+    )
+})
+}
+/**
+ * What a pane is going through, in words: `Starting Codex`.
+ */
+public func agentChangeWords(kind: AgentChangeKind, agent: String?, to: String?) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_change_words(
+        FfiConverterTypeAgentChangeKind_lower(kind),
+        FfiConverterOptionString.lower(agent),
+        FfiConverterOptionString.lower(to),uniffiCallStatus
+    )
+})
+}
+/**
+ * None where the agent button has nothing to open.
+ */
+public func agentMenu(pane: AgentMenuPane) -> AgentMenu?  {
+    return try!  FfiConverterOptionTypeAgentMenu.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_agent_menu(
+        FfiConverterTypeAgentMenuPane_lower(pane),uniffiCallStatus
+    )
+})
+}
+/**
+ * A lane line read as the answer to a `change_agent`: none for any line but
+ * an `ack` or an `error` with an `id`. Match its `uuid` before taking it,
+ * since every verb's answers look alike.
+ */
+public func decodeAgentChangeReply(line: Data) -> AgentChangeReply?  {
+    return try!  FfiConverterOptionTypeAgentChangeReply.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_decode_agent_change_reply(
+        FfiConverterData.lower(line),uniffiCallStatus
+    )
+})
+}
+/**
  * A notice's own words, for a notice row with none.
  */
 public func chatNoticeWords(notice: String) -> String  {
@@ -62637,6 +64066,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_resolve_agent_link() != 1829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_agent_change_line() != 56309) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_agent_change_words() != 57855) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_agent_menu() != 50104) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_decode_agent_change_reply() != 31558) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_notice_words() != 59393) {
