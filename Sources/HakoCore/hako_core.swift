@@ -13085,6 +13085,11 @@ public struct ChatRow: Equatable, Hashable {
      * Garden"). Never the person's own message.
      */
     public var peer: PeerSender?
+    /**
+     * A user row: when the person sent it, where that isn't `at`, when its
+     * turn opened: the time to show beside it. 0 otherwise.
+     */
+    public var sent: Int64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13152,7 +13157,11 @@ public struct ChatRow: Equatable, Hashable {
          * A notice row that is another session's message: who sent it. `blocks`
          * and `plain` are then its words alone, `label` its title ("From
          * Garden"). Never the person's own message.
-         */peer: PeerSender? = nil) {
+         */peer: PeerSender? = nil, 
+        /**
+         * A user row: when the person sent it, where that isn't `at`, when its
+         * turn opened: the time to show beside it. 0 otherwise.
+         */sent: Int64 = Int64(0)) {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -13191,6 +13200,7 @@ public struct ChatRow: Equatable, Hashable {
         self.tags = tags
         self.words = words
         self.peer = peer
+        self.sent = sent
     }
 
     
@@ -13246,7 +13256,8 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 checks: FfiConverterOptionTypeChatChecks.read(from: &buf), 
                 tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
                 words: FfiConverterString.read(from: &buf), 
-                peer: FfiConverterOptionTypePeerSender.read(from: &buf)
+                peer: FfiConverterOptionTypePeerSender.read(from: &buf), 
+                sent: FfiConverterInt64.read(from: &buf)
         )
     }
 
@@ -13289,6 +13300,7 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterSequenceTypeMessageTag.write(value.tags, into: &buf)
         FfiConverterString.write(value.words, into: &buf)
         FfiConverterOptionTypePeerSender.write(value.peer, into: &buf)
+        FfiConverterInt64.write(value.sent, into: &buf)
     }
 }
 
