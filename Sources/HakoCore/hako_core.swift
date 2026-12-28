@@ -824,6 +824,12 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func restore(kept: String)  -> ChatUpdate?
     
     /**
+     * A message still on its way, as its row will draw it: its words, each
+     * skill it names a run with that `skill`.
+     */
+    func sentRuns(text: String)  -> [ChatRun]
+    
+    /**
      * What the pane's open question asks, as its card draws it: the
      * question's lines, then each choice's label; empty for none. The
      * agent's words that say just that have no row meanwhile
@@ -885,8 +891,11 @@ public protocol ChatModelProtocol: AnyObject, Sendable {
     func setShareHosts(hosts: [String])  -> ChatUpdate
     
     /**
-     * What the pane's skills say they do, from its catalog: one whose name
-     * gives no icon wears the one its description clearly gives.
+     * The pane's skills and what they say they do, from its catalog, the
+     * agent's own commands (`/clear`) left out: one with no description has
+     * an empty `about`. A message that names one draws the name in its
+     * colour, and one whose name gives no icon wears the one its
+     * description clearly gives.
      */
     func setSkillAbouts(abouts: [ChatSkillAbout])  -> ChatUpdate
     
@@ -1191,6 +1200,20 @@ open func restore(kept: String) -> ChatUpdate?  {
 }
     
     /**
+     * A message still on its way, as its row will draw it: its words, each
+     * skill it names a run with that `skill`.
+     */
+open func sentRuns(text: String) -> [ChatRun]  {
+    return try!  FfiConverterSequenceTypeChatRun.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_chatmodel_sent_runs(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What the pane's open question asks, as its card draws it: the
      * question's lines, then each choice's label; empty for none. The
      * agent's words that say just that have no row meanwhile
@@ -1316,8 +1339,11 @@ open func setShareHosts(hosts: [String]) -> ChatUpdate  {
 }
     
     /**
-     * What the pane's skills say they do, from its catalog: one whose name
-     * gives no icon wears the one its description clearly gives.
+     * The pane's skills and what they say they do, from its catalog, the
+     * agent's own commands (`/clear`) left out: one with no description has
+     * an empty `about`. A message that names one draws the name in its
+     * colour, and one whose name gives no icon wears the one its
+     * description clearly gives.
      */
 open func setSkillAbouts(abouts: [ChatSkillAbout]) -> ChatUpdate  {
     return try!  FfiConverterTypeChatUpdate_lift(try! rustCall() {
@@ -13482,6 +13508,13 @@ public struct ChatRun: Equatable, Hashable {
      * and a `Name` words.
      */
     public var file: ChatFileState?
+    /**
+     * The skill a person's message names here (`/share`): draw the words in
+     * its `light` or `dark` ink, with the message box's wave as it lands, and
+     * those around them as any. The turn's
+     * chips leave it out.
+     */
+    public var skill: ChatSkill?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13499,7 +13532,13 @@ public struct ChatRun: Equatable, Hashable {
          * asks `ChatModel::file_notice`. `None` where the bridge doesn't say
          * (the welcome lists no `files`): a `File` or `Image` is then a link,
          * and a `Name` words.
-         */file: ChatFileState? = nil) {
+         */file: ChatFileState? = nil, 
+        /**
+         * The skill a person's message names here (`/share`): draw the words in
+         * its `light` or `dark` ink, with the message box's wave as it lands, and
+         * those around them as any. The turn's
+         * chips leave it out.
+         */skill: ChatSkill? = nil) {
         self.text = text
         self.bold = bold
         self.italic = italic
@@ -13509,6 +13548,7 @@ public struct ChatRun: Equatable, Hashable {
         self.chip = chip
         self.refers = refers
         self.file = file
+        self.skill = skill
     }
 
     
@@ -13535,7 +13575,8 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
                 link: FfiConverterOptionString.read(from: &buf), 
                 chip: FfiConverterOptionTypeChatLinkChip.read(from: &buf), 
                 refers: FfiConverterOptionTypeChatRefers.read(from: &buf), 
-                file: FfiConverterOptionTypeChatFileState.read(from: &buf)
+                file: FfiConverterOptionTypeChatFileState.read(from: &buf), 
+                skill: FfiConverterOptionTypeChatSkill.read(from: &buf)
         )
     }
 
@@ -13549,6 +13590,7 @@ public struct FfiConverterTypeChatRun: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatLinkChip.write(value.chip, into: &buf)
         FfiConverterOptionTypeChatRefers.write(value.refers, into: &buf)
         FfiConverterOptionTypeChatFileState.write(value.file, into: &buf)
+        FfiConverterOptionTypeChatSkill.write(value.skill, into: &buf)
     }
 }
 
@@ -13569,8 +13611,8 @@ public func FfiConverterTypeChatRun_lift(_ buf: RustBuffer) throws -> ChatRun {
 
 
 /**
- * A skill the agent loaded: a chip with its name, in a colour of its own
- * that is the same everywhere, and an icon.
+ * A skill the agent loaded: a chip with its name and an icon, in one colour
+ * for every skill.
  */
 public struct ChatSkill: Equatable, Hashable {
     public var name: String
@@ -13580,7 +13622,7 @@ public struct ChatSkill: Equatable, Hashable {
     public var call: String
     /**
      * Its ink on a light and on a dark ground, `0xRRGGBB`. The chip's
-     * ground is the same colour at 16% at most, for the name to read.
+     * ground is the same colour at 15% at most, for the name to read.
      */
     public var light: UInt32
     public var dark: UInt32
@@ -13600,7 +13642,7 @@ public struct ChatSkill: Equatable, Hashable {
          */call: String, 
         /**
          * Its ink on a light and on a dark ground, `0xRRGGBB`. The chip's
-         * ground is the same colour at 16% at most, for the name to read.
+         * ground is the same colour at 15% at most, for the name to read.
          */light: UInt32, dark: UInt32, 
         /**
          * The key of its icon, one of [`chat_skill_icons`]; draw none for a key
@@ -65659,6 +65701,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_restore() != 1366) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_chatmodel_sent_runs() != 7209) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_chatmodel_set_asked() != 17904) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -65683,7 +65728,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_chatmodel_set_share_hosts() != 27230) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_chatmodel_set_skill_abouts() != 56921) {
+    if (uniffi_hako_core_checksum_method_chatmodel_set_skill_abouts() != 25923) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_chatmodel_set_working() != 65506) {
