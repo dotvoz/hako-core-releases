@@ -8320,13 +8320,15 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func repainted(columns: UInt32, rows: UInt32) 
     
     /**
-     * Whether a dismissal put away an offer that hasn't ended, so a flick
-     * up has something to bring back.
+     * Whether `restore` has something to bring back: a dismissed offer, or
+     * one that ended with nothing run from this device, once the shell is at
+     * its prompt.
      */
     func restorable()  -> Bool
     
     /**
-     * A flick up after a dismissal: shows again what the pane would show.
+     * Asked for again: shows what a dismissed offer would show, and starts
+     * over one that ended with nothing run here.
      */
     func restore()  -> QuickLaunchShown
     
@@ -8402,6 +8404,8 @@ open class QuickLaunch: QuickLaunchProtocol, @unchecked Sendable {
     }
     /**
      * A fresh pane's offer over the bridge's `folders`, its keyboard up.
+     * Made before they come, over none, it offers the agents in place;
+     * `set_folders` brings the list.
      */
 public convenience init(folders: [QuickLaunchFolder]) {
     let handle =
@@ -8566,8 +8570,9 @@ open func repainted(columns: UInt32, rows: UInt32)  {try! rustCall() {
 }
     
     /**
-     * Whether a dismissal put away an offer that hasn't ended, so a flick
-     * up has something to bring back.
+     * Whether `restore` has something to bring back: a dismissed offer, or
+     * one that ended with nothing run from this device, once the shell is at
+     * its prompt.
      */
 open func restorable() -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
@@ -8579,7 +8584,8 @@ open func restorable() -> Bool  {
 }
     
     /**
-     * A flick up after a dismissal: shows again what the pane would show.
+     * Asked for again: shows what a dismissed offer would show, and starts
+     * over one that ended with nothing run here.
      */
 open func restore() -> QuickLaunchShown  {
     return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
@@ -49823,7 +49829,8 @@ public enum QuickLaunchState: Equatable, Hashable {
      */
     case offer
     /**
-     * A jump landed in a folder: *Start … here*.
+     * *Start … here*: a jump landed in a folder, the shell opened in one, or
+     * there is no folder to offer yet.
      */
     case here
     case hidden
@@ -66241,10 +66248,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_quicklaunch_repainted() != 29371) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_quicklaunch_restorable() != 54043) {
+    if (uniffi_hako_core_checksum_method_quicklaunch_restorable() != 28004) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_method_quicklaunch_restore() != 14050) {
+    if (uniffi_hako_core_checksum_method_quicklaunch_restore() != 3789) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_scrollback_replaced() != 37630) {
@@ -66502,7 +66509,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_constructor_quicklaunch_in_folder() != 34460) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_constructor_quicklaunch_new() != 39639) {
+    if (uniffi_hako_core_checksum_constructor_quicklaunch_new() != 926) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_focushold_new() != 62097) {
