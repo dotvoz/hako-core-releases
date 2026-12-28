@@ -13179,7 +13179,8 @@ public struct ChatRow: Equatable, Hashable {
      * A tools or worked row: the skills loaded in the work it stands for,
      * in order, as chips on it folded or not. Each is on one row of its
      * turn. A row the app leaves out because others name its calls still
-     * draws these.
+     * draws these. A user row: those its slash command loaded, while the
+     * turn has no work to stand them on.
      */
     public var skills: [ChatSkill]
     /**
@@ -13263,7 +13264,8 @@ public struct ChatRow: Equatable, Hashable {
          * A tools or worked row: the skills loaded in the work it stands for,
          * in order, as chips on it folded or not. Each is on one row of its
          * turn. A row the app leaves out because others name its calls still
-         * draws these.
+         * draws these. A user row: those its slash command loaded, while the
+         * turn has no work to stand them on.
          */skills: [ChatSkill] = [], 
         /**
          * A worked row with `skills`: the words beside their chips, in place of
