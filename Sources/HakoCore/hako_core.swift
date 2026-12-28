@@ -24469,6 +24469,8 @@ public struct MacPane: Equatable, Hashable {
         var question: PaneQuestion?
         var lookedAt: Timestamp?
         var unread: Bool
+        var ignored: Bool
+        var test: Bool
         var backend: PaneBackend?
         var listening: [Count]
         var listeningRemote: [Count]
@@ -24492,7 +24494,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, ended: PaneEnded?, changing: PaneChanging?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, ignored: Bool, test: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, ended: PaneEnded?, changing: PaneChanging?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -24516,6 +24518,8 @@ public struct MacPane: Equatable, Hashable {
             self.question = question
             self.lookedAt = lookedAt
             self.unread = unread
+            self.ignored = ignored
+            self.test = test
             self.backend = backend
             self.listening = listening
             self.listeningRemote = listeningRemote
@@ -24541,7 +24545,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -24740,6 +24744,27 @@ public struct MacPane: Equatable, Hashable {
         set {
             ensureUnique()
             storage.unread = newValue
+        }
+    }
+    /**
+     * Blocked on a question its person ignored: drawn at rest and counted
+     * nowhere, while `status` still says it asks.
+     */
+    public var ignored: Bool {
+        get { storage.ignored }
+        set {
+            ensureUnique()
+            storage.ignored = newValue
+        }
+    }
+    /**
+     * A session an agent opened only to try something.
+     */
+    public var test: Bool {
+        get { storage.test }
+        set {
+            ensureUnique()
+            storage.test = newValue
         }
     }
     public var backend: PaneBackend? {
@@ -24977,7 +25002,14 @@ public struct MacPane: Equatable, Hashable {
          */shells: [PaneShell] = [], outage: ProviderOutage? = nil, closing: PendingClose? = nil, question: PaneQuestion? = nil, lookedAt: Timestamp? = nil, 
         /**
          * The bridge's resolved read state, when the snapshot carries it.
-         */unread: Bool = false, backend: PaneBackend? = nil, listening: [Count] = [], listeningRemote: [Count] = [], 
+         */unread: Bool = false, 
+        /**
+         * Blocked on a question its person ignored: drawn at rest and counted
+         * nowhere, while `status` still says it asks.
+         */ignored: Bool = false, 
+        /**
+         * A session an agent opened only to try something.
+         */test: Bool = false, backend: PaneBackend? = nil, listening: [Count] = [], listeningRemote: [Count] = [], 
         /**
          * What runs in front of its terminal, by name.
          */foreground: String? = nil, foregroundModel: String? = nil, 
@@ -25029,7 +25061,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -25057,6 +25089,8 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.question == rhs.storage.question
             && lhs.storage.lookedAt == rhs.storage.lookedAt
             && lhs.storage.unread == rhs.storage.unread
+            && lhs.storage.ignored == rhs.storage.ignored
+            && lhs.storage.test == rhs.storage.test
             && lhs.storage.backend == rhs.storage.backend
             && lhs.storage.listening == rhs.storage.listening
             && lhs.storage.listeningRemote == rhs.storage.listeningRemote
@@ -25105,6 +25139,8 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.question)
         hasher.combine(storage.lookedAt)
         hasher.combine(storage.unread)
+        hasher.combine(storage.ignored)
+        hasher.combine(storage.test)
         hasher.combine(storage.backend)
         hasher.combine(storage.listening)
         hasher.combine(storage.listeningRemote)
@@ -25164,6 +25200,8 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 question: FfiConverterOptionTypePaneQuestion.read(from: &buf), 
                 lookedAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
                 unread: FfiConverterBool.read(from: &buf), 
+                ignored: FfiConverterBool.read(from: &buf), 
+                test: FfiConverterBool.read(from: &buf), 
                 backend: FfiConverterOptionTypePaneBackend.read(from: &buf), 
                 listening: FfiConverterSequenceTypeCount.read(from: &buf), 
                 listeningRemote: FfiConverterSequenceTypeCount.read(from: &buf), 
@@ -25213,6 +25251,8 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterOptionTypePaneQuestion.write(value.question, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.lookedAt, into: &buf)
         FfiConverterBool.write(value.unread, into: &buf)
+        FfiConverterBool.write(value.ignored, into: &buf)
+        FfiConverterBool.write(value.test, into: &buf)
         FfiConverterOptionTypePaneBackend.write(value.backend, into: &buf)
         FfiConverterSequenceTypeCount.write(value.listening, into: &buf)
         FfiConverterSequenceTypeCount.write(value.listeningRemote, into: &buf)
@@ -34783,6 +34823,8 @@ public struct SidebarPane: Equatable, Hashable {
         var openingRequestId: String?
         var ghost: Bool
         var later: LaterMark?
+        var ignored: Bool
+        var test: Bool
         var readAt: Timestamp?
         var inlineArchive: Bool
         var archiveAt: Timestamp?
@@ -34802,7 +34844,7 @@ public struct SidebarPane: Equatable, Hashable {
         var marks: String?
         var detail: String
 
-        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], offers: [PaneOffer], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, later: LaterMark?, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
+        init(host: String, id: String, name: String, status: PaneStatus, agent: String?, modelMark: ModelMark?, openedBy: String?, stale: Bool, folder: String?, branch: String?, worktree: String?, context: String?, shells: String?, shellsQuestion: Bool, outage: String?, alert: String?, closing: String?, closeId: String?, closeFireAt: Timestamp?, closeAskedAt: Timestamp?, loopNextAt: Timestamp?, loopEstimated: Bool, loopCount: Count, workspaceId: String, workspaceName: String?, groupedWorkspaceId: String?, tabId: String, label: String?, question: String?, questionUnparseable: Bool, sidebarName: String?, sidebarSubtitle: String?, statusSince: Timestamp?, atPrompt: Bool, lookedAt: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, handedOff: Bool, queuedMessages: Count, mark: PaneMark?, inlineRun: SidebarRunRow?, projects: [PaneProject], pull: PaneMark?, pulls: [PullRequest], titleLock: TitleLock?, server: SidebarServerRow?, exitedServers: [SidebarServerRow], badges: [Badge], actions: [DecorationAction], offers: [PaneOffer], commands: [PaneCommand], openingRequestId: String?, ghost: Bool, later: LaterMark?, ignored: Bool, test: Bool, readAt: Timestamp?, inlineArchive: Bool, archiveAt: Timestamp?, workspaceIcon: String?, projectGivenName: String?, key: String, identifier: String, openerKey: String?, headingWorkspaceId: String, transient: Bool, struck: Bool, titleMark: String?, showsArchiveMark: Bool, showsArchiveCountdown: Bool, queueDescription: String?, facts: String?, marks: String?, detail: String) {
             self.host = host
             self.id = id
             self.name = name
@@ -34858,6 +34900,8 @@ public struct SidebarPane: Equatable, Hashable {
             self.openingRequestId = openingRequestId
             self.ghost = ghost
             self.later = later
+            self.ignored = ignored
+            self.test = test
             self.readAt = readAt
             self.inlineArchive = inlineArchive
             self.archiveAt = archiveAt
@@ -34879,7 +34923,7 @@ public struct SidebarPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+            Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, ignored: ignored, test: test, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
         }
     }
 
@@ -35323,6 +35367,26 @@ public struct SidebarPane: Equatable, Hashable {
             storage.later = newValue
         }
     }
+    /**
+     * It asks something its person ignored: drawn idle, asking nothing.
+     */
+    public var ignored: Bool {
+        get { storage.ignored }
+        set {
+            ensureUnique()
+            storage.ignored = newValue
+        }
+    }
+    /**
+     * A session an agent opened only to try something.
+     */
+    public var test: Bool {
+        get { storage.test }
+        set {
+            ensureUnique()
+            storage.test = newValue
+        }
+    }
     public var readAt: Timestamp? {
         get { storage.readAt }
         set {
@@ -35519,7 +35583,13 @@ public struct SidebarPane: Equatable, Hashable {
          */ghost: Bool = false, 
         /**
          * Put away until later on this device, or just back and why.
-         */later: LaterMark? = nil, readAt: Timestamp? = nil, 
+         */later: LaterMark? = nil, 
+        /**
+         * It asks something its person ignored: drawn idle, asking nothing.
+         */ignored: Bool = false, 
+        /**
+         * A session an agent opened only to try something.
+         */test: Bool = false, readAt: Timestamp? = nil, 
         /**
          * Past the archive age, kept inline as its family's lone quiet pane.
          */inlineArchive: Bool = false, 
@@ -35541,7 +35611,7 @@ public struct SidebarPane: Equatable, Hashable {
         /**
          * The line under its name: `claude · working`, or `shell`.
          */detail: String = "") {
-        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
+        self.storage = Storage(host: host, id: id, name: name, status: status, agent: agent, modelMark: modelMark, openedBy: openedBy, stale: stale, folder: folder, branch: branch, worktree: worktree, context: context, shells: shells, shellsQuestion: shellsQuestion, outage: outage, alert: alert, closing: closing, closeId: closeId, closeFireAt: closeFireAt, closeAskedAt: closeAskedAt, loopNextAt: loopNextAt, loopEstimated: loopEstimated, loopCount: loopCount, workspaceId: workspaceId, workspaceName: workspaceName, groupedWorkspaceId: groupedWorkspaceId, tabId: tabId, label: label, question: question, questionUnparseable: questionUnparseable, sidebarName: sidebarName, sidebarSubtitle: sidebarSubtitle, statusSince: statusSince, atPrompt: atPrompt, lookedAt: lookedAt, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, handedOff: handedOff, queuedMessages: queuedMessages, mark: mark, inlineRun: inlineRun, projects: projects, pull: pull, pulls: pulls, titleLock: titleLock, server: server, exitedServers: exitedServers, badges: badges, actions: actions, offers: offers, commands: commands, openingRequestId: openingRequestId, ghost: ghost, later: later, ignored: ignored, test: test, readAt: readAt, inlineArchive: inlineArchive, archiveAt: archiveAt, workspaceIcon: workspaceIcon, projectGivenName: projectGivenName, key: key, identifier: identifier, openerKey: openerKey, headingWorkspaceId: headingWorkspaceId, transient: transient, struck: struck, titleMark: titleMark, showsArchiveMark: showsArchiveMark, showsArchiveCountdown: showsArchiveCountdown, queueDescription: queueDescription, facts: facts, marks: marks, detail: detail)
     }
 
     public static func == (lhs: SidebarPane, rhs: SidebarPane) -> Bool {
@@ -35601,6 +35671,8 @@ public struct SidebarPane: Equatable, Hashable {
             && lhs.storage.openingRequestId == rhs.storage.openingRequestId
             && lhs.storage.ghost == rhs.storage.ghost
             && lhs.storage.later == rhs.storage.later
+            && lhs.storage.ignored == rhs.storage.ignored
+            && lhs.storage.test == rhs.storage.test
             && lhs.storage.readAt == rhs.storage.readAt
             && lhs.storage.inlineArchive == rhs.storage.inlineArchive
             && lhs.storage.archiveAt == rhs.storage.archiveAt
@@ -35677,6 +35749,8 @@ public struct SidebarPane: Equatable, Hashable {
         hasher.combine(storage.openingRequestId)
         hasher.combine(storage.ghost)
         hasher.combine(storage.later)
+        hasher.combine(storage.ignored)
+        hasher.combine(storage.test)
         hasher.combine(storage.readAt)
         hasher.combine(storage.inlineArchive)
         hasher.combine(storage.archiveAt)
@@ -35764,6 +35838,8 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
                 openingRequestId: FfiConverterOptionString.read(from: &buf), 
                 ghost: FfiConverterBool.read(from: &buf), 
                 later: FfiConverterOptionTypeLaterMark.read(from: &buf), 
+                ignored: FfiConverterBool.read(from: &buf), 
+                test: FfiConverterBool.read(from: &buf), 
                 readAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
                 inlineArchive: FfiConverterBool.read(from: &buf), 
                 archiveAt: FfiConverterOptionTypeTimestamp.read(from: &buf), 
@@ -35841,6 +35917,8 @@ public struct FfiConverterTypeSidebarPane: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.openingRequestId, into: &buf)
         FfiConverterBool.write(value.ghost, into: &buf)
         FfiConverterOptionTypeLaterMark.write(value.later, into: &buf)
+        FfiConverterBool.write(value.ignored, into: &buf)
+        FfiConverterBool.write(value.test, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.readAt, into: &buf)
         FfiConverterBool.write(value.inlineArchive, into: &buf)
         FfiConverterOptionTypeTimestamp.write(value.archiveAt, into: &buf)
