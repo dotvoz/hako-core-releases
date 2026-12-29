@@ -8309,6 +8309,12 @@ public protocol QuickLaunchProtocol: AnyObject, Sendable {
     func launch(pick: QuickLaunchPick)  -> String?
     
     /**
+     * The launch came to nothing (no such command or folder, or it never
+     * reached the computer): the offer is back.
+     */
+    func launchFailed()  -> QuickLaunchShown
+    
+    /**
      * The pane printed what this device's typing didn't echo.
      */
     func output()  -> QuickLaunchShown
@@ -8539,6 +8545,19 @@ open func launch(pick: QuickLaunchPick) -> String?  {
     uniffi_hako_core_fn_method_quicklaunch_launch(
             self.uniffiCloneHandle(),
         FfiConverterTypeQuickLaunchPick_lower(pick),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The launch came to nothing (no such command or folder, or it never
+     * reached the computer): the offer is back.
+     */
+open func launchFailed() -> QuickLaunchShown  {
+    return try!  FfiConverterTypeQuickLaunchShown_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_quicklaunch_launch_failed(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -23739,6 +23758,10 @@ public struct LaneWelcome: Equatable, Hashable {
     public var pastedImage: Bool
     public var sessionStats: Bool
     /**
+     * The bridge types a launch once the pane's shell is at its prompt.
+     */
+    public var launch: Bool
+    /**
      * The bridge follows the shell a chat's command runs in.
      */
     public var commandFollow: Bool
@@ -23865,6 +23888,9 @@ public struct LaneWelcome: Equatable, Hashable {
          * bridge without it.
          */changeAgent: WelcomeChangeAgent? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
         /**
+         * The bridge types a launch once the pane's shell is at its prompt.
+         */launch: Bool = false, 
+        /**
          * The bridge follows the shell a chat's command runs in.
          */commandFollow: Bool = false, bridgeUpdate: Bool = false, bridgeUpdateCheck: WelcomeBridgeUpdateCheck? = nil, bridgeMenuBar: Bool = false, draft: Bool = false, 
         /**
@@ -23953,6 +23979,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.prompts = prompts
         self.pastedImage = pastedImage
         self.sessionStats = sessionStats
+        self.launch = launch
         self.commandFollow = commandFollow
         self.bridgeUpdate = bridgeUpdate
         self.bridgeUpdateCheck = bridgeUpdateCheck
@@ -24053,6 +24080,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 prompts: FfiConverterBool.read(from: &buf), 
                 pastedImage: FfiConverterBool.read(from: &buf), 
                 sessionStats: FfiConverterBool.read(from: &buf), 
+                launch: FfiConverterBool.read(from: &buf), 
                 commandFollow: FfiConverterBool.read(from: &buf), 
                 bridgeUpdate: FfiConverterBool.read(from: &buf), 
                 bridgeUpdateCheck: FfiConverterOptionTypeWelcomeBridgeUpdateCheck.read(from: &buf), 
@@ -24139,6 +24167,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.prompts, into: &buf)
         FfiConverterBool.write(value.pastedImage, into: &buf)
         FfiConverterBool.write(value.sessionStats, into: &buf)
+        FfiConverterBool.write(value.launch, into: &buf)
         FfiConverterBool.write(value.commandFollow, into: &buf)
         FfiConverterBool.write(value.bridgeUpdate, into: &buf)
         FfiConverterOptionTypeWelcomeBridgeUpdateCheck.write(value.bridgeUpdateCheck, into: &buf)
@@ -49244,6 +49273,10 @@ public enum PaneWrapping: Equatable, Hashable {
      * OpenTUI's own words (OpenCode, Kilo).
      */
     case openTui
+    /**
+     * Antigravity CLI's own words, laid out short of the grid.
+     */
+    case antigravity
 
 
 
@@ -49271,6 +49304,8 @@ public struct FfiConverterTypePaneWrapping: FfiConverterRustBuffer {
         
         case 3: return .openTui
         
+        case 4: return .antigravity
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -49289,6 +49324,10 @@ public struct FfiConverterTypePaneWrapping: FfiConverterRustBuffer {
         
         case .openTui:
             writeInt(&buf, Int32(3))
+        
+        
+        case .antigravity:
+            writeInt(&buf, Int32(4))
         
         }
     }
@@ -49718,6 +49757,108 @@ public func FfiConverterTypeQueueTrigger_lift(_ buf: RustBuffer) throws -> Queue
 #endif
 @Sendable public func FfiConverterTypeQueueTrigger_lower(_ value: QueueTrigger) -> RustBuffer {
     return FfiConverterTypeQueueTrigger.lower(value)
+}
+
+
+
+/**
+ * How a `launch` ended.
+ */
+
+public enum QuickLaunchAnswer: Equatable, Hashable {
+    
+    /**
+     * Typed, and what it starts runs.
+     */
+    case started
+    /**
+     * A program has the terminal; nothing was typed.
+     */
+    case taken
+    /**
+     * The shell never reached its prompt; nothing was typed.
+     */
+    case notReady
+    /**
+     * Typed, and the shell is back at its prompt: no such command or folder.
+     */
+    case notStarted
+    case refused
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension QuickLaunchAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeQuickLaunchAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = QuickLaunchAnswer
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> QuickLaunchAnswer {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .started
+        
+        case 2: return .taken
+        
+        case 3: return .notReady
+        
+        case 4: return .notStarted
+        
+        case 5: return .refused
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: QuickLaunchAnswer, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .started:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .taken:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .notReady:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .notStarted:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .refused:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeQuickLaunchAnswer_lift(_ buf: RustBuffer) throws -> QuickLaunchAnswer {
+    return try FfiConverterTypeQuickLaunchAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeQuickLaunchAnswer_lower(_ value: QuickLaunchAnswer) -> RustBuffer {
+    return FfiConverterTypeQuickLaunchAnswer.lower(value)
 }
 
 
@@ -56142,6 +56283,30 @@ fileprivate struct FfiConverterOptionTypeQueueTrigger: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeQueueTrigger.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeQuickLaunchAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = QuickLaunchAnswer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeQuickLaunchAnswer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeQuickLaunchAnswer.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -63374,6 +63539,35 @@ public func questionCarousel(form: QuestionForm) -> QuestionCarousel?  {
 })
 }
 /**
+ * A lane line read as the answer to the launch `uuid`; none for any other.
+ */
+public func decodeQuickLaunchAnswer(line: Data, uuid: String) -> QuickLaunchAnswer?  {
+    return try!  FfiConverterOptionTypeQuickLaunchAnswer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_decode_quick_launch_answer(
+        FfiConverterData.lower(line),
+        FfiConverterString.lower(uuid),uniffiCallStatus
+    )
+})
+}
+/**
+ * The `launch` line for `input`, what [`QuickLaunch::launch`] gave, without
+ * its newline: a bridge that declares `launch` types it once the pane's shell
+ * is at its prompt, whatever its start-up file has in front of it. Written
+ * again on the next connection until it is answered, it still runs once.
+ */
+public func quickLaunchLine(uuid: String, paneId: String, input: String, agent: Bool) -> Data  {
+    return try!  FfiConverterData.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_quick_launch_line(
+        FfiConverterString.lower(uuid),
+        FfiConverterString.lower(paneId),
+        FfiConverterString.lower(input),
+        FfiConverterBool.lower(agent),uniffiCallStatus
+    )
+})
+}
+/**
  * A `session_stats` answer's body, the object under that key; `None` when it
  * isn't one.
  */
@@ -65342,6 +65536,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_question_carousel() != 33655) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_decode_quick_launch_answer() != 5324) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_quick_launch_line() != 6407) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_read_session_usage() != 62542) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -66240,6 +66440,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_launch() != 44243) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_quicklaunch_launch_failed() != 52930) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_quicklaunch_output() != 21282) {
