@@ -25058,21 +25058,76 @@ public func FfiConverterTypeLauncherComputer_lift(_ buf: RustBuffer) throws -> L
 
 /**
  * One paired computer as a link is matched against it: its record's key,
- * the bridge install id it pinned, its hostname and its aliases.
+ * the bridge install id it pinned, its hostname and its aliases, what else it
+ * goes by, and what tells two records of one computer from two computers.
  */
 public struct LinkHost: Equatable, Hashable {
     public var key: String
     public var bridgeId: String?
     public var hostname: String?
     public var aliases: [String]
+    /**
+     * Its MagicDNS or DNS name (which also answers by its first label), the
+     * name the sidebar shows, and what the person's other computers call it.
+     */
+    public var names: [String]
+    /**
+     * The names of [`LinkRoute::Choose`] the person picked it for.
+     */
+    public var chosen: [String]
+    /**
+     * The key its bridge proves itself with.
+     */
+    public var bridgeKey: String?
+    /**
+     * The account its bridge runs in, and the computer's SSH host keys.
+     */
+    public var user: String?
+    public var hostKeys: [String]
+    /**
+     * The tailnet address and port this device dials it at
+     * (`100.64.0.7:7332`), never a local network's.
+     */
+    public var endpoint: String?
+    /**
+     * When it was paired, in Unix seconds.
+     */
+    public var pairedAt: Int64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(key: String, bridgeId: String?, hostname: String?, aliases: [String]) {
+    public init(key: String, bridgeId: String?, hostname: String?, aliases: [String], 
+        /**
+         * Its MagicDNS or DNS name (which also answers by its first label), the
+         * name the sidebar shows, and what the person's other computers call it.
+         */names: [String] = [], 
+        /**
+         * The names of [`LinkRoute::Choose`] the person picked it for.
+         */chosen: [String] = [], 
+        /**
+         * The key its bridge proves itself with.
+         */bridgeKey: String? = nil, 
+        /**
+         * The account its bridge runs in, and the computer's SSH host keys.
+         */user: String? = nil, hostKeys: [String] = [], 
+        /**
+         * The tailnet address and port this device dials it at
+         * (`100.64.0.7:7332`), never a local network's.
+         */endpoint: String? = nil, 
+        /**
+         * When it was paired, in Unix seconds.
+         */pairedAt: Int64 = Int64(0)) {
         self.key = key
         self.bridgeId = bridgeId
         self.hostname = hostname
         self.aliases = aliases
+        self.names = names
+        self.chosen = chosen
+        self.bridgeKey = bridgeKey
+        self.user = user
+        self.hostKeys = hostKeys
+        self.endpoint = endpoint
+        self.pairedAt = pairedAt
     }
 
     
@@ -25094,7 +25149,14 @@ public struct FfiConverterTypeLinkHost: FfiConverterRustBuffer {
                 key: FfiConverterString.read(from: &buf), 
                 bridgeId: FfiConverterOptionString.read(from: &buf), 
                 hostname: FfiConverterOptionString.read(from: &buf), 
-                aliases: FfiConverterSequenceString.read(from: &buf)
+                aliases: FfiConverterSequenceString.read(from: &buf), 
+                names: FfiConverterSequenceString.read(from: &buf), 
+                chosen: FfiConverterSequenceString.read(from: &buf), 
+                bridgeKey: FfiConverterOptionString.read(from: &buf), 
+                user: FfiConverterOptionString.read(from: &buf), 
+                hostKeys: FfiConverterSequenceString.read(from: &buf), 
+                endpoint: FfiConverterOptionString.read(from: &buf), 
+                pairedAt: FfiConverterInt64.read(from: &buf)
         )
     }
 
@@ -25103,6 +25165,13 @@ public struct FfiConverterTypeLinkHost: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.bridgeId, into: &buf)
         FfiConverterOptionString.write(value.hostname, into: &buf)
         FfiConverterSequenceString.write(value.aliases, into: &buf)
+        FfiConverterSequenceString.write(value.names, into: &buf)
+        FfiConverterSequenceString.write(value.chosen, into: &buf)
+        FfiConverterOptionString.write(value.bridgeKey, into: &buf)
+        FfiConverterOptionString.write(value.user, into: &buf)
+        FfiConverterSequenceString.write(value.hostKeys, into: &buf)
+        FfiConverterOptionString.write(value.endpoint, into: &buf)
+        FfiConverterInt64.write(value.pairedAt, into: &buf)
     }
 }
 
@@ -48706,7 +48775,7 @@ public enum LinkRoute: Equatable, Hashable {
     case pane(host: String, paneId: String
     )
     /**
-     * A computer that isn't paired: Add Computer, its host named, and the
+     * Nothing is paired yet: Add Computer, the link's host named, and the
      * pane the link was for once it is. The host is empty when the link
      * gives an address or a dotted name, which could be anyone's.
      */
@@ -48718,9 +48787,19 @@ public enum LinkRoute: Equatable, Hashable {
     case `open`(host: String, workspaceId: String?
     )
     /**
-     * A new shell on a computer that isn't paired yet.
+     * A new shell, with nothing paired yet.
      */
     case pairForOpen(host: String, workspaceId: String?
+    )
+    /**
+     * No paired computer answers to the link's name, or two different ones
+     * do (`among`, their records' keys): ask which one it means, offering the
+     * paired computers and then Add Computer, never the camera at once. Keep
+     * the pick as that computer's `LinkHost.chosen` under `name`, the link's
+     * word fit to show. `host` is what Add Computer may be filled in with,
+     * empty for an address or a dotted name.
+     */
+    case choose(name: String, host: String, among: [String]
     )
     /**
      * A pairing link (`hako`, `hako-dev` or the legacy `dotvozagency`
@@ -48772,10 +48851,13 @@ public struct FfiConverterTypeLinkRoute: FfiConverterRustBuffer {
         case 4: return .pairForOpen(host: try FfiConverterString.read(from: &buf), workspaceId: try FfiConverterOptionString.read(from: &buf)
         )
         
-        case 5: return .pairing(pair: try FfiConverterTypePairUrl.read(from: &buf)
+        case 5: return .choose(name: try FfiConverterString.read(from: &buf), host: try FfiConverterString.read(from: &buf), among: try FfiConverterSequenceString.read(from: &buf)
         )
         
-        case 6: return .agent(link: try FfiConverterTypeAgentLinkParams.read(from: &buf)
+        case 6: return .pairing(pair: try FfiConverterTypePairUrl.read(from: &buf)
+        )
+        
+        case 7: return .agent(link: try FfiConverterTypeAgentLinkParams.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -48810,13 +48892,20 @@ public struct FfiConverterTypeLinkRoute: FfiConverterRustBuffer {
             FfiConverterOptionString.write(workspaceId, into: &buf)
             
         
-        case let .pairing(pair):
+        case let .choose(name,host,among):
             writeInt(&buf, Int32(5))
+            FfiConverterString.write(name, into: &buf)
+            FfiConverterString.write(host, into: &buf)
+            FfiConverterSequenceString.write(among, into: &buf)
+            
+        
+        case let .pairing(pair):
+            writeInt(&buf, Int32(6))
             FfiConverterTypePairUrl.write(pair, into: &buf)
             
         
         case let .agent(link):
-            writeInt(&buf, Int32(6))
+            writeInt(&buf, Int32(7))
             FfiConverterTypeAgentLinkParams.write(link, into: &buf)
             
         }
@@ -63706,6 +63795,19 @@ public func linkHostKey(hostname: String) -> String  {
 })
 }
 /**
+ * Whether two records are of one computer's bridge, by its id, its key, or
+ * its account and host keys at one tailnet address; never by a name.
+ */
+public func linkSameComputer(a: LinkHost, b: LinkHost) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_link_same_computer(
+        FfiConverterTypeLinkHost_lower(a),
+        FfiConverterTypeLinkHost_lower(b),uniffiCallStatus
+    )
+})
+}
+/**
  * The link to a pane, the shape [`route_link`] reads: the release scheme,
  * the host as a record keys it, both percent-encoded.
  */
@@ -63721,8 +63823,10 @@ public func paneLink(host: String, paneId: String) -> String  {
 /**
  * Where `url` lands, against `paired` in the sidebar's order (the first
  * that pinned an activity link's bridge wins). A record's key names it
- * outright; a hostname, alias or pin only when one record alone answers to
- * it, and a pane or open link more than one answers to opens nothing.
+ * outright, and so does a name the person picked it for; any other name only
+ * when one computer alone answers to it, two records of one computer being
+ * the one paired last. A pane or open link that names no one computer is
+ * [`LinkRoute::Choose`].
  * `None` for anything that isn't a link this app opens.
  */
 public func routeLink(url: String, paired: [LinkHost]) -> LinkRoute?  {
@@ -66039,10 +66143,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_link_host_key() != 63594) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_link_same_computer() != 30041) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_pane_link() != 40470) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_route_link() != 49973) {
+    if (uniffi_hako_core_checksum_func_route_link() != 12632) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_machine_list() != 58811) {
