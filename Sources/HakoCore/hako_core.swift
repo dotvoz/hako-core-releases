@@ -13461,6 +13461,12 @@ public struct ChatRow: Equatable, Hashable {
     public var tags: [MessageTag]
     public var words: String
     /**
+     * A tagged row whose words quote the person: `words` again, cut there,
+     * the person's own to draw as a message of theirs. Empty otherwise, and
+     * `blocks` is whole either way.
+     */
+    public var parts: [ChatWordsPart]
+    /**
      * A notice row that is another session's message: who sent it. `blocks`
      * and `plain` are then its words alone, `label` its title ("From
      * Garden"). Never the person's own message.
@@ -13548,6 +13554,11 @@ public struct ChatRow: Equatable, Hashable {
          * drawn, so Copy and search read that. `words` is `""` with no tag.
          */tags: [MessageTag] = [], words: String = "", 
         /**
+         * A tagged row whose words quote the person: `words` again, cut there,
+         * the person's own to draw as a message of theirs. Empty otherwise, and
+         * `blocks` is whole either way.
+         */parts: [ChatWordsPart] = [], 
+        /**
          * A notice row that is another session's message: who sent it. `blocks`
          * and `plain` are then its words alone, `label` its title ("From
          * Garden"). Never the person's own message.
@@ -13604,6 +13615,7 @@ public struct ChatRow: Equatable, Hashable {
         self.checks = checks
         self.tags = tags
         self.words = words
+        self.parts = parts
         self.peer = peer
         self.sent = sent
         self.skills = skills
@@ -13663,6 +13675,7 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 checks: FfiConverterOptionTypeChatChecks.read(from: &buf), 
                 tags: FfiConverterSequenceTypeMessageTag.read(from: &buf), 
                 words: FfiConverterString.read(from: &buf), 
+                parts: FfiConverterSequenceTypeChatWordsPart.read(from: &buf), 
                 peer: FfiConverterOptionTypePeerSender.read(from: &buf), 
                 sent: FfiConverterInt64.read(from: &buf), 
                 skills: FfiConverterSequenceTypeChatSkill.read(from: &buf), 
@@ -13708,6 +13721,7 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterOptionTypeChatChecks.write(value.checks, into: &buf)
         FfiConverterSequenceTypeMessageTag.write(value.tags, into: &buf)
         FfiConverterString.write(value.words, into: &buf)
+        FfiConverterSequenceTypeChatWordsPart.write(value.parts, into: &buf)
         FfiConverterOptionTypePeerSender.write(value.peer, into: &buf)
         FfiConverterInt64.write(value.sent, into: &buf)
         FfiConverterSequenceTypeChatSkill.write(value.skills, into: &buf)
@@ -15040,6 +15054,69 @@ public func FfiConverterTypeChatVerbCount_lift(_ buf: RustBuffer) throws -> Chat
 #endif
 @Sendable public func FfiConverterTypeChatVerbCount_lower(_ value: ChatVerbCount) -> RustBuffer {
     return FfiConverterTypeChatVerbCount.lower(value)
+}
+
+
+/**
+ * A piece of a tagged message's words (`ChatRow::parts`).
+ */
+public struct ChatWordsPart: Equatable, Hashable {
+    /**
+     * The person's own words, which the message quotes.
+     */
+    public var own: Bool
+    public var block: ChatBlock
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The person's own words, which the message quotes.
+         */own: Bool, block: ChatBlock) {
+        self.own = own
+        self.block = block
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatWordsPart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatWordsPart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatWordsPart {
+        return
+            try ChatWordsPart(
+                own: FfiConverterBool.read(from: &buf), 
+                block: FfiConverterTypeChatBlock.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatWordsPart, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.own, into: &buf)
+        FfiConverterTypeChatBlock.write(value.block, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatWordsPart_lift(_ buf: RustBuffer) throws -> ChatWordsPart {
+    return try FfiConverterTypeChatWordsPart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatWordsPart_lower(_ value: ChatWordsPart) -> RustBuffer {
+    return FfiConverterTypeChatWordsPart.lower(value)
 }
 
 
@@ -57671,6 +57748,31 @@ fileprivate struct FfiConverterSequenceTypeChatVerbCount: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeChatVerbCount.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatWordsPart: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatWordsPart]
+
+    public static func write(_ value: [ChatWordsPart], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatWordsPart.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatWordsPart] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatWordsPart]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatWordsPart.read(from: &buf))
         }
         return seq
     }
