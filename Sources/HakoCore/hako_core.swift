@@ -2649,6 +2649,231 @@ public func FfiConverterTypeDictationServer_lift(_ handle: UInt64) throws -> Dic
 
 
 /**
+ * One file on its way to one computer.
+ */
+public protocol FileUploadProtocol: AnyObject, Sendable {
+    
+    /**
+     * What the answer to [`Self::put`] means.
+     */
+    func answered(answer: FileUploadAnswer)  -> FileUploadNext
+    
+    /**
+     * The question; [`Self::put`] follows on the same connection.
+     */
+    func ask()  -> String
+    
+    /**
+     * What the answer to [`Self::ask`] means.
+     */
+    func asked(answer: FileUploadAnswer)  -> FileUploadNext
+    
+    /**
+     * Whether to ask what is there before sending. `again`: this token was
+     * sent before, by this app or by one since closed.
+     */
+    func asks(again: Bool)  -> Bool
+    
+    /**
+     * The upload's head, before the file's bytes from `offset` on. `sha256`
+     * is the whole file's, in hex; needed past 0.
+     */
+    func put(offset: UInt64, sha256: String?)  -> String
+    
+}
+/**
+ * One file on its way to one computer.
+ */
+open class FileUpload: FileUploadProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_fileupload(self.handle, $0) }
+    }
+    /**
+     * `method`, `path` and `name_header` are the welcome's `files` block's;
+     * `resumes` is whether the welcome declares `files_resume`.
+     */
+public convenience init(method: String, path: String, nameHeader: String, token: String, name: String, bytes: UInt64, resumes: Bool) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_fileupload_new(
+        FfiConverterString.lower(method),
+        FfiConverterString.lower(path),
+        FfiConverterString.lower(nameHeader),
+        FfiConverterString.lower(token),
+        FfiConverterString.lower(name),
+        FfiConverterUInt64.lower(bytes),
+        FfiConverterBool.lower(resumes),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_fileupload(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * What the answer to [`Self::put`] means.
+     */
+open func answered(answer: FileUploadAnswer) -> FileUploadNext  {
+    return try!  FfiConverterTypeFileUploadNext_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_fileupload_answered(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeFileUploadAnswer_lower(answer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The question; [`Self::put`] follows on the same connection.
+     */
+open func ask() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_fileupload_ask(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the answer to [`Self::ask`] means.
+     */
+open func asked(answer: FileUploadAnswer) -> FileUploadNext  {
+    return try!  FfiConverterTypeFileUploadNext_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_fileupload_asked(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeFileUploadAnswer_lower(answer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether to ask what is there before sending. `again`: this token was
+     * sent before, by this app or by one since closed.
+     */
+open func asks(again: Bool) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_fileupload_asks(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(again),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The upload's head, before the file's bytes from `offset` on. `sha256`
+     * is the whole file's, in hex; needed past 0.
+     */
+open func put(offset: UInt64, sha256: String?) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_fileupload_put(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(offset),
+        FfiConverterOptionString.lower(sha256),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileUpload: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = FileUpload
+
+    public static func lift(_ handle: UInt64) throws -> FileUpload {
+        return FileUpload(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: FileUpload) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileUpload {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: FileUpload, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileUpload_lift(_ handle: UInt64) throws -> FileUpload {
+    return try FfiConverterTypeFileUpload.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileUpload_lower(_ value: FileUpload) -> UInt64 {
+    return FfiConverterTypeFileUpload.lower(value)
+}
+
+
+
+
+
+
+/**
  * The rows as a screen last arranged them, and the viewer's block as it
  * stood when they arrived: a read never moves a row from under its
  * viewer, and each Archive keeps the order it last drew in.
@@ -18236,6 +18461,128 @@ public func FfiConverterTypeFileSearchRow_lift(_ buf: RustBuffer) throws -> File
 
 
 /**
+ * One whole HTTP answer, and how many of the stream's bytes it took.
+ */
+public struct FileUploadAnswer: Equatable, Hashable {
+    public var status: UInt16
+    public var body: String
+    public var length: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(status: UInt16, body: String, length: UInt64) {
+        self.status = status
+        self.body = body
+        self.length = length
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileUploadAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileUploadAnswer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileUploadAnswer {
+        return
+            try FileUploadAnswer(
+                status: FfiConverterUInt16.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                length: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileUploadAnswer, into buf: inout [UInt8]) {
+        FfiConverterUInt16.write(value.status, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterUInt64.write(value.length, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileUploadAnswer_lift(_ buf: RustBuffer) throws -> FileUploadAnswer {
+    return try FfiConverterTypeFileUploadAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileUploadAnswer_lower(_ value: FileUploadAnswer) -> RustBuffer {
+    return FfiConverterTypeFileUploadAnswer.lower(value)
+}
+
+
+/**
+ * One file the computer holds whole, as it recorded it.
+ */
+public struct FileUploadReceipt: Equatable, Hashable {
+    public var token: String
+    public var name: String
+    public var bytes: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(token: String, name: String, bytes: UInt64) {
+        self.token = token
+        self.name = name
+        self.bytes = bytes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FileUploadReceipt: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileUploadReceipt: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileUploadReceipt {
+        return
+            try FileUploadReceipt(
+                token: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FileUploadReceipt, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.token, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterUInt64.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileUploadReceipt_lift(_ buf: RustBuffer) throws -> FileUploadReceipt {
+    return try FfiConverterTypeFileUploadReceipt.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileUploadReceipt_lower(_ value: FileUploadReceipt) -> RustBuffer {
+    return FfiConverterTypeFileUploadReceipt.lower(value)
+}
+
+
+/**
  * A completion's first read, `[completion, read]`.
  */
 public struct FirstRead: Equatable, Hashable {
@@ -23824,6 +24171,10 @@ public struct LaneWelcome: Equatable, Hashable {
     public var keymap: WelcomeKeymap?
     public var when: Bool
     public var draftFile: Bool
+    /**
+     * An upload cut short carries on where it stopped ([`crate::FileUpload`]).
+     */
+    public var filesResume: Bool
     public var finishPreview: Bool
     public var shellOutput: Bool
 
@@ -23925,7 +24276,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */notificationSummaries: Bool? = nil, layout: WelcomeLayout? = nil, 
         /**
          * `[]` is a Mac offering none and still taking the verb.
-         */pluginActions: [WelcomePluginAction]? = nil, keymap: WelcomeKeymap? = nil, when: Bool = false, draftFile: Bool = false, finishPreview: Bool = false, shellOutput: Bool = false) {
+         */pluginActions: [WelcomePluginAction]? = nil, keymap: WelcomeKeymap? = nil, when: Bool = false, draftFile: Bool = false, 
+        /**
+         * An upload cut short carries on where it stopped ([`crate::FileUpload`]).
+         */filesResume: Bool = false, finishPreview: Bool = false, shellOutput: Bool = false) {
         self.protocolVersion = protocolVersion
         self.host = host
         self.tcp = tcp
@@ -24007,6 +24361,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.keymap = keymap
         self.when = when
         self.draftFile = draftFile
+        self.filesResume = filesResume
         self.finishPreview = finishPreview
         self.shellOutput = shellOutput
     }
@@ -24108,6 +24463,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 keymap: FfiConverterOptionTypeWelcomeKeymap.read(from: &buf), 
                 when: FfiConverterBool.read(from: &buf), 
                 draftFile: FfiConverterBool.read(from: &buf), 
+                filesResume: FfiConverterBool.read(from: &buf), 
                 finishPreview: FfiConverterBool.read(from: &buf), 
                 shellOutput: FfiConverterBool.read(from: &buf)
         )
@@ -24195,6 +24551,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeKeymap.write(value.keymap, into: &buf)
         FfiConverterBool.write(value.when, into: &buf)
         FfiConverterBool.write(value.draftFile, into: &buf)
+        FfiConverterBool.write(value.filesResume, into: &buf)
         FfiConverterBool.write(value.finishPreview, into: &buf)
         FfiConverterBool.write(value.shellOutput, into: &buf)
     }
@@ -44737,6 +45094,101 @@ public func FfiConverterTypeFileMentionForm_lift(_ buf: RustBuffer) throws -> Fi
 
 
 /**
+ * What to do after an answer.
+ */
+
+public enum FileUploadNext: Equatable, Hashable {
+    
+    /**
+     * The computer has the whole file.
+     */
+    case landed(receipt: FileUploadReceipt
+    )
+    /**
+     * Send the file from this byte on. Past 0, with its hash.
+     */
+    case sendFrom(offset: UInt64
+    )
+    /**
+     * The computer said no, in its own words.
+     */
+    case refused(status: UInt16, body: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension FileUploadNext: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFileUploadNext: FfiConverterRustBuffer {
+    typealias SwiftType = FileUploadNext
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FileUploadNext {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .landed(receipt: try FfiConverterTypeFileUploadReceipt.read(from: &buf)
+        )
+        
+        case 2: return .sendFrom(offset: try FfiConverterUInt64.read(from: &buf)
+        )
+        
+        case 3: return .refused(status: try FfiConverterUInt16.read(from: &buf), body: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: FileUploadNext, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .landed(receipt):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeFileUploadReceipt.write(receipt, into: &buf)
+            
+        
+        case let .sendFrom(offset):
+            writeInt(&buf, Int32(2))
+            FfiConverterUInt64.write(offset, into: &buf)
+            
+        
+        case let .refused(status,body):
+            writeInt(&buf, Int32(3))
+            FfiConverterUInt16.write(status, into: &buf)
+            FfiConverterString.write(body, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFileUploadNext_lift(_ buf: RustBuffer) throws -> FileUploadNext {
+    return try FfiConverterTypeFileUploadNext.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFileUploadNext_lower(_ value: FileUploadNext) -> RustBuffer {
+    return FfiConverterTypeFileUploadNext.lower(value)
+}
+
+
+
+/**
  * What a reconciler decided.
  */
 
@@ -53091,6 +53543,30 @@ fileprivate struct FfiConverterOptionTypeFileMentionList: FfiConverterRustBuffer
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeFileMentionList.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeFileUploadAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = FileUploadAnswer?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFileUploadAnswer.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFileUploadAnswer.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -62013,6 +62489,30 @@ public func dictationPolishSettingsIssues(settings: DictationPolishSettings) -> 
 })
 }
 /**
+ * The first whole answer in what the stream has said so far; `None` while
+ * more is to come. `ended`: the stream has.
+ */
+public func fileUploadAnswer(said: Data, ended: Bool) -> FileUploadAnswer?  {
+    return try!  FfiConverterOptionTypeFileUploadAnswer.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_file_upload_answer(
+        FfiConverterData.lower(said),
+        FfiConverterBool.lower(ended),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether a refusal gets the same answer next time.
+ */
+public func fileUploadIsFinal(status: UInt16) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_file_upload_is_final(
+        FfiConverterUInt16.lower(status),uniffiCallStatus
+    )
+})
+}
+/**
  * One envelope's JSON: a lane frame's body, a replay entry, herdr's own
  * CLI line. `None` when it isn't one.
  */
@@ -65155,6 +65655,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_dictation_polish_settings_issues() != 22507) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_file_upload_answer() != 55427) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_file_upload_is_final() != 15470) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_frame_envelope() != 43292) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -66043,6 +66549,21 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_dictationpolishserver_url() != 46464) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_fileupload_answered() != 46766) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_fileupload_ask() != 51360) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_fileupload_asked() != 38233) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_fileupload_asks() != 29454) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_fileupload_put() != 19492) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_method_frameenvelope_encode() != 59134) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -66656,6 +67177,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_dictationliteraltable_new() != 52583) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_fileupload_new() != 30950) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_frameenvelope_history() != 59209) {
