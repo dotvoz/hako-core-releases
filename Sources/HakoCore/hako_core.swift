@@ -24092,6 +24092,10 @@ public struct LaneWelcome: Equatable, Hashable {
     public var history: Bool
     public var skills: Bool
     /**
+     * `skill`: the bridge says what one skill a chat names is.
+     */
+    public var skill: Bool
+    /**
      * `file_search`: the bridge finds files for the composer's `@`.
      */
     public var fileSearch: Bool
@@ -24268,6 +24272,9 @@ public struct LaneWelcome: Equatable, Hashable {
          * `action`.
          */actions: WelcomeActions? = nil, answer: WelcomeAnswer? = nil, queue: WelcomeQueue? = nil, history: Bool = false, skills: Bool = false, 
         /**
+         * `skill`: the bridge says what one skill a chat names is.
+         */skill: Bool = false, 
+        /**
          * `file_search`: the bridge finds files for the composer's `@`.
          */fileSearch: Bool = false, os: String = "macos", viewerWindows: Bool = false, watchReadOnly: Bool = false, bridgeId: String? = nil, 
         /**
@@ -24368,6 +24375,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.queue = queue
         self.history = history
         self.skills = skills
+        self.skill = skill
         self.fileSearch = fileSearch
         self.os = os
         self.viewerWindows = viewerWindows
@@ -24470,6 +24478,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 queue: FfiConverterOptionTypeWelcomeQueue.read(from: &buf), 
                 history: FfiConverterBool.read(from: &buf), 
                 skills: FfiConverterBool.read(from: &buf), 
+                skill: FfiConverterBool.read(from: &buf), 
                 fileSearch: FfiConverterBool.read(from: &buf), 
                 os: FfiConverterString.read(from: &buf), 
                 viewerWindows: FfiConverterBool.read(from: &buf), 
@@ -24558,6 +24567,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeQueue.write(value.queue, into: &buf)
         FfiConverterBool.write(value.history, into: &buf)
         FfiConverterBool.write(value.skills, into: &buf)
+        FfiConverterBool.write(value.skill, into: &buf)
         FfiConverterBool.write(value.fileSearch, into: &buf)
         FfiConverterString.write(value.os, into: &buf)
         FfiConverterBool.write(value.viewerWindows, into: &buf)
@@ -61806,6 +61816,21 @@ public func chatSkillIcons() -> [ChatSkillIcon]  {
 })
 }
 /**
+ * Where a skill comes from, on its card: "Your own skill", "From the docs
+ * plugin". `scope` and `plugin` are the bridge's, `agent` the pane's; `""`
+ * for a scope it doesn't know.
+ */
+public func chatSkillSource(scope: String, plugin: String, agent: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_chat_skill_source(
+        FfiConverterString.lower(scope),
+        FfiConverterString.lower(plugin),
+        FfiConverterString.lower(agent),uniffiCallStatus
+    )
+})
+}
+/**
  * A thinking row's words for its seconds: `Thought for 8s`,
  * `Thought for 1m 5s`, or `Thought` for 0.
  */
@@ -65643,6 +65668,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_skill_icons() != 28685) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_chat_skill_source() != 37719) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_thought_words() != 60932) {
