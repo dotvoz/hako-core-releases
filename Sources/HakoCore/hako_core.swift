@@ -15729,14 +15729,42 @@ public struct DetailRow: Equatable, Hashable {
     public var words: String
     public var tone: Tone?
     public var link: String?
+    /**
+     * The hash of a small picture drawn in the glyph's place (bridge
+     * 0.751.0), fetched with the `icon` verb when the row is drawn; the
+     * glyph stands in until it is here.
+     */
+    public var picture: String?
+    /**
+     * When what it stands for happened, unix seconds.
+     */
+    public var at: Int64?
+    /**
+     * Nobody has opened it yet: a dot.
+     */
+    public var new: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(glyph: Glyph?, words: String, tone: Tone?, link: String?) {
+    public init(glyph: Glyph?, words: String, tone: Tone?, link: String?, 
+        /**
+         * The hash of a small picture drawn in the glyph's place (bridge
+         * 0.751.0), fetched with the `icon` verb when the row is drawn; the
+         * glyph stands in until it is here.
+         */picture: String? = nil, 
+        /**
+         * When what it stands for happened, unix seconds.
+         */at: Int64? = nil, 
+        /**
+         * Nobody has opened it yet: a dot.
+         */new: Bool = false) {
         self.glyph = glyph
         self.words = words
         self.tone = tone
         self.link = link
+        self.picture = picture
+        self.at = at
+        self.new = new
     }
 
     
@@ -15758,7 +15786,10 @@ public struct FfiConverterTypeDetailRow: FfiConverterRustBuffer {
                 glyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
                 words: FfiConverterString.read(from: &buf), 
                 tone: FfiConverterOptionTypeTone.read(from: &buf), 
-                link: FfiConverterOptionString.read(from: &buf)
+                link: FfiConverterOptionString.read(from: &buf), 
+                picture: FfiConverterOptionString.read(from: &buf), 
+                at: FfiConverterOptionInt64.read(from: &buf), 
+                new: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -15767,6 +15798,9 @@ public struct FfiConverterTypeDetailRow: FfiConverterRustBuffer {
         FfiConverterString.write(value.words, into: &buf)
         FfiConverterOptionTypeTone.write(value.tone, into: &buf)
         FfiConverterOptionString.write(value.link, into: &buf)
+        FfiConverterOptionString.write(value.picture, into: &buf)
+        FfiConverterOptionInt64.write(value.at, into: &buf)
+        FfiConverterBool.write(value.new, into: &buf)
     }
 }
 
@@ -15797,17 +15831,35 @@ public struct DetailSection: Equatable, Hashable {
      */
     public var heading: String
     public var rows: [DetailRow]
+    /**
+     * It asks to stand over the pane's own rows (bridge 0.751.0): those
+     * that do come first in a pane's `details`.
+     */
+    public var top: Bool
+    /**
+     * Its rows are a strip of tiles to swipe (bridge 0.751.0).
+     */
+    public var tiles: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(extensionId: String, title: String?, 
         /**
          * What heads it: its title, else its extension's name, else its id.
-         */heading: String, rows: [DetailRow]) {
+         */heading: String, rows: [DetailRow], 
+        /**
+         * It asks to stand over the pane's own rows (bridge 0.751.0): those
+         * that do come first in a pane's `details`.
+         */top: Bool = false, 
+        /**
+         * Its rows are a strip of tiles to swipe (bridge 0.751.0).
+         */tiles: Bool = false) {
         self.extensionId = extensionId
         self.title = title
         self.heading = heading
         self.rows = rows
+        self.top = top
+        self.tiles = tiles
     }
 
     
@@ -15829,7 +15881,9 @@ public struct FfiConverterTypeDetailSection: FfiConverterRustBuffer {
                 extensionId: FfiConverterString.read(from: &buf), 
                 title: FfiConverterOptionString.read(from: &buf), 
                 heading: FfiConverterString.read(from: &buf), 
-                rows: FfiConverterSequenceTypeDetailRow.read(from: &buf)
+                rows: FfiConverterSequenceTypeDetailRow.read(from: &buf), 
+                top: FfiConverterBool.read(from: &buf), 
+                tiles: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -15838,6 +15892,8 @@ public struct FfiConverterTypeDetailSection: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.title, into: &buf)
         FfiConverterString.write(value.heading, into: &buf)
         FfiConverterSequenceTypeDetailRow.write(value.rows, into: &buf)
+        FfiConverterBool.write(value.top, into: &buf)
+        FfiConverterBool.write(value.tiles, into: &buf)
     }
 }
 
