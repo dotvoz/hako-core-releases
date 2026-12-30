@@ -13490,6 +13490,12 @@ public struct ChatRow: Equatable, Hashable {
      * `label`; `""` where loading them is all it did.
      */
     public var beside: String
+    /**
+     * An agent row: the web pages of its own the message names, by their
+     * whole paths: draw a card for each under the words, which stay as they
+     * are. Known with the words, never later, so a row keeps its height.
+     */
+    public var pages: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -13577,7 +13583,12 @@ public struct ChatRow: Equatable, Hashable {
         /**
          * A worked row with `skills`: the words beside their chips, in place of
          * `label`; `""` where loading them is all it did.
-         */beside: String = "") {
+         */beside: String = "", 
+        /**
+         * An agent row: the web pages of its own the message names, by their
+         * whole paths: draw a card for each under the words, which stay as they
+         * are. Known with the words, never later, so a row keeps its height.
+         */pages: [String] = []) {
         self.id = id
         self.kind = kind
         self.turn = turn
@@ -13620,6 +13631,7 @@ public struct ChatRow: Equatable, Hashable {
         self.sent = sent
         self.skills = skills
         self.beside = beside
+        self.pages = pages
     }
 
     
@@ -13679,7 +13691,8 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
                 peer: FfiConverterOptionTypePeerSender.read(from: &buf), 
                 sent: FfiConverterInt64.read(from: &buf), 
                 skills: FfiConverterSequenceTypeChatSkill.read(from: &buf), 
-                beside: FfiConverterString.read(from: &buf)
+                beside: FfiConverterString.read(from: &buf), 
+                pages: FfiConverterSequenceString.read(from: &buf)
         )
     }
 
@@ -13726,6 +13739,7 @@ public struct FfiConverterTypeChatRow: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.sent, into: &buf)
         FfiConverterSequenceTypeChatSkill.write(value.skills, into: &buf)
         FfiConverterString.write(value.beside, into: &buf)
+        FfiConverterSequenceString.write(value.pages, into: &buf)
     }
 }
 
