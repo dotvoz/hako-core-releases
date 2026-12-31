@@ -9645,6 +9645,186 @@ public func FfiConverterTypeSidebarRows_lift(_ handle: UInt64) throws -> Sidebar
 
 
 
+
+
+/**
+ * One computer's rows on this device.
+ */
+public protocol StatsCopyProtocol: AnyObject, Sendable {
+    
+    /**
+     * What `stats_rows` is to be asked with.
+     */
+    func cursor()  -> String
+    
+    /**
+     * Takes an answer: the object under `stats_rows`.
+     */
+    func take(page: String)  -> StatsRead
+    
+    /**
+     * The copy for the disk.
+     */
+    func text()  -> String
+    
+}
+/**
+ * One computer's rows on this device.
+ */
+open class StatsCopy: StatsCopyProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_hako_core_fn_clone_statscopy(self.handle, $0) }
+    }
+    /**
+     * The copy as [`StatsCopy::text`] wrote it, or an empty one: for `None`,
+     * and for a text that can't be read. An empty one's cursor is "".
+     *
+     * Read into a copy of its own and keep that only once it's `Done`: a
+     * read from the beginning empties the copy first.
+     */
+public convenience init(text: String?) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_constructor_statscopy_new(
+        FfiConverterOptionString.lower(text),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_hako_core_fn_free_statscopy(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * What `stats_rows` is to be asked with.
+     */
+open func cursor() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_cursor(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes an answer: the object under `stats_rows`.
+     */
+open func take(page: String) -> StatsRead  {
+    return try!  FfiConverterTypeStatsRead_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_take(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(page),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The copy for the disk.
+     */
+open func text() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_text(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsCopy: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = StatsCopy
+
+    public static func lift(_ handle: UInt64) throws -> StatsCopy {
+        return StatsCopy(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: StatsCopy) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsCopy {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: StatsCopy, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsCopy_lift(_ handle: UInt64) throws -> StatsCopy {
+    return try FfiConverterTypeStatsCopy.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsCopy_lower(_ value: StatsCopy) -> UInt64 {
+    return FfiConverterTypeStatsCopy.lower(value)
+}
+
+
+
+
 /**
  * One `change_agent` to send, on the lane the pane is on. Written again on
  * each new connection until it is answered: the bridge runs it once.
@@ -38744,6 +38924,284 @@ public func FfiConverterTypeSshCertificateValidity_lift(_ buf: RustBuffer) throw
 
 
 /**
+ * One of the person's computers.
+ */
+public struct StatsComputer {
+    public var id: String
+    public var name: String
+    /**
+     * Its rows as last read, `None` before that.
+     */
+    public var copy: StatsCopy?
+    /**
+     * Its bridge was heard from, and its welcome says no `stats.rows`.
+     */
+    public var outdated: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, 
+        /**
+         * Its rows as last read, `None` before that.
+         */copy: StatsCopy?, 
+        /**
+         * Its bridge was heard from, and its welcome says no `stats.rows`.
+         */outdated: Bool) {
+        self.id = id
+        self.name = name
+        self.copy = copy
+        self.outdated = outdated
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsComputer {
+        return
+            try StatsComputer(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                copy: FfiConverterOptionTypeStatsCopy.read(from: &buf), 
+                outdated: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionTypeStatsCopy.write(value.copy, into: &buf)
+        FfiConverterBool.write(value.outdated, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsComputer_lift(_ buf: RustBuffer) throws -> StatsComputer {
+    return try FfiConverterTypeStatsComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsComputer_lower(_ value: StatsComputer) -> RustBuffer {
+    return FfiConverterTypeStatsComputer.lower(value)
+}
+
+
+public struct StatsComputerLine: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    /**
+     * When it began counting, in unix seconds: a date the app words.
+     */
+    public var since: Int64?
+    public var note: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, 
+        /**
+         * When it began counting, in unix seconds: a date the app words.
+         */since: Int64?, note: String?) {
+        self.id = id
+        self.name = name
+        self.since = since
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsComputerLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsComputerLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsComputerLine {
+        return
+            try StatsComputerLine(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                since: FfiConverterOptionInt64.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsComputerLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionInt64.write(value.since, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsComputerLine_lift(_ buf: RustBuffer) throws -> StatsComputerLine {
+    return try FfiConverterTypeStatsComputerLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsComputerLine_lower(_ value: StatsComputerLine) -> RustBuffer {
+    return FfiConverterTypeStatsComputerLine.lower(value)
+}
+
+
+/**
+ * A month, ready to draw.
+ */
+public struct StatsMonth: Equatable, Hashable {
+    public var year: Int64
+    /**
+     * 1 to 12.
+     */
+    public var month: Int64
+    public var numbers: [StatsNumber]
+    public var from: String
+    public var computers: [StatsComputerLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(year: Int64, 
+        /**
+         * 1 to 12.
+         */month: Int64, numbers: [StatsNumber], from: String, computers: [StatsComputerLine]) {
+        self.year = year
+        self.month = month
+        self.numbers = numbers
+        self.from = from
+        self.computers = computers
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsMonth: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsMonth: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsMonth {
+        return
+            try StatsMonth(
+                year: FfiConverterInt64.read(from: &buf), 
+                month: FfiConverterInt64.read(from: &buf), 
+                numbers: FfiConverterSequenceTypeStatsNumber.read(from: &buf), 
+                from: FfiConverterString.read(from: &buf), 
+                computers: FfiConverterSequenceTypeStatsComputerLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsMonth, into buf: inout [UInt8]) {
+        FfiConverterInt64.write(value.year, into: &buf)
+        FfiConverterInt64.write(value.month, into: &buf)
+        FfiConverterSequenceTypeStatsNumber.write(value.numbers, into: &buf)
+        FfiConverterString.write(value.from, into: &buf)
+        FfiConverterSequenceTypeStatsComputerLine.write(value.computers, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsMonth_lift(_ buf: RustBuffer) throws -> StatsMonth {
+    return try FfiConverterTypeStatsMonth.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsMonth_lower(_ value: StatsMonth) -> RustBuffer {
+    return FfiConverterTypeStatsMonth.lower(value)
+}
+
+
+public struct StatsNumber: Equatable, Hashable {
+    public var kind: StatsNumberKind
+    public var label: String
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: StatsNumberKind, label: String, value: String) {
+        self.kind = kind
+        self.label = label
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsNumber: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsNumber: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsNumber {
+        return
+            try StatsNumber(
+                kind: FfiConverterTypeStatsNumberKind.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsNumber, into buf: inout [UInt8]) {
+        FfiConverterTypeStatsNumberKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsNumber_lift(_ buf: RustBuffer) throws -> StatsNumber {
+    return try FfiConverterTypeStatsNumber.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsNumber_lower(_ value: StatsNumber) -> RustBuffer {
+    return FfiConverterTypeStatsNumber.lower(value)
+}
+
+
+/**
  * A tab's split tree: each pane's rect, each divider, a fraction of the tab.
  */
 public struct TabLayout: Equatable, Hashable {
@@ -51893,6 +52351,164 @@ public func FfiConverterTypeSshCertificateError_lift(_ buf: RustBuffer) throws -
 }
 
 
+
+public enum StatsNumberKind: Equatable, Hashable {
+    
+    case sessions
+    case messages
+    case activeDays
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension StatsNumberKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsNumberKind: FfiConverterRustBuffer {
+    typealias SwiftType = StatsNumberKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsNumberKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .sessions
+        
+        case 2: return .messages
+        
+        case 3: return .activeDays
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: StatsNumberKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .sessions:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .messages:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .activeDays:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsNumberKind_lift(_ buf: RustBuffer) throws -> StatsNumberKind {
+    return try FfiConverterTypeStatsNumberKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsNumberKind_lower(_ value: StatsNumberKind) -> RustBuffer {
+    return FfiConverterTypeStatsNumberKind.lower(value)
+}
+
+
+
+/**
+ * What a page left the copy in.
+ */
+
+public enum StatsRead: Equatable, Hashable {
+    
+    /**
+     * Ask again, with the copy's new cursor.
+     */
+    case more
+    /**
+     * The copy has everything: it can be shown, and written.
+     */
+    case done
+    /**
+     * Not an answer of `stats_rows`; the copy is as it was.
+     */
+    case unreadable
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension StatsRead: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsRead: FfiConverterRustBuffer {
+    typealias SwiftType = StatsRead
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsRead {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .more
+        
+        case 2: return .done
+        
+        case 3: return .unreadable
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: StatsRead, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .more:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .done:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .unreadable:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsRead_lift(_ buf: RustBuffer) throws -> StatsRead {
+    return try FfiConverterTypeStatsRead.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsRead_lower(_ value: StatsRead) -> RustBuffer {
+    return FfiConverterTypeStatsRead.lower(value)
+}
+
+
+
 /**
  * Why a switch was refused (the bridge's `reason`).
  */
@@ -52925,6 +53541,30 @@ fileprivate struct FfiConverterOptionTypeQuestionCarousel: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeQuestionCarousel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeStatsCopy: FfiConverterRustBuffer {
+    typealias SwiftType = StatsCopy?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsCopy.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsCopy.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -60475,6 +61115,81 @@ fileprivate struct FfiConverterSequenceTypeSidebarServerRow: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeStatsComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsComputer]
+
+    public static func write(_ value: [StatsComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeStatsComputerLine: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsComputerLine]
+
+    public static func write(_ value: [StatsComputerLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsComputerLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsComputerLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsComputerLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsComputerLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeStatsNumber: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsNumber]
+
+    public static func write(_ value: [StatsNumber], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsNumber.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsNumber] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsNumber]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsNumber.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeTabLayoutPane: FfiConverterRustBuffer {
     typealias SwiftType = [TabLayoutPane]
 
@@ -65651,6 +66366,33 @@ public func sshPublicKeyFingerprint(line: String)throws  -> String  {
 })
 }
 /**
+ * The month `now` is in, on that clock, over all the computers. It adds up
+ * every row, so call it off the main thread.
+ */
+public func statsMonth(computers: [StatsComputer], now: Int64, utcOffset: Int64) -> StatsMonth  {
+    return try!  FfiConverterTypeStatsMonth_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_stats_month(
+        FfiConverterSequenceTypeStatsComputer.lower(computers),
+        FfiConverterInt64.lower(now),
+        FfiConverterInt64.lower(utcOffset),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether the stats are open to people at `now` (unix seconds) on a clock
+ * `utc_offset` seconds east of UTC.
+ */
+public func statsOpen(now: Int64, utcOffset: Int64) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_stats_open(
+        FfiConverterInt64.lower(now),
+        FfiConverterInt64.lower(utcOffset),uniffiCallStatus
+    )
+})
+}
+/**
  * A fresh `welcome` line (`{"welcome":{…}}`, with or without its newline;
  * any other key beside it is the line's own) read with the snapshot's
  * `backends`: `None` without the list (an older
@@ -66670,6 +67412,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_ssh_public_key_fingerprint() != 1838) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_func_stats_month() != 27970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_stats_open() != 17691) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_func_decode_welcome() != 772) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67474,6 +68222,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_method_sidebarmodel_build() != 43548) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_hako_core_checksum_method_statscopy_cursor() != 48024) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_statscopy_take() != 36229) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_statscopy_text() != 342) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_hako_core_checksum_constructor_chatmodel_new() != 31584) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67553,6 +68310,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_constructor_sidebarmodel_new() != 34699) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_constructor_statscopy_new() != 62376) {
         return InitializationResult.apiChecksumMismatch
     }
 
