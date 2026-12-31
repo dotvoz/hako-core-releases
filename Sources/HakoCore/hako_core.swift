@@ -9658,6 +9658,28 @@ public protocol StatsCopyProtocol: AnyObject, Sendable {
     func cursor()  -> String
     
     /**
+     * Up to when the computer heard that the person deleted the stats of all
+     * their computers, in unix ms. A device that hears of one it doesn't know
+     * calls [`StatsCopy::forget`] with it on every copy it has, and tells the
+     * computers whose welcome says an earlier one.
+     */
+    func deletedAt()  -> Int64?
+    
+    /**
+     * Drops what was counted before `at` (unix ms), on a device whose clock
+     * is `utc_offset` seconds east; also to be called on every copy that was
+     * read, which changes nothing in one whose computer heard of the
+     * deletion. Says whether anything went.
+     */
+    func forget(at: Int64, utcOffset: Int64)  -> Bool
+    
+    /**
+     * Whether a first read isn't through: it can be shown, and written, and
+     * the next read goes on from its cursor.
+     */
+    func partial()  -> Bool
+    
+    /**
      * Takes an answer: the object under `stats_rows`.
      */
     func take(page: String)  -> StatsRead
@@ -9747,6 +9769,51 @@ open func cursor() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_method_statscopy_cursor(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Up to when the computer heard that the person deleted the stats of all
+     * their computers, in unix ms. A device that hears of one it doesn't know
+     * calls [`StatsCopy::forget`] with it on every copy it has, and tells the
+     * computers whose welcome says an earlier one.
+     */
+open func deletedAt() -> Int64?  {
+    return try!  FfiConverterOptionInt64.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_deleted_at(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Drops what was counted before `at` (unix ms), on a device whose clock
+     * is `utc_offset` seconds east; also to be called on every copy that was
+     * read, which changes nothing in one whose computer heard of the
+     * deletion. Says whether anything went.
+     */
+open func forget(at: Int64, utcOffset: Int64) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_forget(
+            self.uniffiCloneHandle(),
+        FfiConverterInt64.lower(at),
+        FfiConverterInt64.lower(utcOffset),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a first read isn't through: it can be shown, and written, and
+     * the next read goes on from its cursor.
+     */
+open func partial() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_method_statscopy_partial(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -38937,6 +39004,18 @@ public struct StatsComputer {
      * Its bridge was heard from, and its welcome says no `stats.rows`.
      */
     public var outdated: Bool
+    /**
+     * Not connected now.
+     */
+    public var away: Bool
+    /**
+     * No longer paired; its copy is kept until the person removes it.
+     */
+    public var unpaired: Bool
+    /**
+     * When it was last read, in unix seconds.
+     */
+    public var readAt: Int64?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -38946,11 +39025,23 @@ public struct StatsComputer {
          */copy: StatsCopy?, 
         /**
          * Its bridge was heard from, and its welcome says no `stats.rows`.
-         */outdated: Bool) {
+         */outdated: Bool, 
+        /**
+         * Not connected now.
+         */away: Bool, 
+        /**
+         * No longer paired; its copy is kept until the person removes it.
+         */unpaired: Bool, 
+        /**
+         * When it was last read, in unix seconds.
+         */readAt: Int64?) {
         self.id = id
         self.name = name
         self.copy = copy
         self.outdated = outdated
+        self.away = away
+        self.unpaired = unpaired
+        self.readAt = readAt
     }
 
     
@@ -38972,7 +39063,10 @@ public struct FfiConverterTypeStatsComputer: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
                 copy: FfiConverterOptionTypeStatsCopy.read(from: &buf), 
-                outdated: FfiConverterBool.read(from: &buf)
+                outdated: FfiConverterBool.read(from: &buf), 
+                away: FfiConverterBool.read(from: &buf), 
+                unpaired: FfiConverterBool.read(from: &buf), 
+                readAt: FfiConverterOptionInt64.read(from: &buf)
         )
     }
 
@@ -38981,6 +39075,9 @@ public struct FfiConverterTypeStatsComputer: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterOptionTypeStatsCopy.write(value.copy, into: &buf)
         FfiConverterBool.write(value.outdated, into: &buf)
+        FfiConverterBool.write(value.away, into: &buf)
+        FfiConverterBool.write(value.unpaired, into: &buf)
+        FfiConverterOptionInt64.write(value.readAt, into: &buf)
     }
 }
 
@@ -39008,17 +39105,35 @@ public struct StatsComputerLine: Equatable, Hashable {
      */
     public var since: Int64?
     public var note: String?
+    /**
+     * The day its numbers are from, in unix seconds, where the app says it
+     * beside the note.
+     */
+    public var asOf: Int64?
+    /**
+     * Whether the person can remove its copy.
+     */
+    public var removable: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(id: String, name: String, 
         /**
          * When it began counting, in unix seconds: a date the app words.
-         */since: Int64?, note: String?) {
+         */since: Int64?, note: String?, 
+        /**
+         * The day its numbers are from, in unix seconds, where the app says it
+         * beside the note.
+         */asOf: Int64?, 
+        /**
+         * Whether the person can remove its copy.
+         */removable: Bool) {
         self.id = id
         self.name = name
         self.since = since
         self.note = note
+        self.asOf = asOf
+        self.removable = removable
     }
 
     
@@ -39040,7 +39155,9 @@ public struct FfiConverterTypeStatsComputerLine: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
                 since: FfiConverterOptionInt64.read(from: &buf), 
-                note: FfiConverterOptionString.read(from: &buf)
+                note: FfiConverterOptionString.read(from: &buf), 
+                asOf: FfiConverterOptionInt64.read(from: &buf), 
+                removable: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -39049,6 +39166,8 @@ public struct FfiConverterTypeStatsComputerLine: FfiConverterRustBuffer {
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterOptionInt64.write(value.since, into: &buf)
         FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterOptionInt64.write(value.asOf, into: &buf)
+        FfiConverterBool.write(value.removable, into: &buf)
     }
 }
 
@@ -39079,6 +39198,10 @@ public struct StatsMonth: Equatable, Hashable {
     public var month: Int64
     public var numbers: [StatsNumber]
     public var from: String
+    /**
+     * Said under the numbers while a first read is under way.
+     */
+    public var reading: String?
     public var computers: [StatsComputerLine]
 
     // Default memberwise initializers are never public by default, so we
@@ -39086,11 +39209,15 @@ public struct StatsMonth: Equatable, Hashable {
     public init(year: Int64, 
         /**
          * 1 to 12.
-         */month: Int64, numbers: [StatsNumber], from: String, computers: [StatsComputerLine]) {
+         */month: Int64, numbers: [StatsNumber], from: String, 
+        /**
+         * Said under the numbers while a first read is under way.
+         */reading: String?, computers: [StatsComputerLine]) {
         self.year = year
         self.month = month
         self.numbers = numbers
         self.from = from
+        self.reading = reading
         self.computers = computers
     }
 
@@ -39114,6 +39241,7 @@ public struct FfiConverterTypeStatsMonth: FfiConverterRustBuffer {
                 month: FfiConverterInt64.read(from: &buf), 
                 numbers: FfiConverterSequenceTypeStatsNumber.read(from: &buf), 
                 from: FfiConverterString.read(from: &buf), 
+                reading: FfiConverterOptionString.read(from: &buf), 
                 computers: FfiConverterSequenceTypeStatsComputerLine.read(from: &buf)
         )
     }
@@ -39123,6 +39251,7 @@ public struct FfiConverterTypeStatsMonth: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.month, into: &buf)
         FfiConverterSequenceTypeStatsNumber.write(value.numbers, into: &buf)
         FfiConverterString.write(value.from, into: &buf)
+        FfiConverterOptionString.write(value.reading, into: &buf)
         FfiConverterSequenceTypeStatsComputerLine.write(value.computers, into: &buf)
     }
 }
@@ -68223,6 +68352,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_statscopy_cursor() != 48024) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_statscopy_deleted_at() != 29443) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_statscopy_forget() != 5745) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_method_statscopy_partial() != 27671) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_method_statscopy_take() != 36229) {
