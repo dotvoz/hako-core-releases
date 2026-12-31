@@ -13015,6 +13015,76 @@ public func FfiConverterTypeChatLinkChip_lift(_ buf: RustBuffer) throws -> ChatL
 
 
 /**
+ * The slice of a chat row the "New" line rule looks at (`chat_new_line_before`,
+ * `chat_advance_seen`).
+ */
+public struct ChatNewLineRow: Equatable, Hashable {
+    public var id: String
+    public var kind: ChatRowKind
+    public var depth: UInt32
+    public var waiting: Bool
+    public var hidden: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, kind: ChatRowKind, depth: UInt32, waiting: Bool, hidden: Bool) {
+        self.id = id
+        self.kind = kind
+        self.depth = depth
+        self.waiting = waiting
+        self.hidden = hidden
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatNewLineRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatNewLineRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatNewLineRow {
+        return
+            try ChatNewLineRow(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeChatRowKind.read(from: &buf), 
+                depth: FfiConverterUInt32.read(from: &buf), 
+                waiting: FfiConverterBool.read(from: &buf), 
+                hidden: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatNewLineRow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterTypeChatRowKind.write(value.kind, into: &buf)
+        FfiConverterUInt32.write(value.depth, into: &buf)
+        FfiConverterBool.write(value.waiting, into: &buf)
+        FfiConverterBool.write(value.hidden, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatNewLineRow_lift(_ buf: RustBuffer) throws -> ChatNewLineRow {
+    return try FfiConverterTypeChatNewLineRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChatNewLineRow_lower(_ value: ChatNewLineRow) -> RustBuffer {
+    return FfiConverterTypeChatNewLineRow.lower(value)
+}
+
+
+/**
  * A call opened from its skill's chip ([`ChatModel::open_call`]).
  */
 public struct ChatOpenedCall: Equatable, Hashable {
@@ -58419,6 +58489,31 @@ fileprivate struct FfiConverterSequenceTypeChatFileRef: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeChatNewLineRow: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatNewLineRow]
+
+    public static func write(_ value: [ChatNewLineRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatNewLineRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatNewLineRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatNewLineRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatNewLineRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatPlanItem: FfiConverterRustBuffer {
     typealias SwiftType = [ChatPlanItem]
 
@@ -62709,6 +62804,34 @@ public func decodeAgentChangeReply(line: Data) -> AgentChangeReply?  {
 })
 }
 /**
+ * Advances the remembered last-seen anchor from what is on screen now.
+ */
+public func chatAdvanceSeen(rows: [ChatNewLineRow], currentSeen: String?, visibleIds: [String], hasEarlier: Bool) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_chat_advance_seen(
+        FfiConverterSequenceTypeChatNewLineRow.lower(rows),
+        FfiConverterOptionString.lower(currentSeen),
+        FfiConverterSequenceString.lower(visibleIds),
+        FfiConverterBool.lower(hasEarlier),uniffiCallStatus
+    )
+})
+}
+/**
+ * The id of the first unseen agent message to draw the "New" line over, or
+ * `None` when the chat opens at its end with no line.
+ */
+public func chatNewLineBefore(rows: [ChatNewLineRow], lastSeen: String?, hasEarlier: Bool) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_chat_new_line_before(
+        FfiConverterSequenceTypeChatNewLineRow.lower(rows),
+        FfiConverterOptionString.lower(lastSeen),
+        FfiConverterBool.lower(hasEarlier),uniffiCallStatus
+    )
+})
+}
+/**
  * A notice's own words, for a notice row with none.
  */
 public func chatNoticeWords(notice: String) -> String  {
@@ -66603,6 +66726,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_agent_change_reply() != 31558) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_chat_advance_seen() != 48312) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_chat_new_line_before() != 4193) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_notice_words() != 59393) {
