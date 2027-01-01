@@ -39179,6 +39179,63 @@ public func FfiConverterTypeSshCertificateValidity_lift(_ buf: RustBuffer) throw
 }
 
 
+/**
+ * What to do about a heavy start, or that there is nothing to do.
+ */
+public struct StatsAdvice: Equatable, Hashable {
+    public var title: String
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, text: String) {
+        self.title = title
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsAdvice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsAdvice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsAdvice {
+        return
+            try StatsAdvice(
+                title: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsAdvice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsAdvice_lift(_ buf: RustBuffer) throws -> StatsAdvice {
+    return try FfiConverterTypeStatsAdvice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsAdvice_lower(_ value: StatsAdvice) -> RustBuffer {
+    return FfiConverterTypeStatsAdvice.lower(value)
+}
+
+
 public struct StatsBar: Equatable, Hashable {
     /**
      * The day, or the first of the month.
@@ -39314,6 +39371,75 @@ public func FfiConverterTypeStatsChart_lift(_ buf: RustBuffer) throws -> StatsCh
 #endif
 @Sendable public func FfiConverterTypeStatsChart_lower(_ value: StatsChart) -> RustBuffer {
     return FfiConverterTypeStatsChart.lower(value)
+}
+
+
+/**
+ * A segment of the page's switch.
+ */
+public struct StatsChoice: Equatable, Hashable {
+    /**
+     * "Today", "Week", "Month", "Year"; "Day" while an earlier one is shown.
+     */
+    public var label: String
+    /**
+     * What it shows when it is chosen.
+     */
+    public var period: StatsPeriod
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * "Today", "Week", "Month", "Year"; "Day" while an earlier one is shown.
+         */label: String, 
+        /**
+         * What it shows when it is chosen.
+         */period: StatsPeriod) {
+        self.label = label
+        self.period = period
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsChoice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsChoice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsChoice {
+        return
+            try StatsChoice(
+                label: FfiConverterString.read(from: &buf), 
+                period: FfiConverterTypeStatsPeriod.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsChoice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterTypeStatsPeriod.write(value.period, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsChoice_lift(_ buf: RustBuffer) throws -> StatsChoice {
+    return try FfiConverterTypeStatsChoice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsChoice_lower(_ value: StatsChoice) -> RustBuffer {
+    return FfiConverterTypeStatsChoice.lower(value)
 }
 
 
@@ -39572,35 +39698,308 @@ public func FfiConverterTypeStatsDay_lift(_ buf: RustBuffer) throws -> StatsDay 
 }
 
 
+/**
+ * The days of a year, as a small calendar for each month since the first thing
+ * counted in it. Draw the months in a grid, each with its name over it.
+ */
+public struct StatsDayGrid: Equatable, Hashable {
+    public var title: String
+    public var of: String
+    public var months: [StatsGridMonth]
+    public var how: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, of: String, months: [StatsGridMonth], how: String) {
+        self.title = title
+        self.of = of
+        self.months = months
+        self.how = how
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsDayGrid: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsDayGrid: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsDayGrid {
+        return
+            try StatsDayGrid(
+                title: FfiConverterString.read(from: &buf), 
+                of: FfiConverterString.read(from: &buf), 
+                months: FfiConverterSequenceTypeStatsGridMonth.read(from: &buf), 
+                how: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsDayGrid, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.of, into: &buf)
+        FfiConverterSequenceTypeStatsGridMonth.write(value.months, into: &buf)
+        FfiConverterString.write(value.how, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsDayGrid_lift(_ buf: RustBuffer) throws -> StatsDayGrid {
+    return try FfiConverterTypeStatsDayGrid.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsDayGrid_lower(_ value: StatsDayGrid) -> RustBuffer {
+    return FfiConverterTypeStatsDayGrid.lower(value)
+}
+
+
+/**
+ * What the page says where nothing was counted.
+ */
+public struct StatsEmpty: Equatable, Hashable {
+    /**
+     * Nothing was ever counted: leave out the switch and the periods too.
+     */
+    public var ever: Bool
+    /**
+     * It is being read right now: draw it turning.
+     */
+    public var reading: Bool
+    public var title: String?
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Nothing was ever counted: leave out the switch and the periods too.
+         */ever: Bool, 
+        /**
+         * It is being read right now: draw it turning.
+         */reading: Bool, title: String?, text: String) {
+        self.ever = ever
+        self.reading = reading
+        self.title = title
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsEmpty: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsEmpty: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsEmpty {
+        return
+            try StatsEmpty(
+                ever: FfiConverterBool.read(from: &buf), 
+                reading: FfiConverterBool.read(from: &buf), 
+                title: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsEmpty, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.ever, into: &buf)
+        FfiConverterBool.write(value.reading, into: &buf)
+        FfiConverterOptionString.write(value.title, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsEmpty_lift(_ buf: RustBuffer) throws -> StatsEmpty {
+    return try FfiConverterTypeStatsEmpty.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsEmpty_lower(_ value: StatsEmpty) -> RustBuffer {
+    return FfiConverterTypeStatsEmpty.lower(value)
+}
+
+
+public struct StatsGridDay: Equatable, Hashable {
+    public var day: StatsDay
+    /**
+     * 0 for nothing, then 1 to 4, the strongest; `None` is still to come.
+     */
+    public var level: Int64?
+    /**
+     * Said of the day when it is chosen.
+     */
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(day: StatsDay, 
+        /**
+         * 0 for nothing, then 1 to 4, the strongest; `None` is still to come.
+         */level: Int64?, 
+        /**
+         * Said of the day when it is chosen.
+         */value: String) {
+        self.day = day
+        self.level = level
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsGridDay: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsGridDay: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsGridDay {
+        return
+            try StatsGridDay(
+                day: FfiConverterTypeStatsDay.read(from: &buf), 
+                level: FfiConverterOptionInt64.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsGridDay, into buf: inout [UInt8]) {
+        FfiConverterTypeStatsDay.write(value.day, into: &buf)
+        FfiConverterOptionInt64.write(value.level, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsGridDay_lift(_ buf: RustBuffer) throws -> StatsGridDay {
+    return try FfiConverterTypeStatsGridDay.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsGridDay_lower(_ value: StatsGridDay) -> RustBuffer {
+    return FfiConverterTypeStatsGridDay.lower(value)
+}
+
+
+public struct StatsGridMonth: Equatable, Hashable {
+    /**
+     * Its first day.
+     */
+    public var from: StatsDay
+    /**
+     * How many empty places its first week begins with, of seven.
+     */
+    public var lead: Int64
+    public var days: [StatsGridDay]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its first day.
+         */from: StatsDay, 
+        /**
+         * How many empty places its first week begins with, of seven.
+         */lead: Int64, days: [StatsGridDay]) {
+        self.from = from
+        self.lead = lead
+        self.days = days
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsGridMonth: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsGridMonth: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsGridMonth {
+        return
+            try StatsGridMonth(
+                from: FfiConverterTypeStatsDay.read(from: &buf), 
+                lead: FfiConverterInt64.read(from: &buf), 
+                days: FfiConverterSequenceTypeStatsGridDay.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsGridMonth, into buf: inout [UInt8]) {
+        FfiConverterTypeStatsDay.write(value.from, into: &buf)
+        FfiConverterInt64.write(value.lead, into: &buf)
+        FfiConverterSequenceTypeStatsGridDay.write(value.days, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsGridMonth_lift(_ buf: RustBuffer) throws -> StatsGridMonth {
+    return try FfiConverterTypeStatsGridMonth.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsGridMonth_lower(_ value: StatsGridMonth) -> RustBuffer {
+    return FfiConverterTypeStatsGridMonth.lower(value)
+}
+
+
 public struct StatsList: Equatable, Hashable {
     public var kind: StatsListKind
     public var title: String
     /**
-     * What is counted: "Answers".
+     * A switch between them, where there are two or more: the first until the
+     * person chose another. Never empty.
      */
-    public var of: String
-    public var rows: [StatsShare]
-    /**
-     * How the split changed, where there is something to tell.
-     */
-    public var steps: [StatsStep]
-    public var how: String
+    public var rankings: [StatsRanking]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(kind: StatsListKind, title: String, 
         /**
-         * What is counted: "Answers".
-         */of: String, rows: [StatsShare], 
-        /**
-         * How the split changed, where there is something to tell.
-         */steps: [StatsStep], how: String) {
+         * A switch between them, where there are two or more: the first until the
+         * person chose another. Never empty.
+         */rankings: [StatsRanking]) {
         self.kind = kind
         self.title = title
-        self.of = of
-        self.rows = rows
-        self.steps = steps
-        self.how = how
+        self.rankings = rankings
     }
 
     
@@ -39621,20 +40020,14 @@ public struct FfiConverterTypeStatsList: FfiConverterRustBuffer {
             try StatsList(
                 kind: FfiConverterTypeStatsListKind.read(from: &buf), 
                 title: FfiConverterString.read(from: &buf), 
-                of: FfiConverterString.read(from: &buf), 
-                rows: FfiConverterSequenceTypeStatsShare.read(from: &buf), 
-                steps: FfiConverterSequenceTypeStatsStep.read(from: &buf), 
-                how: FfiConverterString.read(from: &buf)
+                rankings: FfiConverterSequenceTypeStatsRanking.read(from: &buf)
         )
     }
 
     public static func write(_ value: StatsList, into buf: inout [UInt8]) {
         FfiConverterTypeStatsListKind.write(value.kind, into: &buf)
         FfiConverterString.write(value.title, into: &buf)
-        FfiConverterString.write(value.of, into: &buf)
-        FfiConverterSequenceTypeStatsShare.write(value.rows, into: &buf)
-        FfiConverterSequenceTypeStatsStep.write(value.steps, into: &buf)
-        FfiConverterString.write(value.how, into: &buf)
+        FfiConverterSequenceTypeStatsRanking.write(value.rankings, into: &buf)
     }
 }
 
@@ -39730,7 +40123,7 @@ public struct StatsNumber: Equatable, Hashable {
     public var label: String
     public var said: StatsSaid
     /**
-     * The same of the earlier month or year.
+     * The same of the earlier one.
      */
     public var beside: StatsSaid?
     /**
@@ -39742,7 +40135,7 @@ public struct StatsNumber: Equatable, Hashable {
     // declare one manually.
     public init(kind: StatsNumberKind, label: String, said: StatsSaid, 
         /**
-         * The same of the earlier month or year.
+         * The same of the earlier one.
          */beside: StatsSaid?, 
         /**
          * How it was counted, for the popover.
@@ -39804,39 +40197,238 @@ public func FfiConverterTypeStatsNumber_lift(_ buf: RustBuffer) throws -> StatsN
 
 
 /**
- * A month or a year, ready to draw.
+ * What agents read before they start on the work.
+ */
+public struct StatsOpening: Equatable, Hashable {
+    public var title: String
+    /**
+     * What it is, to stand under the title.
+     */
+    public var about: String
+    /**
+     * `None` where one project is all there is, whose row says the same.
+     */
+    public var typical: StatsOpeningLine?
+    /**
+     * The heaviest projects.
+     */
+    public var rows: [StatsOpeningLine]
+    public var advice: StatsAdvice?
+    public var how: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, 
+        /**
+         * What it is, to stand under the title.
+         */about: String, 
+        /**
+         * `None` where one project is all there is, whose row says the same.
+         */typical: StatsOpeningLine?, 
+        /**
+         * The heaviest projects.
+         */rows: [StatsOpeningLine], advice: StatsAdvice?, how: String) {
+        self.title = title
+        self.about = about
+        self.typical = typical
+        self.rows = rows
+        self.advice = advice
+        self.how = how
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsOpening: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsOpening: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsOpening {
+        return
+            try StatsOpening(
+                title: FfiConverterString.read(from: &buf), 
+                about: FfiConverterString.read(from: &buf), 
+                typical: FfiConverterOptionTypeStatsOpeningLine.read(from: &buf), 
+                rows: FfiConverterSequenceTypeStatsOpeningLine.read(from: &buf), 
+                advice: FfiConverterOptionTypeStatsAdvice.read(from: &buf), 
+                how: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsOpening, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.about, into: &buf)
+        FfiConverterOptionTypeStatsOpeningLine.write(value.typical, into: &buf)
+        FfiConverterSequenceTypeStatsOpeningLine.write(value.rows, into: &buf)
+        FfiConverterOptionTypeStatsAdvice.write(value.advice, into: &buf)
+        FfiConverterString.write(value.how, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsOpening_lift(_ buf: RustBuffer) throws -> StatsOpening {
+    return try FfiConverterTypeStatsOpening.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsOpening_lower(_ value: StatsOpening) -> RustBuffer {
+    return FfiConverterTypeStatsOpening.lower(value)
+}
+
+
+public struct StatsOpeningLine: Equatable, Hashable {
+    public var name: String
+    public var value: String
+    /**
+     * What it was in the earlier one.
+     */
+    public var beside: String?
+    /**
+     * 0 to 1, for its bar.
+     */
+    public var part: Double
+    public var madeOf: String?
+    /**
+     * Draw it as one to look at.
+     */
+    public var heavy: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, value: String, 
+        /**
+         * What it was in the earlier one.
+         */beside: String?, 
+        /**
+         * 0 to 1, for its bar.
+         */part: Double, madeOf: String?, 
+        /**
+         * Draw it as one to look at.
+         */heavy: Bool) {
+        self.name = name
+        self.value = value
+        self.beside = beside
+        self.part = part
+        self.madeOf = madeOf
+        self.heavy = heavy
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsOpeningLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsOpeningLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsOpeningLine {
+        return
+            try StatsOpeningLine(
+                name: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                beside: FfiConverterOptionString.read(from: &buf), 
+                part: FfiConverterDouble.read(from: &buf), 
+                madeOf: FfiConverterOptionString.read(from: &buf), 
+                heavy: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsOpeningLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.beside, into: &buf)
+        FfiConverterDouble.write(value.part, into: &buf)
+        FfiConverterOptionString.write(value.madeOf, into: &buf)
+        FfiConverterBool.write(value.heavy, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsOpeningLine_lift(_ buf: RustBuffer) throws -> StatsOpeningLine {
+    return try FfiConverterTypeStatsOpeningLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsOpeningLine_lower(_ value: StatsOpeningLine) -> RustBuffer {
+    return FfiConverterTypeStatsOpeningLine.lower(value)
+}
+
+
+/**
+ * A day, a week, a month or a year, ready to draw.
  */
 public struct StatsPage: Equatable, Hashable {
+    /**
+     * For "Today" and "Yesterday" in the app's own words.
+     */
+    public var today: StatsDay
+    /**
+     * The switch over the page, in its order.
+     */
+    public var choices: [StatsChoice]
     public var period: StatsPeriod
     /**
      * The earlier one its numbers stand beside.
      */
     public var beside: StatsPeriod?
     /**
-     * Every month or year to choose from, the newest first.
+     * Those of its span to choose from, the newest first, with both it and
+     * `beside` among them.
      */
     public var periods: [StatsPeriod]
     /**
-     * "So far this month", while it isn't over.
+     * "So far this month", or "So far today", while it isn't over.
      */
     public var soFar: String?
     /**
      * Said where nothing was counted, in place of the numbers.
      */
-    public var empty: String?
+    public var empty: StatsEmpty?
+    /**
+     * Those that say something, in their order: an app names none of them.
+     */
     public var numbers: [StatsNumber]
     /**
-     * Hours worked by day, or by month.
+     * Hours worked by the hour of a day, by day, or by month.
      */
     public var worked: StatsChart
     /**
      * Messages by the hour of the day.
      */
     public var hours: StatsChart
+    /**
+     * Of a year alone.
+     */
+    public var grid: StatsDayGrid?
+    /**
+     * `None` where no session says what it started with, as with a bridge from
+     * before it did.
+     */
+    public var opening: StatsOpening?
     public var lists: [StatsList]
     public var tokens: [StatsNumber]
     public var cache: [StatsNumber]
-    public var price: StatsNumber
     public var missing: [StatsMissing]
     public var from: String
     /**
@@ -39847,28 +40439,47 @@ public struct StatsPage: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(period: StatsPeriod, 
+    public init(
+        /**
+         * For "Today" and "Yesterday" in the app's own words.
+         */today: StatsDay, 
+        /**
+         * The switch over the page, in its order.
+         */choices: [StatsChoice], period: StatsPeriod, 
         /**
          * The earlier one its numbers stand beside.
          */beside: StatsPeriod?, 
         /**
-         * Every month or year to choose from, the newest first.
+         * Those of its span to choose from, the newest first, with both it and
+         * `beside` among them.
          */periods: [StatsPeriod], 
         /**
-         * "So far this month", while it isn't over.
+         * "So far this month", or "So far today", while it isn't over.
          */soFar: String?, 
         /**
          * Said where nothing was counted, in place of the numbers.
-         */empty: String?, numbers: [StatsNumber], 
+         */empty: StatsEmpty?, 
         /**
-         * Hours worked by day, or by month.
+         * Those that say something, in their order: an app names none of them.
+         */numbers: [StatsNumber], 
+        /**
+         * Hours worked by the hour of a day, by day, or by month.
          */worked: StatsChart, 
         /**
          * Messages by the hour of the day.
-         */hours: StatsChart, lists: [StatsList], tokens: [StatsNumber], cache: [StatsNumber], price: StatsNumber, missing: [StatsMissing], from: String, 
+         */hours: StatsChart, 
+        /**
+         * Of a year alone.
+         */grid: StatsDayGrid?, 
+        /**
+         * `None` where no session says what it started with, as with a bridge from
+         * before it did.
+         */opening: StatsOpening?, lists: [StatsList], tokens: [StatsNumber], cache: [StatsNumber], missing: [StatsMissing], from: String, 
         /**
          * Said under the numbers while a first read is under way.
          */reading: String?, computers: [StatsComputerLine]) {
+        self.today = today
+        self.choices = choices
         self.period = period
         self.beside = beside
         self.periods = periods
@@ -39877,10 +40488,11 @@ public struct StatsPage: Equatable, Hashable {
         self.numbers = numbers
         self.worked = worked
         self.hours = hours
+        self.grid = grid
+        self.opening = opening
         self.lists = lists
         self.tokens = tokens
         self.cache = cache
-        self.price = price
         self.missing = missing
         self.from = from
         self.reading = reading
@@ -39903,18 +40515,21 @@ public struct FfiConverterTypeStatsPage: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsPage {
         return
             try StatsPage(
+                today: FfiConverterTypeStatsDay.read(from: &buf), 
+                choices: FfiConverterSequenceTypeStatsChoice.read(from: &buf), 
                 period: FfiConverterTypeStatsPeriod.read(from: &buf), 
                 beside: FfiConverterOptionTypeStatsPeriod.read(from: &buf), 
                 periods: FfiConverterSequenceTypeStatsPeriod.read(from: &buf), 
                 soFar: FfiConverterOptionString.read(from: &buf), 
-                empty: FfiConverterOptionString.read(from: &buf), 
+                empty: FfiConverterOptionTypeStatsEmpty.read(from: &buf), 
                 numbers: FfiConverterSequenceTypeStatsNumber.read(from: &buf), 
                 worked: FfiConverterTypeStatsChart.read(from: &buf), 
                 hours: FfiConverterTypeStatsChart.read(from: &buf), 
+                grid: FfiConverterOptionTypeStatsDayGrid.read(from: &buf), 
+                opening: FfiConverterOptionTypeStatsOpening.read(from: &buf), 
                 lists: FfiConverterSequenceTypeStatsList.read(from: &buf), 
                 tokens: FfiConverterSequenceTypeStatsNumber.read(from: &buf), 
                 cache: FfiConverterSequenceTypeStatsNumber.read(from: &buf), 
-                price: FfiConverterTypeStatsNumber.read(from: &buf), 
                 missing: FfiConverterSequenceTypeStatsMissing.read(from: &buf), 
                 from: FfiConverterString.read(from: &buf), 
                 reading: FfiConverterOptionString.read(from: &buf), 
@@ -39923,18 +40538,21 @@ public struct FfiConverterTypeStatsPage: FfiConverterRustBuffer {
     }
 
     public static func write(_ value: StatsPage, into buf: inout [UInt8]) {
+        FfiConverterTypeStatsDay.write(value.today, into: &buf)
+        FfiConverterSequenceTypeStatsChoice.write(value.choices, into: &buf)
         FfiConverterTypeStatsPeriod.write(value.period, into: &buf)
         FfiConverterOptionTypeStatsPeriod.write(value.beside, into: &buf)
         FfiConverterSequenceTypeStatsPeriod.write(value.periods, into: &buf)
         FfiConverterOptionString.write(value.soFar, into: &buf)
-        FfiConverterOptionString.write(value.empty, into: &buf)
+        FfiConverterOptionTypeStatsEmpty.write(value.empty, into: &buf)
         FfiConverterSequenceTypeStatsNumber.write(value.numbers, into: &buf)
         FfiConverterTypeStatsChart.write(value.worked, into: &buf)
         FfiConverterTypeStatsChart.write(value.hours, into: &buf)
+        FfiConverterOptionTypeStatsDayGrid.write(value.grid, into: &buf)
+        FfiConverterOptionTypeStatsOpening.write(value.opening, into: &buf)
         FfiConverterSequenceTypeStatsList.write(value.lists, into: &buf)
         FfiConverterSequenceTypeStatsNumber.write(value.tokens, into: &buf)
         FfiConverterSequenceTypeStatsNumber.write(value.cache, into: &buf)
-        FfiConverterTypeStatsNumber.write(value.price, into: &buf)
         FfiConverterSequenceTypeStatsMissing.write(value.missing, into: &buf)
         FfiConverterString.write(value.from, into: &buf)
         FfiConverterOptionString.write(value.reading, into: &buf)
@@ -39959,23 +40577,23 @@ public func FfiConverterTypeStatsPage_lift(_ buf: RustBuffer) throws -> StatsPag
 
 
 /**
- * A month, or without one a whole year.
+ * A day, a week, a month or a year. Two are the same when all of it is.
  */
 public struct StatsPeriod: Equatable, Hashable {
-    public var year: Int64
+    public var span: StatsSpan
     /**
-     * 1 to 12.
+     * Its first day. [`stats_page`] takes any day of it.
      */
-    public var month: Int64?
+    public var from: StatsDay
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(year: Int64, 
+    public init(span: StatsSpan, 
         /**
-         * 1 to 12.
-         */month: Int64?) {
-        self.year = year
-        self.month = month
+         * Its first day. [`stats_page`] takes any day of it.
+         */from: StatsDay) {
+        self.span = span
+        self.from = from
     }
 
     
@@ -39994,14 +40612,14 @@ public struct FfiConverterTypeStatsPeriod: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsPeriod {
         return
             try StatsPeriod(
-                year: FfiConverterInt64.read(from: &buf), 
-                month: FfiConverterOptionInt64.read(from: &buf)
+                span: FfiConverterTypeStatsSpan.read(from: &buf), 
+                from: FfiConverterTypeStatsDay.read(from: &buf)
         )
     }
 
     public static func write(_ value: StatsPeriod, into buf: inout [UInt8]) {
-        FfiConverterInt64.write(value.year, into: &buf)
-        FfiConverterOptionInt64.write(value.month, into: &buf)
+        FfiConverterTypeStatsSpan.write(value.span, into: &buf)
+        FfiConverterTypeStatsDay.write(value.from, into: &buf)
     }
 }
 
@@ -40018,6 +40636,97 @@ public func FfiConverterTypeStatsPeriod_lift(_ buf: RustBuffer) throws -> StatsP
 #endif
 @Sendable public func FfiConverterTypeStatsPeriod_lower(_ value: StatsPeriod) -> RustBuffer {
     return FfiConverterTypeStatsPeriod.lower(value)
+}
+
+
+/**
+ * A list ordered by one measure.
+ */
+public struct StatsRanking: Equatable, Hashable {
+    public var by: StatsMeasure
+    /**
+     * Its name on the switch: "API prices".
+     */
+    public var label: String
+    /**
+     * What is counted: "Tokens written".
+     */
+    public var of: String
+    public var rows: [StatsShare]
+    /**
+     * How the split changed, where there is something to tell.
+     */
+    public var steps: [StatsStep]
+    public var how: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(by: StatsMeasure, 
+        /**
+         * Its name on the switch: "API prices".
+         */label: String, 
+        /**
+         * What is counted: "Tokens written".
+         */of: String, rows: [StatsShare], 
+        /**
+         * How the split changed, where there is something to tell.
+         */steps: [StatsStep], how: String) {
+        self.by = by
+        self.label = label
+        self.of = of
+        self.rows = rows
+        self.steps = steps
+        self.how = how
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension StatsRanking: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsRanking: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsRanking {
+        return
+            try StatsRanking(
+                by: FfiConverterTypeStatsMeasure.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                of: FfiConverterString.read(from: &buf), 
+                rows: FfiConverterSequenceTypeStatsShare.read(from: &buf), 
+                steps: FfiConverterSequenceTypeStatsStep.read(from: &buf), 
+                how: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: StatsRanking, into buf: inout [UInt8]) {
+        FfiConverterTypeStatsMeasure.write(value.by, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterString.write(value.of, into: &buf)
+        FfiConverterSequenceTypeStatsShare.write(value.rows, into: &buf)
+        FfiConverterSequenceTypeStatsStep.write(value.steps, into: &buf)
+        FfiConverterString.write(value.how, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsRanking_lift(_ buf: RustBuffer) throws -> StatsRanking {
+    return try FfiConverterTypeStatsRanking.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsRanking_lower(_ value: StatsRanking) -> RustBuffer {
+    return FfiConverterTypeStatsRanking.lower(value)
 }
 
 
@@ -40102,7 +40811,7 @@ public struct StatsShare: Equatable, Hashable {
     public var part: Double
     public var percent: String
     /**
-     * The percent it was in the earlier month or year.
+     * The percent it was in the earlier one.
      */
     public var beside: String?
     /**
@@ -40117,7 +40826,7 @@ public struct StatsShare: Equatable, Hashable {
          * 0 to 1, for its bar.
          */part: Double, percent: String, 
         /**
-         * The percent it was in the earlier month or year.
+         * The percent it was in the earlier one.
          */beside: String?, 
         /**
          * Which of the app's eight chart colours it has, from 0; `None` is grey.
@@ -40182,12 +40891,13 @@ public func FfiConverterTypeStatsShare_lift(_ buf: RustBuffer) throws -> StatsSh
 
 
 /**
- * How a list's whole was split in a week of the month or a month of the year.
+ * How a ranking's whole was split on a day of the week, in a week of the month
+ * or in a month of the year.
  */
 public struct StatsStep: Equatable, Hashable {
     public var from: StatsDay
     /**
-     * Of each of the list's rows, in their order, 0 to 1; all 0 where nothing
+     * Of each of the ranking's rows, in their order, 0 to 1; all 0 where nothing
      * was counted.
      */
     public var parts: [Double]
@@ -40196,7 +40906,7 @@ public struct StatsStep: Equatable, Hashable {
     // declare one manually.
     public init(from: StatsDay, 
         /**
-         * Of each of the list's rows, in their order, 0 to 1; all 0 where nothing
+         * Of each of the ranking's rows, in their order, 0 to 1; all 0 where nothing
          * was counted.
          */parts: [Double]) {
         self.from = from
@@ -53476,6 +54186,96 @@ public func FfiConverterTypeStatsListKind_lift(_ buf: RustBuffer) throws -> Stat
 
 
 
+/**
+ * What a list is ordered by.
+ */
+
+public enum StatsMeasure: Equatable, Hashable {
+    
+    case price
+    case tokens
+    case hours
+    case answers
+    case sent
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension StatsMeasure: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsMeasure: FfiConverterRustBuffer {
+    typealias SwiftType = StatsMeasure
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsMeasure {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .price
+        
+        case 2: return .tokens
+        
+        case 3: return .hours
+        
+        case 4: return .answers
+        
+        case 5: return .sent
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: StatsMeasure, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .price:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .tokens:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .hours:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .answers:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .sent:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsMeasure_lift(_ buf: RustBuffer) throws -> StatsMeasure {
+    return try FfiConverterTypeStatsMeasure.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsMeasure_lower(_ value: StatsMeasure) -> RustBuffer {
+    return FfiConverterTypeStatsMeasure.lower(value)
+}
+
+
+
 
 public enum StatsMissingKind: Equatable, Hashable {
     
@@ -53570,6 +54370,7 @@ public enum StatsNumberKind: Equatable, Hashable {
     case dictated
     case input
     case output
+    case cacheHit
     case cacheRead
     case cacheWritten
     case apiPrice
@@ -53616,11 +54417,13 @@ public struct FfiConverterTypeStatsNumberKind: FfiConverterRustBuffer {
         
         case 11: return .output
         
-        case 12: return .cacheRead
+        case 12: return .cacheHit
         
-        case 13: return .cacheWritten
+        case 13: return .cacheRead
         
-        case 14: return .apiPrice
+        case 14: return .cacheWritten
+        
+        case 15: return .apiPrice
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -53674,16 +54477,20 @@ public struct FfiConverterTypeStatsNumberKind: FfiConverterRustBuffer {
             writeInt(&buf, Int32(11))
         
         
-        case .cacheRead:
+        case .cacheHit:
             writeInt(&buf, Int32(12))
         
         
-        case .cacheWritten:
+        case .cacheRead:
             writeInt(&buf, Int32(13))
         
         
-        case .apiPrice:
+        case .cacheWritten:
             writeInt(&buf, Int32(14))
+        
+        
+        case .apiPrice:
+            writeInt(&buf, Int32(15))
         
         }
     }
@@ -53787,6 +54594,86 @@ public func FfiConverterTypeStatsRead_lift(_ buf: RustBuffer) throws -> StatsRea
 #endif
 @Sendable public func FfiConverterTypeStatsRead_lower(_ value: StatsRead) -> RustBuffer {
     return FfiConverterTypeStatsRead.lower(value)
+}
+
+
+
+
+public enum StatsSpan: Equatable, Hashable {
+    
+    case day
+    case week
+    case month
+    case year
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension StatsSpan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeStatsSpan: FfiConverterRustBuffer {
+    typealias SwiftType = StatsSpan
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> StatsSpan {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .day
+        
+        case 2: return .week
+        
+        case 3: return .month
+        
+        case 4: return .year
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: StatsSpan, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .day:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .week:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .month:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .year:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeStatsSpan_lift(_ buf: RustBuffer) throws -> StatsSpan {
+    return try FfiConverterTypeStatsSpan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeStatsSpan_lower(_ value: StatsSpan) -> RustBuffer {
+    return FfiConverterTypeStatsSpan.lower(value)
 }
 
 
@@ -57495,6 +58382,30 @@ fileprivate struct FfiConverterOptionTypeSshCertAuthority: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeStatsAdvice: FfiConverterRustBuffer {
+    typealias SwiftType = StatsAdvice?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsAdvice.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsAdvice.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeStatsDay: FfiConverterRustBuffer {
     typealias SwiftType = StatsDay?
 
@@ -57511,6 +58422,102 @@ fileprivate struct FfiConverterOptionTypeStatsDay: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeStatsDay.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeStatsDayGrid: FfiConverterRustBuffer {
+    typealias SwiftType = StatsDayGrid?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsDayGrid.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsDayGrid.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeStatsEmpty: FfiConverterRustBuffer {
+    typealias SwiftType = StatsEmpty?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsEmpty.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsEmpty.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeStatsOpening: FfiConverterRustBuffer {
+    typealias SwiftType = StatsOpening?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsOpening.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsOpening.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeStatsOpeningLine: FfiConverterRustBuffer {
+    typealias SwiftType = StatsOpeningLine?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeStatsOpeningLine.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeStatsOpeningLine.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -62569,6 +63576,31 @@ fileprivate struct FfiConverterSequenceTypeStatsBar: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeStatsChoice: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsChoice]
+
+    public static func write(_ value: [StatsChoice], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsChoice.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsChoice] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsChoice]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsChoice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeStatsComputer: FfiConverterRustBuffer {
     typealias SwiftType = [StatsComputer]
 
@@ -62611,6 +63643,56 @@ fileprivate struct FfiConverterSequenceTypeStatsComputerLine: FfiConverterRustBu
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeStatsComputerLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeStatsGridDay: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsGridDay]
+
+    public static func write(_ value: [StatsGridDay], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsGridDay.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsGridDay] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsGridDay]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsGridDay.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeStatsGridMonth: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsGridMonth]
+
+    public static func write(_ value: [StatsGridMonth], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsGridMonth.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsGridMonth] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsGridMonth]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsGridMonth.read(from: &buf))
         }
         return seq
     }
@@ -62694,6 +63776,31 @@ fileprivate struct FfiConverterSequenceTypeStatsNumber: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeStatsOpeningLine: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsOpeningLine]
+
+    public static func write(_ value: [StatsOpeningLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsOpeningLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsOpeningLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsOpeningLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsOpeningLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeStatsPeriod: FfiConverterRustBuffer {
     typealias SwiftType = [StatsPeriod]
 
@@ -62711,6 +63818,31 @@ fileprivate struct FfiConverterSequenceTypeStatsPeriod: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeStatsPeriod.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeStatsRanking: FfiConverterRustBuffer {
+    typealias SwiftType = [StatsRanking]
+
+    public static func write(_ value: [StatsRanking], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeStatsRanking.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [StatsRanking] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [StatsRanking]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeStatsRanking.read(from: &buf))
         }
         return seq
     }
@@ -68053,12 +69185,13 @@ public func statsOpen(now: Int64, utcOffset: Int64) -> Bool  {
 })
 }
 /**
- * A month or a year over all the computers, at `now` (unix seconds) on a clock
- * `utc_offset` seconds east of UTC. `beside` is the earlier one the person
+ * A day, a week, a month or a year over all the computers, at `now` (unix
+ * seconds) on a clock `utc_offset` seconds east of UTC, for a person whose
+ * weeks begin on `first_weekday` (1 is Monday, 7 Sunday). `beside` is the earlier one the person
  * chose to put beside it; without one it is the one before. It adds up every
  * row, so call it off the main thread.
  */
-public func statsPage(computers: [StatsComputer], period: StatsPeriod, beside: StatsPeriod?, now: Int64, utcOffset: Int64) -> StatsPage  {
+public func statsPage(computers: [StatsComputer], period: StatsPeriod, beside: StatsPeriod?, now: Int64, utcOffset: Int64, firstWeekday: Int64) -> StatsPage  {
     return try!  FfiConverterTypeStatsPage_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_hako_core_fn_func_stats_page(
@@ -68066,7 +69199,8 @@ public func statsPage(computers: [StatsComputer], period: StatsPeriod, beside: S
         FfiConverterTypeStatsPeriod_lower(period),
         FfiConverterOptionTypeStatsPeriod.lower(beside),
         FfiConverterInt64.lower(now),
-        FfiConverterInt64.lower(utcOffset),uniffiCallStatus
+        FfiConverterInt64.lower(utcOffset),
+        FfiConverterInt64.lower(firstWeekday),uniffiCallStatus
     )
 })
 }
@@ -69114,7 +70248,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_stats_open() != 17691) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_stats_page() != 21339) {
+    if (uniffi_hako_core_checksum_func_stats_page() != 18752) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_welcome() != 772) {
