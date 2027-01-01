@@ -15752,6 +15752,12 @@ public struct ComputerExtension: Equatable, Hashable {
      * that does neither.
      */
     public var dictation: ExtensionDictation?
+    /**
+     * Whether a person let it hide panes (bridge 0.797.0); none for one
+     * that doesn't ask, and from an older bridge, where a device shows no
+     * switch.
+     */
+    public var hidePanes: Bool?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -15769,7 +15775,12 @@ public struct ComputerExtension: Equatable, Hashable {
          * What it may do with a device's dictation (bridge 0.580.0); only
          * when the welcome's snapshot carries `dictation`, and `None` for one
          * that does neither.
-         */dictation: ExtensionDictation? = nil) {
+         */dictation: ExtensionDictation? = nil, 
+        /**
+         * Whether a person let it hide panes (bridge 0.797.0); none for one
+         * that doesn't ask, and from an older bridge, where a device shows no
+         * switch.
+         */hidePanes: Bool? = nil) {
         self.id = id
         self.name = name
         self.version = version
@@ -15790,6 +15801,7 @@ public struct ComputerExtension: Equatable, Hashable {
         self.failing = failing
         self.cpuText = cpuText
         self.dictation = dictation
+        self.hidePanes = hidePanes
     }
 
     
@@ -15827,7 +15839,8 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
                 stateWord: FfiConverterString.read(from: &buf), 
                 failing: FfiConverterBool.read(from: &buf), 
                 cpuText: FfiConverterOptionString.read(from: &buf), 
-                dictation: FfiConverterOptionTypeExtensionDictation.read(from: &buf)
+                dictation: FfiConverterOptionTypeExtensionDictation.read(from: &buf), 
+                hidePanes: FfiConverterOptionBool.read(from: &buf)
         )
     }
 
@@ -15852,6 +15865,7 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
         FfiConverterBool.write(value.failing, into: &buf)
         FfiConverterOptionString.write(value.cpuText, into: &buf)
         FfiConverterOptionTypeExtensionDictation.write(value.dictation, into: &buf)
+        FfiConverterOptionBool.write(value.hidePanes, into: &buf)
     }
 }
 
@@ -18136,13 +18150,21 @@ public struct ExtensionAction: Equatable, Hashable {
     public var id: String
     public var title: String
     public var confirm: String?
+    /**
+     * Its menu item's own icon; none draws the device's sign for a command.
+     */
+    public var glyph: Glyph?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, title: String, confirm: String?) {
+    public init(id: String, title: String, confirm: String?, 
+        /**
+         * Its menu item's own icon; none draws the device's sign for a command.
+         */glyph: Glyph? = nil) {
         self.id = id
         self.title = title
         self.confirm = confirm
+        self.glyph = glyph
     }
 
     
@@ -18163,7 +18185,8 @@ public struct FfiConverterTypeExtensionAction: FfiConverterRustBuffer {
             try ExtensionAction(
                 id: FfiConverterString.read(from: &buf), 
                 title: FfiConverterString.read(from: &buf), 
-                confirm: FfiConverterOptionString.read(from: &buf)
+                confirm: FfiConverterOptionString.read(from: &buf), 
+                glyph: FfiConverterOptionTypeGlyph.read(from: &buf)
         )
     }
 
@@ -18171,6 +18194,7 @@ public struct FfiConverterTypeExtensionAction: FfiConverterRustBuffer {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.title, into: &buf)
         FfiConverterOptionString.write(value.confirm, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
     }
 }
 
@@ -25618,6 +25642,9 @@ public struct MacPane: Equatable, Hashable {
         var unread: Bool
         var ignored: Bool
         var test: Bool
+        var hidden: Bool
+        var hideWaits: Bool
+        var canHide: Bool
         var backend: PaneBackend?
         var listening: [Count]
         var listeningRemote: [Count]
@@ -25641,7 +25668,7 @@ public struct MacPane: Equatable, Hashable {
         var name: String
         var backendDown: Bool
 
-        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, ignored: Bool, test: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, ended: PaneEnded?, changing: PaneChanging?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
+        init(id: String, tabId: String, workspaceId: String, status: PaneStatus, agent: String?, label: String?, title: String?, cwd: String?, openedBy: String?, titleLock: TitleLock?, git: PaneGit?, session: AgentSession?, statusSince: Timestamp?, holdsPlace: Bool, heardStatus: PaneStatus?, heardSince: Timestamp?, readAt: Timestamp?, shells: [PaneShell], outage: ProviderOutage?, closing: PendingClose?, question: PaneQuestion?, lookedAt: Timestamp?, unread: Bool, ignored: Bool, test: Bool, hidden: Bool, hideWaits: Bool, canHide: Bool, backend: PaneBackend?, listening: [Count], listeningRemote: [Count], foreground: String?, foregroundModel: String?, atPrompt: Bool, waiting: String?, ended: PaneEnded?, changing: PaneChanging?, control: PaneControl?, projects: [PaneProject], later: LaterMark?, decorations: PaneDecorations?, isShell: Bool, isResting: Bool, leftRunning: [PaneShell], wedgedShells: [PaneShell], folder: String?, task: String?, givenName: String?, name: String, backendDown: Bool) {
             self.id = id
             self.tabId = tabId
             self.workspaceId = workspaceId
@@ -25667,6 +25694,9 @@ public struct MacPane: Equatable, Hashable {
             self.unread = unread
             self.ignored = ignored
             self.test = test
+            self.hidden = hidden
+            self.hideWaits = hideWaits
+            self.canHide = canHide
             self.backend = backend
             self.listening = listening
             self.listeningRemote = listeningRemote
@@ -25692,7 +25722,7 @@ public struct MacPane: Equatable, Hashable {
         }
 
         func copy() -> Storage {
-            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+            Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, hidden: hidden, hideWaits: hideWaits, canHide: canHide, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
         }
     }
 
@@ -25912,6 +25942,36 @@ public struct MacPane: Equatable, Hashable {
         set {
             ensureUnique()
             storage.test = newValue
+        }
+    }
+    /**
+     * A person hid it from the other programs on its computer.
+     */
+    public var hidden: Bool {
+        get { storage.hidden }
+        set {
+            ensureUnique()
+            storage.hidden = newValue
+        }
+    }
+    /**
+     * It is to be hidden once its herdr starts again, and isn't yet.
+     */
+    public var hideWaits: Bool {
+        get { storage.hideWaits }
+        set {
+            ensureUnique()
+            storage.hideWaits = newValue
+        }
+    }
+    /**
+     * It can be hidden now.
+     */
+    public var canHide: Bool {
+        get { storage.canHide }
+        set {
+            ensureUnique()
+            storage.canHide = newValue
         }
     }
     public var backend: PaneBackend? {
@@ -26156,7 +26216,16 @@ public struct MacPane: Equatable, Hashable {
          */ignored: Bool = false, 
         /**
          * A session an agent opened only to try something.
-         */test: Bool = false, backend: PaneBackend? = nil, listening: [Count] = [], listeningRemote: [Count] = [], 
+         */test: Bool = false, 
+        /**
+         * A person hid it from the other programs on its computer.
+         */hidden: Bool = false, 
+        /**
+         * It is to be hidden once its herdr starts again, and isn't yet.
+         */hideWaits: Bool = false, 
+        /**
+         * It can be hidden now.
+         */canHide: Bool = false, backend: PaneBackend? = nil, listening: [Count] = [], listeningRemote: [Count] = [], 
         /**
          * What runs in front of its terminal, by name.
          */foreground: String? = nil, foregroundModel: String? = nil, 
@@ -26208,7 +26277,7 @@ public struct MacPane: Equatable, Hashable {
         /**
          * Its own backend didn't answer this round.
          */backendDown: Bool = false) {
-        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
+        self.storage = Storage(id: id, tabId: tabId, workspaceId: workspaceId, status: status, agent: agent, label: label, title: title, cwd: cwd, openedBy: openedBy, titleLock: titleLock, git: git, session: session, statusSince: statusSince, holdsPlace: holdsPlace, heardStatus: heardStatus, heardSince: heardSince, readAt: readAt, shells: shells, outage: outage, closing: closing, question: question, lookedAt: lookedAt, unread: unread, ignored: ignored, test: test, hidden: hidden, hideWaits: hideWaits, canHide: canHide, backend: backend, listening: listening, listeningRemote: listeningRemote, foreground: foreground, foregroundModel: foregroundModel, atPrompt: atPrompt, waiting: waiting, ended: ended, changing: changing, control: control, projects: projects, later: later, decorations: decorations, isShell: isShell, isResting: isResting, leftRunning: leftRunning, wedgedShells: wedgedShells, folder: folder, task: task, givenName: givenName, name: name, backendDown: backendDown)
     }
 
     public static func == (lhs: MacPane, rhs: MacPane) -> Bool {
@@ -26238,6 +26307,9 @@ public struct MacPane: Equatable, Hashable {
             && lhs.storage.unread == rhs.storage.unread
             && lhs.storage.ignored == rhs.storage.ignored
             && lhs.storage.test == rhs.storage.test
+            && lhs.storage.hidden == rhs.storage.hidden
+            && lhs.storage.hideWaits == rhs.storage.hideWaits
+            && lhs.storage.canHide == rhs.storage.canHide
             && lhs.storage.backend == rhs.storage.backend
             && lhs.storage.listening == rhs.storage.listening
             && lhs.storage.listeningRemote == rhs.storage.listeningRemote
@@ -26288,6 +26360,9 @@ public struct MacPane: Equatable, Hashable {
         hasher.combine(storage.unread)
         hasher.combine(storage.ignored)
         hasher.combine(storage.test)
+        hasher.combine(storage.hidden)
+        hasher.combine(storage.hideWaits)
+        hasher.combine(storage.canHide)
         hasher.combine(storage.backend)
         hasher.combine(storage.listening)
         hasher.combine(storage.listeningRemote)
@@ -26349,6 +26424,9 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
                 unread: FfiConverterBool.read(from: &buf), 
                 ignored: FfiConverterBool.read(from: &buf), 
                 test: FfiConverterBool.read(from: &buf), 
+                hidden: FfiConverterBool.read(from: &buf), 
+                hideWaits: FfiConverterBool.read(from: &buf), 
+                canHide: FfiConverterBool.read(from: &buf), 
                 backend: FfiConverterOptionTypePaneBackend.read(from: &buf), 
                 listening: FfiConverterSequenceTypeCount.read(from: &buf), 
                 listeningRemote: FfiConverterSequenceTypeCount.read(from: &buf), 
@@ -26400,6 +26478,9 @@ public struct FfiConverterTypeMacPane: FfiConverterRustBuffer {
         FfiConverterBool.write(value.unread, into: &buf)
         FfiConverterBool.write(value.ignored, into: &buf)
         FfiConverterBool.write(value.test, into: &buf)
+        FfiConverterBool.write(value.hidden, into: &buf)
+        FfiConverterBool.write(value.hideWaits, into: &buf)
+        FfiConverterBool.write(value.canHide, into: &buf)
         FfiConverterOptionTypePaneBackend.write(value.backend, into: &buf)
         FfiConverterSequenceTypeCount.write(value.listening, into: &buf)
         FfiConverterSequenceTypeCount.write(value.listeningRemote, into: &buf)
@@ -26477,6 +26558,11 @@ public struct MacSidebar: Equatable, Hashable {
      */
     public var archiveKeep: Count?
     /**
+     * A new session here can be opened hidden now: an extension may hide
+     * panes, and the herdr that runs can.
+     */
+    public var canOpenHidden: Bool
+    /**
      * Its pseudo-terminals, only while their limit is near.
      */
     public var terminals: Terminals?
@@ -26548,6 +26634,10 @@ public struct MacSidebar: Equatable, Hashable {
          * How many archived agents it keeps, 0 for no limit.
          */archiveKeep: Count? = nil, 
         /**
+         * A new session here can be opened hidden now: an extension may hide
+         * panes, and the herdr that runs can.
+         */canOpenHidden: Bool = false, 
+        /**
          * Its pseudo-terminals, only while their limit is near.
          */terminals: Terminals? = nil, 
         /**
@@ -26605,6 +26695,7 @@ public struct MacSidebar: Equatable, Hashable {
         self.hostStats = hostStats
         self.archiveRetentionHours = archiveRetentionHours
         self.archiveKeep = archiveKeep
+        self.canOpenHidden = canOpenHidden
         self.terminals = terminals
         self.readStateKnown = readStateKnown
         self.moves = moves
@@ -26656,6 +26747,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
                 hostStats: FfiConverterOptionTypeHostStats.read(from: &buf), 
                 archiveRetentionHours: FfiConverterOptionTypeCount.read(from: &buf), 
                 archiveKeep: FfiConverterOptionTypeCount.read(from: &buf), 
+                canOpenHidden: FfiConverterBool.read(from: &buf), 
                 terminals: FfiConverterOptionTypeTerminals.read(from: &buf), 
                 readStateKnown: FfiConverterBool.read(from: &buf), 
                 moves: FfiConverterSequenceTypePaneMove.read(from: &buf), 
@@ -26693,6 +26785,7 @@ public struct FfiConverterTypeMacSidebar: FfiConverterRustBuffer {
         FfiConverterOptionTypeHostStats.write(value.hostStats, into: &buf)
         FfiConverterOptionTypeCount.write(value.archiveRetentionHours, into: &buf)
         FfiConverterOptionTypeCount.write(value.archiveKeep, into: &buf)
+        FfiConverterBool.write(value.canOpenHidden, into: &buf)
         FfiConverterOptionTypeTerminals.write(value.terminals, into: &buf)
         FfiConverterBool.write(value.readStateKnown, into: &buf)
         FfiConverterSequenceTypePaneMove.write(value.moves, into: &buf)
@@ -29100,6 +29193,10 @@ public struct PaneCommand: Equatable, Hashable {
      * What the person picks one of first; a `run` names it as `choice`.
      */
     public var choices: [OfferChoice]
+    /**
+     * The menu item's own icon; none draws the device's sign for a command.
+     */
+    public var glyph: Glyph?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -29122,7 +29219,10 @@ public struct PaneCommand: Equatable, Hashable {
          */offeredOnly: Bool = false, 
         /**
          * What the person picks one of first; a `run` names it as `choice`.
-         */choices: [OfferChoice] = []) {
+         */choices: [OfferChoice] = [], 
+        /**
+         * The menu item's own icon; none draws the device's sign for a command.
+         */glyph: Glyph? = nil) {
         self.extensionId = extensionId
         self.extensionName = extensionName
         self.actionId = actionId
@@ -29133,6 +29233,7 @@ public struct PaneCommand: Equatable, Hashable {
         self.offered = offered
         self.offeredOnly = offeredOnly
         self.choices = choices
+        self.glyph = glyph
     }
 
     
@@ -29160,7 +29261,8 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
                 identifier: FfiConverterString.read(from: &buf), 
                 offered: FfiConverterBool.read(from: &buf), 
                 offeredOnly: FfiConverterBool.read(from: &buf), 
-                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf)
+                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf), 
+                glyph: FfiConverterOptionTypeGlyph.read(from: &buf)
         )
     }
 
@@ -29175,6 +29277,7 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
         FfiConverterBool.write(value.offered, into: &buf)
         FfiConverterBool.write(value.offeredOnly, into: &buf)
         FfiConverterSequenceTypeOfferChoice.write(value.choices, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
     }
 }
 
