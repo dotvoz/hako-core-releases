@@ -15753,7 +15753,7 @@ public struct ComputerExtension: Equatable, Hashable {
      */
     public var dictation: ExtensionDictation?
     /**
-     * Whether a person let it hide panes (bridge 0.797.0); none for one
+     * Whether a person let it hide panes (bridge 0.799.0); none for one
      * that doesn't ask, and from an older bridge, where a device shows no
      * switch.
      */
@@ -15777,7 +15777,7 @@ public struct ComputerExtension: Equatable, Hashable {
          * that does neither.
          */dictation: ExtensionDictation? = nil, 
         /**
-         * Whether a person let it hide panes (bridge 0.797.0); none for one
+         * Whether a person let it hide panes (bridge 0.799.0); none for one
          * that doesn't ask, and from an older bridge, where a device shows no
          * switch.
          */hidePanes: Bool? = nil) {
