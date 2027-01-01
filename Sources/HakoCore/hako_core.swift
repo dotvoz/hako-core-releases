@@ -68027,8 +68027,8 @@ public func statsDemo(computers: UInt32, projects: [String], now: Int64, utcOffs
 })
 }
 /**
- * The time demo mode's page is at, in unix seconds: now, or the day the page
- * opens while that is still to come.
+ * The time demo mode's page is at, in unix seconds: now, but early in a month
+ * the end of the one before, which has something to show.
  */
 public func statsDemoNow(now: Int64, utcOffset: Int64) -> Int64  {
     return try!  FfiConverterInt64.lift(try! rustCall() {
@@ -69108,7 +69108,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_stats_demo() != 26903) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_stats_demo_now() != 23881) {
+    if (uniffi_hako_core_checksum_func_stats_demo_now() != 46056) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_stats_open() != 17691) {
