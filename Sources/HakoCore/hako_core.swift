@@ -28708,6 +28708,13 @@ public struct PairUrl: Equatable, Hashable {
      * an older bridge's link and from a manual entry.
      */
     public var key: String?
+    /**
+     * `s=1`: `host` and `port` are the bridge's own SSH server, on the local
+     * network of a computer with no tailnet, and `key` is the print of its
+     * host key ([`ssh_host_key_print`]), always there. Pair inside SSH, at
+     * [`ssh_pairing_path`], never with a TCP hello.
+     */
+    public var ssh: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -28730,12 +28737,19 @@ public struct PairUrl: Equatable, Hashable {
          * `k`: the print of the computer's key ([`bridge_key_print`]), to show
          * before dialing and to hold the computer that answers to. `None` from
          * an older bridge's link and from a manual entry.
-         */key: String? = nil) {
+         */key: String? = nil, 
+        /**
+         * `s=1`: `host` and `port` are the bridge's own SSH server, on the local
+         * network of a computer with no tailnet, and `key` is the print of its
+         * host key ([`ssh_host_key_print`]), always there. Pair inside SSH, at
+         * [`ssh_pairing_path`], never with a TCP hello.
+         */ssh: Bool = false) {
         self.host = host
         self.port = port
         self.code = code
         self.name = name
         self.key = key
+        self.ssh = ssh
     }
 
     
@@ -28758,7 +28772,8 @@ public struct FfiConverterTypePairUrl: FfiConverterRustBuffer {
                 port: FfiConverterUInt16.read(from: &buf), 
                 code: FfiConverterString.read(from: &buf), 
                 name: FfiConverterOptionString.read(from: &buf), 
-                key: FfiConverterOptionString.read(from: &buf)
+                key: FfiConverterOptionString.read(from: &buf), 
+                ssh: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -28768,6 +28783,7 @@ public struct FfiConverterTypePairUrl: FfiConverterRustBuffer {
         FfiConverterString.write(value.code, into: &buf)
         FfiConverterOptionString.write(value.name, into: &buf)
         FfiConverterOptionString.write(value.key, into: &buf)
+        FfiConverterBool.write(value.ssh, into: &buf)
     }
 }
 
@@ -66503,6 +66519,44 @@ public func parsePairUrl(url: String) -> PairUrl?  {
 })
 }
 /**
+ * The print of an SSH host key, `ssh-ed25519 <base64>`, as an `ssh` link's
+ * `k` carries it. `None` for any other kind of key.
+ */
+public func sshHostKeyPrint(key: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_host_key_print(
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+})
+}
+/**
+ * The link to a bridge's own SSH server, when `pair_open` answered with an
+ * `ssh` block; `print` is its `key_print`.
+ */
+public func sshPairUrlLink(host: String, port: UInt16, code: String, name: String, print: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_pair_url_link(
+        FfiConverterString.lower(host),
+        FfiConverterUInt16.lower(port),
+        FfiConverterString.lower(code),
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(print),uniffiCallStatus
+    )
+})
+}
+/**
+ * The path to open on that server.
+ */
+public func sshPairingPath() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_ssh_pairing_path(uniffiCallStatus
+    )
+})
+}
+/**
  * The name a command card calls the pane's agent by.
  */
 public func paneAgentName(agent: String?, process: String?) -> String?  {
@@ -68683,6 +68737,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_parse_pair_url() != 58662) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_host_key_print() != 49273) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_pair_url_link() != 36189) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_ssh_pairing_path() != 13378) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_pane_agent_name() != 56090) {
