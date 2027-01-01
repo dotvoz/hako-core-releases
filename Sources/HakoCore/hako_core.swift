@@ -66519,8 +66519,8 @@ public func parsePairUrl(url: String) -> PairUrl?  {
 })
 }
 /**
- * The print of an SSH host key, `ssh-ed25519 <base64>`, as an `ssh` link's
- * `k` carries it. `None` for any other kind of key.
+ * The print of an SSH host key, `<type> <base64>`, as an `ssh` link's `k`
+ * carries it. `None` when it isn't a key.
  */
 public func sshHostKeyPrint(key: String) -> String?  {
     return try!  FfiConverterOptionString.lift(try! rustCall() {
@@ -68739,7 +68739,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_hako_core_checksum_func_parse_pair_url() != 58662) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_hako_core_checksum_func_ssh_host_key_print() != 49273) {
+    if (uniffi_hako_core_checksum_func_ssh_host_key_print() != 8376) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_ssh_pair_url_link() != 36189) {
