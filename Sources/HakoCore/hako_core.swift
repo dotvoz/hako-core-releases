@@ -12024,6 +12024,231 @@ public func FfiConverterTypeBridgeMachine_lift(_ buf: RustBuffer) throws -> Brid
 
 
 /**
+ * What the bridge answers `changes_counts` with.
+ */
+public struct ChangesCounts: Equatable, Hashable {
+    /**
+     * False for a folder no git repository holds.
+     */
+    public var repository: Bool
+    public var files: Int64
+    public var added: Int64
+    public var removed: Int64
+    /**
+     * Commits not pushed.
+     */
+    public var ahead: Int64
+    /**
+     * Commits not pulled, as of the last fetch.
+     */
+    public var behind: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * False for a folder no git repository holds.
+         */repository: Bool, files: Int64 = Int64(0), added: Int64 = Int64(0), removed: Int64 = Int64(0), 
+        /**
+         * Commits not pushed.
+         */ahead: Int64 = Int64(0), 
+        /**
+         * Commits not pulled, as of the last fetch.
+         */behind: Int64 = Int64(0)) {
+        self.repository = repository
+        self.files = files
+        self.added = added
+        self.removed = removed
+        self.ahead = ahead
+        self.behind = behind
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChangesCounts: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChangesCounts: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChangesCounts {
+        return
+            try ChangesCounts(
+                repository: FfiConverterBool.read(from: &buf), 
+                files: FfiConverterInt64.read(from: &buf), 
+                added: FfiConverterInt64.read(from: &buf), 
+                removed: FfiConverterInt64.read(from: &buf), 
+                ahead: FfiConverterInt64.read(from: &buf), 
+                behind: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChangesCounts, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.repository, into: &buf)
+        FfiConverterInt64.write(value.files, into: &buf)
+        FfiConverterInt64.write(value.added, into: &buf)
+        FfiConverterInt64.write(value.removed, into: &buf)
+        FfiConverterInt64.write(value.ahead, into: &buf)
+        FfiConverterInt64.write(value.behind, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChangesCounts_lift(_ buf: RustBuffer) throws -> ChangesCounts {
+    return try FfiConverterTypeChangesCounts.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChangesCounts_lower(_ value: ChangesCounts) -> RustBuffer {
+    return FfiConverterTypeChangesCounts.lower(value)
+}
+
+
+public struct ChangesMark: Equatable, Hashable {
+    /**
+     * "Changes" or "No Git".
+     */
+    public var title: String
+    public var parts: [ChangesMarkPart]
+    /**
+     * The whole of it for a screen reader.
+     */
+    public var spoken: String
+    /**
+     * False without a git repository.
+     */
+    public var opens: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * "Changes" or "No Git".
+         */title: String, parts: [ChangesMarkPart], 
+        /**
+         * The whole of it for a screen reader.
+         */spoken: String, 
+        /**
+         * False without a git repository.
+         */opens: Bool) {
+        self.title = title
+        self.parts = parts
+        self.spoken = spoken
+        self.opens = opens
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChangesMark: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChangesMark: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChangesMark {
+        return
+            try ChangesMark(
+                title: FfiConverterString.read(from: &buf), 
+                parts: FfiConverterSequenceTypeChangesMarkPart.read(from: &buf), 
+                spoken: FfiConverterString.read(from: &buf), 
+                opens: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChangesMark, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterSequenceTypeChangesMarkPart.write(value.parts, into: &buf)
+        FfiConverterString.write(value.spoken, into: &buf)
+        FfiConverterBool.write(value.opens, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChangesMark_lift(_ buf: RustBuffer) throws -> ChangesMark {
+    return try FfiConverterTypeChangesMark.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChangesMark_lower(_ value: ChangesMark) -> RustBuffer {
+    return FfiConverterTypeChangesMark.lower(value)
+}
+
+
+public struct ChangesMarkPart: Equatable, Hashable {
+    public var kind: ChangesMarkKind
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: ChangesMarkKind, text: String) {
+        self.kind = kind
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChangesMarkPart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChangesMarkPart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChangesMarkPart {
+        return
+            try ChangesMarkPart(
+                kind: FfiConverterTypeChangesMarkKind.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChangesMarkPart, into buf: inout [UInt8]) {
+        FfiConverterTypeChangesMarkKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChangesMarkPart_lift(_ buf: RustBuffer) throws -> ChangesMarkPart {
+    return try FfiConverterTypeChangesMarkPart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChangesMarkPart_lower(_ value: ChangesMarkPart) -> RustBuffer {
+    return FfiConverterTypeChangesMarkPart.lower(value)
+}
+
+
+/**
  * A sub-agent still at work: one line of the working strip under the chat.
  */
 public struct ChatAgent: Equatable, Hashable {
@@ -24591,6 +24816,10 @@ public struct LaneWelcome: Equatable, Hashable {
      */
     public var changeAgent: WelcomeChangeAgent?
     public var changes: Bool
+    /**
+     * `changes_counts`: the bridge counts a pane's changes.
+     */
+    public var changesCounts: Bool
     public var commits: Bool
     public var pullChanges: Bool
     public var prompts: Bool
@@ -24732,7 +24961,10 @@ public struct LaneWelcome: Equatable, Hashable {
         /**
          * `change_agent`: what a pane's agent can be put through; none from a
          * bridge without it.
-         */changeAgent: WelcomeChangeAgent? = nil, changes: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
+         */changeAgent: WelcomeChangeAgent? = nil, changes: Bool = false, 
+        /**
+         * `changes_counts`: the bridge counts a pane's changes.
+         */changesCounts: Bool = false, commits: Bool = false, pullChanges: Bool = false, prompts: Bool = false, pastedImage: Bool = false, sessionStats: Bool = false, 
         /**
          * The bridge types a launch once the pane's shell is at its prompt.
          */launch: Bool = false, 
@@ -24824,6 +25056,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.`switch` = `switch`
         self.changeAgent = changeAgent
         self.changes = changes
+        self.changesCounts = changesCounts
         self.commits = commits
         self.pullChanges = pullChanges
         self.prompts = prompts
@@ -24927,6 +25160,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 switch: FfiConverterOptionDictionaryStringSequenceString.read(from: &buf), 
                 changeAgent: FfiConverterOptionTypeWelcomeChangeAgent.read(from: &buf), 
                 changes: FfiConverterBool.read(from: &buf), 
+                changesCounts: FfiConverterBool.read(from: &buf), 
                 commits: FfiConverterBool.read(from: &buf), 
                 pullChanges: FfiConverterBool.read(from: &buf), 
                 prompts: FfiConverterBool.read(from: &buf), 
@@ -25016,6 +25250,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionDictionaryStringSequenceString.write(value.`switch`, into: &buf)
         FfiConverterOptionTypeWelcomeChangeAgent.write(value.changeAgent, into: &buf)
         FfiConverterBool.write(value.changes, into: &buf)
+        FfiConverterBool.write(value.changesCounts, into: &buf)
         FfiConverterBool.write(value.commits, into: &buf)
         FfiConverterBool.write(value.pullChanges, into: &buf)
         FfiConverterBool.write(value.prompts, into: &buf)
@@ -45285,6 +45520,103 @@ public func FfiConverterTypeCauseTone_lift(_ buf: RustBuffer) throws -> CauseTon
 
 
 
+
+public enum ChangesMarkKind: Equatable, Hashable {
+    
+    case ahead
+    case behind
+    case added
+    case removed
+    case files
+    /**
+     * Counted, and nothing to show: the part says "None".
+     */
+    case nothing
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ChangesMarkKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChangesMarkKind: FfiConverterRustBuffer {
+    typealias SwiftType = ChangesMarkKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChangesMarkKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ahead
+        
+        case 2: return .behind
+        
+        case 3: return .added
+        
+        case 4: return .removed
+        
+        case 5: return .files
+        
+        case 6: return .nothing
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ChangesMarkKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ahead:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .behind:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .added:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .removed:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .files:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .nothing:
+            writeInt(&buf, Int32(6))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChangesMarkKind_lift(_ buf: RustBuffer) throws -> ChangesMarkKind {
+    return try FfiConverterTypeChangesMarkKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeChangesMarkKind_lower(_ value: ChangesMarkKind) -> RustBuffer {
+    return FfiConverterTypeChangesMarkKind.lower(value)
+}
+
+
+
 /**
  * How a table's column lines up its cells, as its delimiter row says
  * (`:---`, `:---:`, `---:`); `None` for a plain `---`, drawn leading.
@@ -60791,6 +61123,31 @@ fileprivate struct FfiConverterSequenceTypeBridgeMachine: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeChangesMarkPart: FfiConverterRustBuffer {
+    typealias SwiftType = [ChangesMarkPart]
+
+    public static func write(_ value: [ChangesMarkPart], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChangesMarkPart.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChangesMarkPart] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChangesMarkPart]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChangesMarkPart.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeChatAgent: FfiConverterRustBuffer {
     typealias SwiftType = [ChatAgent]
 
@@ -65506,6 +65863,18 @@ public func decodeAgentChangeReply(line: Data) -> AgentChangeReply?  {
 })
 }
 /**
+ * What the button says of `counts`. One whose counts aren't known yet stays
+ * the plain "Changes".
+ */
+public func changesMark(counts: ChangesCounts) -> ChangesMark  {
+    return try!  FfiConverterTypeChangesMark_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_changes_mark(
+        FfiConverterTypeChangesCounts_lower(counts),uniffiCallStatus
+    )
+})
+}
+/**
  * Advances the remembered last-seen anchor from what is on screen now.
  */
 public func chatAdvanceSeen(rows: [ChatNewLineRow], currentSeen: String?, visibleIds: [String], hasEarlier: Bool) -> String?  {
@@ -69501,6 +69870,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_decode_agent_change_reply() != 31558) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_changes_mark() != 25553) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_chat_advance_seen() != 48312) {
