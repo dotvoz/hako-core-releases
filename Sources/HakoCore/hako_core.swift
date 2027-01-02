@@ -12024,6 +12024,75 @@ public func FfiConverterTypeBridgeMachine_lift(_ buf: RustBuffer) throws -> Brid
 
 
 /**
+ * Why no pane can be hidden on a computer for now, in the bridge's words.
+ */
+public struct CannotHide: Equatable, Hashable {
+    /**
+     * A few words.
+     */
+    public var brief: String
+    /**
+     * What is in the way, what to do and what that costs.
+     */
+    public var words: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * A few words.
+         */brief: String, 
+        /**
+         * What is in the way, what to do and what that costs.
+         */words: String) {
+        self.brief = brief
+        self.words = words
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CannotHide: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCannotHide: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CannotHide {
+        return
+            try CannotHide(
+                brief: FfiConverterString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CannotHide, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.brief, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCannotHide_lift(_ buf: RustBuffer) throws -> CannotHide {
+    return try FfiConverterTypeCannotHide.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCannotHide_lower(_ value: CannotHide) -> RustBuffer {
+    return FfiConverterTypeCannotHide.lower(value)
+}
+
+
+/**
  * What the bridge answers `changes_counts` with.
  */
 public struct ChangesCounts: Equatable, Hashable {
@@ -15983,6 +16052,10 @@ public struct ComputerExtension: Equatable, Hashable {
      * switch.
      */
     public var hidePanes: Bool?
+    /**
+     * Why one that was let hides nothing now (bridge 0.848.0), for its page.
+     */
+    public var cannotHide: CannotHide?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -16005,7 +16078,10 @@ public struct ComputerExtension: Equatable, Hashable {
          * Whether a person let it hide panes (bridge 0.799.0); none for one
          * that doesn't ask, and from an older bridge, where a device shows no
          * switch.
-         */hidePanes: Bool? = nil) {
+         */hidePanes: Bool? = nil, 
+        /**
+         * Why one that was let hides nothing now (bridge 0.848.0), for its page.
+         */cannotHide: CannotHide? = nil) {
         self.id = id
         self.name = name
         self.version = version
@@ -16027,6 +16103,7 @@ public struct ComputerExtension: Equatable, Hashable {
         self.cpuText = cpuText
         self.dictation = dictation
         self.hidePanes = hidePanes
+        self.cannotHide = cannotHide
     }
 
     
@@ -16065,7 +16142,8 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
                 failing: FfiConverterBool.read(from: &buf), 
                 cpuText: FfiConverterOptionString.read(from: &buf), 
                 dictation: FfiConverterOptionTypeExtensionDictation.read(from: &buf), 
-                hidePanes: FfiConverterOptionBool.read(from: &buf)
+                hidePanes: FfiConverterOptionBool.read(from: &buf), 
+                cannotHide: FfiConverterOptionTypeCannotHide.read(from: &buf)
         )
     }
 
@@ -16091,6 +16169,7 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.cpuText, into: &buf)
         FfiConverterOptionTypeExtensionDictation.write(value.dictation, into: &buf)
         FfiConverterOptionBool.write(value.hidePanes, into: &buf)
+        FfiConverterOptionTypeCannotHide.write(value.cannotHide, into: &buf)
     }
 }
 
@@ -24896,6 +24975,10 @@ public struct LaneWelcome: Equatable, Hashable {
      * An upload cut short carries on where it stopped ([`crate::FileUpload`]).
      */
     public var filesResume: Bool
+    /**
+     * The files road sends a part of a file of any size, asked with `Range`.
+     */
+    public var fileRange: Bool
     public var finishPreview: Bool
     public var shellOutput: Bool
 
@@ -25006,7 +25089,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */pluginActions: [WelcomePluginAction]? = nil, keymap: WelcomeKeymap? = nil, when: Bool = false, draftFile: Bool = false, 
         /**
          * An upload cut short carries on where it stopped ([`crate::FileUpload`]).
-         */filesResume: Bool = false, finishPreview: Bool = false, shellOutput: Bool = false) {
+         */filesResume: Bool = false, 
+        /**
+         * The files road sends a part of a file of any size, asked with `Range`.
+         */fileRange: Bool = false, finishPreview: Bool = false, shellOutput: Bool = false) {
         self.protocolVersion = protocolVersion
         self.host = host
         self.tcp = tcp
@@ -25091,6 +25177,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.when = when
         self.draftFile = draftFile
         self.filesResume = filesResume
+        self.fileRange = fileRange
         self.finishPreview = finishPreview
         self.shellOutput = shellOutput
     }
@@ -25195,6 +25282,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 when: FfiConverterBool.read(from: &buf), 
                 draftFile: FfiConverterBool.read(from: &buf), 
                 filesResume: FfiConverterBool.read(from: &buf), 
+                fileRange: FfiConverterBool.read(from: &buf), 
                 finishPreview: FfiConverterBool.read(from: &buf), 
                 shellOutput: FfiConverterBool.read(from: &buf)
         )
@@ -25285,6 +25373,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.when, into: &buf)
         FfiConverterBool.write(value.draftFile, into: &buf)
         FfiConverterBool.write(value.filesResume, into: &buf)
+        FfiConverterBool.write(value.fileRange, into: &buf)
         FfiConverterBool.write(value.finishPreview, into: &buf)
         FfiConverterBool.write(value.shellOutput, into: &buf)
     }
@@ -29448,6 +29537,12 @@ public struct PaneCommand: Equatable, Hashable {
      * The menu item's own icon; none draws the device's sign for a command.
      */
     public var glyph: Glyph?
+    /**
+     * Why it can't be run on this pane now: draw the item greyed, with this
+     * under its title. Chosen all the same, the computer refuses it and says
+     * why at length.
+     */
+    public var held: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -29473,7 +29568,12 @@ public struct PaneCommand: Equatable, Hashable {
          */choices: [OfferChoice] = [], 
         /**
          * The menu item's own icon; none draws the device's sign for a command.
-         */glyph: Glyph? = nil) {
+         */glyph: Glyph? = nil, 
+        /**
+         * Why it can't be run on this pane now: draw the item greyed, with this
+         * under its title. Chosen all the same, the computer refuses it and says
+         * why at length.
+         */held: String? = nil) {
         self.extensionId = extensionId
         self.extensionName = extensionName
         self.actionId = actionId
@@ -29485,6 +29585,7 @@ public struct PaneCommand: Equatable, Hashable {
         self.offeredOnly = offeredOnly
         self.choices = choices
         self.glyph = glyph
+        self.held = held
     }
 
     
@@ -29513,7 +29614,8 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
                 offered: FfiConverterBool.read(from: &buf), 
                 offeredOnly: FfiConverterBool.read(from: &buf), 
                 choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf), 
-                glyph: FfiConverterOptionTypeGlyph.read(from: &buf)
+                glyph: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                held: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -29529,6 +29631,7 @@ public struct FfiConverterTypePaneCommand: FfiConverterRustBuffer {
         FfiConverterBool.write(value.offeredOnly, into: &buf)
         FfiConverterSequenceTypeOfferChoice.write(value.choices, into: &buf)
         FfiConverterOptionTypeGlyph.write(value.glyph, into: &buf)
+        FfiConverterOptionString.write(value.held, into: &buf)
     }
 }
 
@@ -31375,15 +31478,23 @@ public struct PaneOffer: Equatable, Hashable {
     public var title: String?
     public var confirm: String?
     public var choices: [OfferChoice]
+    /**
+     * Why it can't be run now, as [`PaneCommand`]'s.
+     */
+    public var held: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(extensionId: String, actionId: String, title: String?, confirm: String?, choices: [OfferChoice]) {
+    public init(extensionId: String, actionId: String, title: String?, confirm: String?, choices: [OfferChoice], 
+        /**
+         * Why it can't be run now, as [`PaneCommand`]'s.
+         */held: String? = nil) {
         self.extensionId = extensionId
         self.actionId = actionId
         self.title = title
         self.confirm = confirm
         self.choices = choices
+        self.held = held
     }
 
     
@@ -31406,7 +31517,8 @@ public struct FfiConverterTypePaneOffer: FfiConverterRustBuffer {
                 actionId: FfiConverterString.read(from: &buf), 
                 title: FfiConverterOptionString.read(from: &buf), 
                 confirm: FfiConverterOptionString.read(from: &buf), 
-                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf)
+                choices: FfiConverterSequenceTypeOfferChoice.read(from: &buf), 
+                held: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -31416,6 +31528,7 @@ public struct FfiConverterTypePaneOffer: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.title, into: &buf)
         FfiConverterOptionString.write(value.confirm, into: &buf)
         FfiConverterSequenceTypeOfferChoice.write(value.choices, into: &buf)
+        FfiConverterOptionString.write(value.held, into: &buf)
     }
 }
 
@@ -56424,6 +56537,30 @@ fileprivate struct FfiConverterOptionTypeBridgeMachine: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeBridgeMachine.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCannotHide: FfiConverterRustBuffer {
+    typealias SwiftType = CannotHide?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCannotHide.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCannotHide.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
