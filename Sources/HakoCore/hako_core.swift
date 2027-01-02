@@ -25457,6 +25457,10 @@ public struct LaneWelcome: Equatable, Hashable {
      * `sshd.listening`; `None` when the bridge doesn't say.
      */
     public var sshdListening: Bool?
+    /**
+     * `wsl`: the bridge runs in a WSL distro; `None` anywhere else.
+     */
+    public var wsl: WelcomeWsl?
     public var filesTcp: Bool
     public var ssh: WelcomeSsh?
     /**
@@ -25586,7 +25590,10 @@ public struct LaneWelcome: Equatable, Hashable {
          */bridgeVersion: String? = nil, 
         /**
          * `sshd.listening`; `None` when the bridge doesn't say.
-         */sshdListening: Bool? = nil, filesTcp: Bool = false, ssh: WelcomeSsh? = nil, 
+         */sshdListening: Bool? = nil, 
+        /**
+         * `wsl`: the bridge runs in a WSL distro; `None` anywhere else.
+         */wsl: WelcomeWsl? = nil, filesTcp: Bool = false, ssh: WelcomeSsh? = nil, 
         /**
          * `account.digest`; empty for an account block holding none.
          */account: String? = nil, 
@@ -25680,6 +25687,7 @@ public struct LaneWelcome: Equatable, Hashable {
         self.deviceProof = deviceProof
         self.bridgeVersion = bridgeVersion
         self.sshdListening = sshdListening
+        self.wsl = wsl
         self.filesTcp = filesTcp
         self.ssh = ssh
         self.account = account
@@ -25785,6 +25793,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
                 deviceProof: FfiConverterOptionTypeWelcomeDeviceProof.read(from: &buf), 
                 bridgeVersion: FfiConverterOptionString.read(from: &buf), 
                 sshdListening: FfiConverterOptionBool.read(from: &buf), 
+                wsl: FfiConverterOptionTypeWelcomeWsl.read(from: &buf), 
                 filesTcp: FfiConverterBool.read(from: &buf), 
                 ssh: FfiConverterOptionTypeWelcomeSsh.read(from: &buf), 
                 account: FfiConverterOptionString.read(from: &buf), 
@@ -25876,6 +25885,7 @@ public struct FfiConverterTypeLaneWelcome: FfiConverterRustBuffer {
         FfiConverterOptionTypeWelcomeDeviceProof.write(value.deviceProof, into: &buf)
         FfiConverterOptionString.write(value.bridgeVersion, into: &buf)
         FfiConverterOptionBool.write(value.sshdListening, into: &buf)
+        FfiConverterOptionTypeWelcomeWsl.write(value.wsl, into: &buf)
         FfiConverterBool.write(value.filesTcp, into: &buf)
         FfiConverterOptionTypeWelcomeSsh.write(value.ssh, into: &buf)
         FfiConverterOptionString.write(value.account, into: &buf)
@@ -45214,6 +45224,70 @@ public func FfiConverterTypeWelcomeTcp_lift(_ buf: RustBuffer) throws -> Welcome
 
 
 /**
+ * A bridge inside a WSL distro, which goes by the PC's name, as a bridge in
+ * Windows itself beside it does.
+ */
+public struct WelcomeWsl: Equatable, Hashable {
+    public var distro: String?
+    /**
+     * A Hako Bridge is installed in Windows itself on the same PC.
+     */
+    public var windowsBridge: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(distro: String? = nil, 
+        /**
+         * A Hako Bridge is installed in Windows itself on the same PC.
+         */windowsBridge: Bool) {
+        self.distro = distro
+        self.windowsBridge = windowsBridge
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension WelcomeWsl: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeWelcomeWsl: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> WelcomeWsl {
+        return
+            try WelcomeWsl(
+                distro: FfiConverterOptionString.read(from: &buf), 
+                windowsBridge: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: WelcomeWsl, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.distro, into: &buf)
+        FfiConverterBool.write(value.windowsBridge, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeWelcomeWsl_lift(_ buf: RustBuffer) throws -> WelcomeWsl {
+    return try FfiConverterTypeWelcomeWsl.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeWelcomeWsl_lower(_ value: WelcomeWsl) -> RustBuffer {
+    return FfiConverterTypeWelcomeWsl.lower(value)
+}
+
+
+/**
  * A project heading's summary of its folders' git.
  */
 public struct WorkspaceGit: Equatable, Hashable {
@@ -60881,6 +60955,30 @@ fileprivate struct FfiConverterOptionTypeWelcomeTcp: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeWelcomeTcp.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeWelcomeWsl: FfiConverterRustBuffer {
+    typealias SwiftType = WelcomeWsl?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeWelcomeWsl.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeWelcomeWsl.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
