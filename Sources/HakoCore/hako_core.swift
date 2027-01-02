@@ -16056,6 +16056,19 @@ public struct ComputerExtension: Equatable, Hashable {
      * Why one that was let hides nothing now (bridge 0.848.0), for its page.
      */
     public var cannotHide: CannotHide?
+    /**
+     * Where it was installed from (`github.com/<owner>/<repo>`); none for
+     * one from a folder on its computer, and from an older bridge.
+     */
+    public var source: String?
+    /**
+     * Its own icon; none draws the device's sign for an extension.
+     */
+    public var icon: Glyph?
+    /**
+     * A newer version waits where it came from.
+     */
+    public var update: ExtensionUpdate?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -16081,7 +16094,17 @@ public struct ComputerExtension: Equatable, Hashable {
          */hidePanes: Bool? = nil, 
         /**
          * Why one that was let hides nothing now (bridge 0.848.0), for its page.
-         */cannotHide: CannotHide? = nil) {
+         */cannotHide: CannotHide? = nil, 
+        /**
+         * Where it was installed from (`github.com/<owner>/<repo>`); none for
+         * one from a folder on its computer, and from an older bridge.
+         */source: String? = nil, 
+        /**
+         * Its own icon; none draws the device's sign for an extension.
+         */icon: Glyph? = nil, 
+        /**
+         * A newer version waits where it came from.
+         */update: ExtensionUpdate? = nil) {
         self.id = id
         self.name = name
         self.version = version
@@ -16104,6 +16127,9 @@ public struct ComputerExtension: Equatable, Hashable {
         self.dictation = dictation
         self.hidePanes = hidePanes
         self.cannotHide = cannotHide
+        self.source = source
+        self.icon = icon
+        self.update = update
     }
 
     
@@ -16143,7 +16169,10 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
                 cpuText: FfiConverterOptionString.read(from: &buf), 
                 dictation: FfiConverterOptionTypeExtensionDictation.read(from: &buf), 
                 hidePanes: FfiConverterOptionBool.read(from: &buf), 
-                cannotHide: FfiConverterOptionTypeCannotHide.read(from: &buf)
+                cannotHide: FfiConverterOptionTypeCannotHide.read(from: &buf), 
+                source: FfiConverterOptionString.read(from: &buf), 
+                icon: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                update: FfiConverterOptionTypeExtensionUpdate.read(from: &buf)
         )
     }
 
@@ -16170,6 +16199,9 @@ public struct FfiConverterTypeComputerExtension: FfiConverterRustBuffer {
         FfiConverterOptionTypeExtensionDictation.write(value.dictation, into: &buf)
         FfiConverterOptionBool.write(value.hidePanes, into: &buf)
         FfiConverterOptionTypeCannotHide.write(value.cannotHide, into: &buf)
+        FfiConverterOptionString.write(value.source, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.icon, into: &buf)
+        FfiConverterOptionTypeExtensionUpdate.write(value.update, into: &buf)
     }
 }
 
@@ -18519,6 +18551,113 @@ public func FfiConverterTypeExtensionAction_lift(_ buf: RustBuffer) throws -> Ex
 
 
 /**
+ * A paired computer that takes extensions.
+ */
+public struct ExtensionComputer: Equatable, Hashable {
+    public var host: String
+    /**
+     * As the app names it.
+     */
+    public var name: String
+    public var connected: Bool
+    /**
+     * Its welcome lists the `grant` verb.
+     */
+    public var grants: Bool
+    /**
+     * Its welcome lists the `update` verb.
+     */
+    public var updates: Bool
+    /**
+     * In its own order.
+     */
+    public var extensions: [ComputerExtension]
+    /**
+     * The questions this device answered, as [`extension_ask_key`] names them.
+     */
+    public var answered: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, 
+        /**
+         * As the app names it.
+         */name: String, connected: Bool, 
+        /**
+         * Its welcome lists the `grant` verb.
+         */grants: Bool, 
+        /**
+         * Its welcome lists the `update` verb.
+         */updates: Bool, 
+        /**
+         * In its own order.
+         */extensions: [ComputerExtension], 
+        /**
+         * The questions this device answered, as [`extension_ask_key`] names them.
+         */answered: [String]) {
+        self.host = host
+        self.name = name
+        self.connected = connected
+        self.grants = grants
+        self.updates = updates
+        self.extensions = extensions
+        self.answered = answered
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionComputer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionComputer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionComputer {
+        return
+            try ExtensionComputer(
+                host: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                connected: FfiConverterBool.read(from: &buf), 
+                grants: FfiConverterBool.read(from: &buf), 
+                updates: FfiConverterBool.read(from: &buf), 
+                extensions: FfiConverterSequenceTypeComputerExtension.read(from: &buf), 
+                answered: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionComputer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.connected, into: &buf)
+        FfiConverterBool.write(value.grants, into: &buf)
+        FfiConverterBool.write(value.updates, into: &buf)
+        FfiConverterSequenceTypeComputerExtension.write(value.extensions, into: &buf)
+        FfiConverterSequenceString.write(value.answered, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionComputer_lift(_ buf: RustBuffer) throws -> ExtensionComputer {
+    return try FfiConverterTypeExtensionComputer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionComputer_lower(_ value: ExtensionComputer) -> RustBuffer {
+    return FfiConverterTypeExtensionComputer.lower(value)
+}
+
+
+/**
  * An extension's `dictation` (bridge 0.580.0).
  */
 public struct ExtensionDictation: Equatable, Hashable {
@@ -18609,6 +18748,235 @@ public func FfiConverterTypeExtensionDictation_lift(_ buf: RustBuffer) throws ->
 }
 
 
+public struct ExtensionNeed: Equatable, Hashable {
+    public var extensionId: String
+    public var name: String
+    public var kind: ExtensionNeedKind
+    /**
+     * The connected computers it is about.
+     */
+    public var hosts: [String]
+    public var words: String
+    /**
+     * Those computers by name; none with one computer paired.
+     */
+    public var computers: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(extensionId: String, name: String, kind: ExtensionNeedKind, 
+        /**
+         * The connected computers it is about.
+         */hosts: [String], words: String, 
+        /**
+         * Those computers by name; none with one computer paired.
+         */computers: String?) {
+        self.extensionId = extensionId
+        self.name = name
+        self.kind = kind
+        self.hosts = hosts
+        self.words = words
+        self.computers = computers
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionNeed: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionNeed: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionNeed {
+        return
+            try ExtensionNeed(
+                extensionId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeExtensionNeedKind.read(from: &buf), 
+                hosts: FfiConverterSequenceString.read(from: &buf), 
+                words: FfiConverterString.read(from: &buf), 
+                computers: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionNeed, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.extensionId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterTypeExtensionNeedKind.write(value.kind, into: &buf)
+        FfiConverterSequenceString.write(value.hosts, into: &buf)
+        FfiConverterString.write(value.words, into: &buf)
+        FfiConverterOptionString.write(value.computers, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionNeed_lift(_ buf: RustBuffer) throws -> ExtensionNeed {
+    return try FfiConverterTypeExtensionNeed.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionNeed_lower(_ value: ExtensionNeed) -> RustBuffer {
+    return FfiConverterTypeExtensionNeed.lower(value)
+}
+
+
+public struct ExtensionOverview: Equatable, Hashable {
+    public var needs: [ExtensionNeed]
+    public var rows: [ExtensionOverviewRow]
+    /**
+     * The computers that are away, by name.
+     */
+    public var away: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(needs: [ExtensionNeed], rows: [ExtensionOverviewRow], 
+        /**
+         * The computers that are away, by name.
+         */away: [String]) {
+        self.needs = needs
+        self.rows = rows
+        self.away = away
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionOverview: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionOverview: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionOverview {
+        return
+            try ExtensionOverview(
+                needs: FfiConverterSequenceTypeExtensionNeed.read(from: &buf), 
+                rows: FfiConverterSequenceTypeExtensionOverviewRow.read(from: &buf), 
+                away: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionOverview, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeExtensionNeed.write(value.needs, into: &buf)
+        FfiConverterSequenceTypeExtensionOverviewRow.write(value.rows, into: &buf)
+        FfiConverterSequenceString.write(value.away, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionOverview_lift(_ buf: RustBuffer) throws -> ExtensionOverview {
+    return try FfiConverterTypeExtensionOverview.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionOverview_lower(_ value: ExtensionOverview) -> RustBuffer {
+    return FfiConverterTypeExtensionOverview.lower(value)
+}
+
+
+/**
+ * One extension of the list, whichever computers it is on.
+ */
+public struct ExtensionOverviewRow: Equatable, Hashable {
+    public var extensionId: String
+    public var name: String
+    public var description: String?
+    public var icon: Glyph?
+    public var hosts: [String]
+    public var off: Bool
+    /**
+     * "On every computer", "On Studio and Laptop", "Turned off".
+     */
+    public var place: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(extensionId: String, name: String, description: String?, icon: Glyph?, hosts: [String], off: Bool, 
+        /**
+         * "On every computer", "On Studio and Laptop", "Turned off".
+         */place: String?) {
+        self.extensionId = extensionId
+        self.name = name
+        self.description = description
+        self.icon = icon
+        self.hosts = hosts
+        self.off = off
+        self.place = place
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionOverviewRow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionOverviewRow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionOverviewRow {
+        return
+            try ExtensionOverviewRow(
+                extensionId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                icon: FfiConverterOptionTypeGlyph.read(from: &buf), 
+                hosts: FfiConverterSequenceString.read(from: &buf), 
+                off: FfiConverterBool.read(from: &buf), 
+                place: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionOverviewRow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.extensionId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterOptionTypeGlyph.write(value.icon, into: &buf)
+        FfiConverterSequenceString.write(value.hosts, into: &buf)
+        FfiConverterBool.write(value.off, into: &buf)
+        FfiConverterOptionString.write(value.place, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionOverviewRow_lift(_ buf: RustBuffer) throws -> ExtensionOverviewRow {
+    return try FfiConverterTypeExtensionOverviewRow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionOverviewRow_lower(_ value: ExtensionOverviewRow) -> RustBuffer {
+    return FfiConverterTypeExtensionOverviewRow.lower(value)
+}
+
+
 public struct ExtensionSetting: Equatable, Hashable {
     public var key: String
     public var name: String
@@ -18688,6 +19056,65 @@ public func FfiConverterTypeExtensionSetting_lift(_ buf: RustBuffer) throws -> E
 #endif
 @Sendable public func FfiConverterTypeExtensionSetting_lower(_ value: ExtensionSetting) -> RustBuffer {
     return FfiConverterTypeExtensionSetting.lower(value)
+}
+
+
+/**
+ * A newer version of an installed extension.
+ */
+public struct ExtensionUpdate: Equatable, Hashable {
+    /**
+     * None when its manifest names no version.
+     */
+    public var version: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * None when its manifest names no version.
+         */version: String?) {
+        self.version = version
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExtensionUpdate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionUpdate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionUpdate {
+        return
+            try ExtensionUpdate(
+                version: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExtensionUpdate, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.version, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionUpdate_lift(_ buf: RustBuffer) throws -> ExtensionUpdate {
+    return try FfiConverterTypeExtensionUpdate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionUpdate_lower(_ value: ExtensionUpdate) -> RustBuffer {
+    return FfiConverterTypeExtensionUpdate.lower(value)
 }
 
 
@@ -19428,6 +19855,97 @@ public func FfiConverterTypeFirstRead_lift(_ buf: RustBuffer) throws -> FirstRea
 #endif
 @Sendable public func FfiConverterTypeFirstRead_lower(_ value: FirstRead) -> RustBuffer {
     return FfiConverterTypeFirstRead.lower(value)
+}
+
+
+/**
+ * What a `look` found: an extension that isn't installed by it.
+ */
+public struct FoundExtension: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var version: String?
+    public var description: String?
+    public var source: String
+    /**
+     * What an `install` names, so what is installed is what was looked at.
+     */
+    public var commit: String
+    public var asksToHide: Bool
+    public var asksForCorrections: Bool
+    public var installed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, version: String?, description: String?, source: String, 
+        /**
+         * What an `install` names, so what is installed is what was looked at.
+         */commit: String, asksToHide: Bool, asksForCorrections: Bool, installed: Bool) {
+        self.id = id
+        self.name = name
+        self.version = version
+        self.description = description
+        self.source = source
+        self.commit = commit
+        self.asksToHide = asksToHide
+        self.asksForCorrections = asksForCorrections
+        self.installed = installed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FoundExtension: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFoundExtension: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FoundExtension {
+        return
+            try FoundExtension(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                version: FfiConverterOptionString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                commit: FfiConverterString.read(from: &buf), 
+                asksToHide: FfiConverterBool.read(from: &buf), 
+                asksForCorrections: FfiConverterBool.read(from: &buf), 
+                installed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FoundExtension, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.version, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterString.write(value.commit, into: &buf)
+        FfiConverterBool.write(value.asksToHide, into: &buf)
+        FfiConverterBool.write(value.asksForCorrections, into: &buf)
+        FfiConverterBool.write(value.installed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFoundExtension_lift(_ buf: RustBuffer) throws -> FoundExtension {
+    return try FfiConverterTypeFoundExtension.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeFoundExtension_lower(_ value: FoundExtension) -> RustBuffer {
+    return FfiConverterTypeFoundExtension.lower(value)
 }
 
 
@@ -35461,6 +35979,75 @@ public func FfiConverterTypeSetupOffer_lift(_ buf: RustBuffer) throws -> SetupOf
 
 
 /**
+ * A setting its computers share.
+ */
+public struct SharedExtensionSetting: Equatable, Hashable {
+    /**
+     * As the first computer that has it sets it.
+     */
+    public var setting: ExtensionSetting
+    /**
+     * The computers set it differently.
+     */
+    public var differs: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * As the first computer that has it sets it.
+         */setting: ExtensionSetting, 
+        /**
+         * The computers set it differently.
+         */differs: Bool) {
+        self.setting = setting
+        self.differs = differs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SharedExtensionSetting: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSharedExtensionSetting: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SharedExtensionSetting {
+        return
+            try SharedExtensionSetting(
+                setting: FfiConverterTypeExtensionSetting.read(from: &buf), 
+                differs: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SharedExtensionSetting, into buf: inout [UInt8]) {
+        FfiConverterTypeExtensionSetting.write(value.setting, into: &buf)
+        FfiConverterBool.write(value.differs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSharedExtensionSetting_lift(_ buf: RustBuffer) throws -> SharedExtensionSetting {
+    return try FfiConverterTypeSharedExtensionSetting.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSharedExtensionSetting_lower(_ value: SharedExtensionSetting) -> RustBuffer {
+    return FfiConverterTypeSharedExtensionSetting.lower(value)
+}
+
+
+/**
  * One build's rows, and which of them changed since the model's last.
  */
 public struct SidebarBuild: Equatable, Hashable {
@@ -47853,6 +48440,75 @@ public func FfiConverterTypeDictationUrlProblem_lift(_ buf: RustBuffer) throws -
 
 
 
+/**
+ * What an extension asks to be let do.
+ */
+
+public enum ExtensionAsk: Equatable, Hashable {
+    
+    case hidePanes
+    case corrections
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ExtensionAsk: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionAsk: FfiConverterRustBuffer {
+    typealias SwiftType = ExtensionAsk
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionAsk {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .hidePanes
+        
+        case 2: return .corrections
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ExtensionAsk, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .hidePanes:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .corrections:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionAsk_lift(_ buf: RustBuffer) throws -> ExtensionAsk {
+    return try FfiConverterTypeExtensionAsk.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionAsk_lower(_ value: ExtensionAsk) -> RustBuffer {
+    return FfiConverterTypeExtensionAsk.lower(value)
+}
+
+
+
 
 public enum ExtensionMode: Equatable, Hashable {
     
@@ -47915,6 +48571,94 @@ public func FfiConverterTypeExtensionMode_lift(_ buf: RustBuffer) throws -> Exte
 #endif
 @Sendable public func FfiConverterTypeExtensionMode_lower(_ value: ExtensionMode) -> RustBuffer {
     return FfiConverterTypeExtensionMode.lower(value)
+}
+
+
+
+/**
+ * Why an extension waits for the person.
+ */
+
+public enum ExtensionNeedKind: Equatable, Hashable {
+    
+    /**
+     * It fails, in its own words.
+     */
+    case failing(why: String
+    )
+    case asks(ask: ExtensionAsk
+    )
+    case update(version: String?
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ExtensionNeedKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExtensionNeedKind: FfiConverterRustBuffer {
+    typealias SwiftType = ExtensionNeedKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExtensionNeedKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .failing(why: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .asks(ask: try FfiConverterTypeExtensionAsk.read(from: &buf)
+        )
+        
+        case 3: return .update(version: try FfiConverterOptionString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ExtensionNeedKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .failing(why):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(why, into: &buf)
+            
+        
+        case let .asks(ask):
+            writeInt(&buf, Int32(2))
+            FfiConverterTypeExtensionAsk.write(ask, into: &buf)
+            
+        
+        case let .update(version):
+            writeInt(&buf, Int32(3))
+            FfiConverterOptionString.write(version, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExtensionNeedKind_lift(_ buf: RustBuffer) throws -> ExtensionNeedKind {
+    return try FfiConverterTypeExtensionNeedKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeExtensionNeedKind_lower(_ value: ExtensionNeedKind) -> RustBuffer {
+    return FfiConverterTypeExtensionNeedKind.lower(value)
 }
 
 
@@ -57121,6 +57865,30 @@ fileprivate struct FfiConverterOptionTypeExtensionDictation: FfiConverterRustBuf
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeExtensionUpdate: FfiConverterRustBuffer {
+    typealias SwiftType = ExtensionUpdate?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeExtensionUpdate.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeExtensionUpdate.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeFactDeclaration: FfiConverterRustBuffer {
     typealias SwiftType = FactDeclaration?
 
@@ -57257,6 +58025,30 @@ fileprivate struct FfiConverterOptionTypeFileUploadAnswer: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeFileUploadAnswer.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeFoundExtension: FfiConverterRustBuffer {
+    typealias SwiftType = FoundExtension?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeFoundExtension.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeFoundExtension.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -62185,6 +62977,81 @@ fileprivate struct FfiConverterSequenceTypeExtensionAction: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeExtensionComputer: FfiConverterRustBuffer {
+    typealias SwiftType = [ExtensionComputer]
+
+    public static func write(_ value: [ExtensionComputer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeExtensionComputer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ExtensionComputer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ExtensionComputer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeExtensionComputer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeExtensionNeed: FfiConverterRustBuffer {
+    typealias SwiftType = [ExtensionNeed]
+
+    public static func write(_ value: [ExtensionNeed], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeExtensionNeed.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ExtensionNeed] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ExtensionNeed]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeExtensionNeed.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeExtensionOverviewRow: FfiConverterRustBuffer {
+    typealias SwiftType = [ExtensionOverviewRow]
+
+    public static func write(_ value: [ExtensionOverviewRow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeExtensionOverviewRow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ExtensionOverviewRow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ExtensionOverviewRow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeExtensionOverviewRow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeExtensionSetting: FfiConverterRustBuffer {
     typealias SwiftType = [ExtensionSetting]
 
@@ -64135,6 +65002,31 @@ fileprivate struct FfiConverterSequenceTypeSetupOffer: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSharedExtensionSetting: FfiConverterRustBuffer {
+    typealias SwiftType = [SharedExtensionSetting]
+
+    public static func write(_ value: [SharedExtensionSetting], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSharedExtensionSetting.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SharedExtensionSetting] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SharedExtensionSetting]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSharedExtensionSetting.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSidebarPane: FfiConverterRustBuffer {
     typealias SwiftType = [SidebarPane]
 
@@ -65202,6 +66094,31 @@ fileprivate struct FfiConverterSequenceSequenceTypeChatRun: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterSequenceTypeChatRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceSequenceTypeExtensionSetting: FfiConverterRustBuffer {
+    typealias SwiftType = [[ExtensionSetting]]
+
+    public static func write(_ value: [[ExtensionSetting]], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterSequenceTypeExtensionSetting.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [[ExtensionSetting]] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [[ExtensionSetting]]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterSequenceTypeExtensionSetting.read(from: &buf))
         }
         return seq
     }
@@ -66946,6 +67863,91 @@ public func dictationPolishSettingsIssues(settings: DictationPolishSettings) -> 
         uniffiCallStatus in
     uniffi_hako_core_fn_func_dictation_polish_settings_issues(
         FfiConverterTypeDictationPolishSettings_lower(settings),uniffiCallStatus
+    )
+})
+}
+/**
+ * The name a device remembers an answered question by.
+ */
+public func extensionAskKey(ask: ExtensionAsk, extensionId: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_extension_ask_key(
+        FfiConverterTypeExtensionAsk_lower(ask),
+        FfiConverterString.lower(extensionId),uniffiCallStatus
+    )
+})
+}
+/**
+ * What `computer`'s row on an extension's page says under its name; empty
+ * for a computer that doesn't have it.
+ */
+public func extensionComputerWords(computer: ExtensionComputer, extensionId: String, now: Double) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_extension_computer_words(
+        FfiConverterTypeExtensionComputer_lower(computer),
+        FfiConverterString.lower(extensionId),
+        FfiConverterDouble.lower(now),uniffiCallStatus
+    )
+})
+}
+/**
+ * What one extension needs, for its own page.
+ */
+public func extensionNeeds(computers: [ExtensionComputer], extensionId: String) -> [ExtensionNeed]  {
+    return try!  FfiConverterSequenceTypeExtensionNeed.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_extension_needs(
+        FfiConverterSequenceTypeExtensionComputer.lower(computers),
+        FfiConverterString.lower(extensionId),uniffiCallStatus
+    )
+})
+}
+/**
+ * The page: what needs the person, and each extension once. `only` is the
+ * one computer the person narrowed it to.
+ */
+public func extensionOverview(computers: [ExtensionComputer], only: String?) -> ExtensionOverview  {
+    return try!  FfiConverterTypeExtensionOverview_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_extension_overview(
+        FfiConverterSequenceTypeExtensionComputer.lower(computers),
+        FfiConverterOptionString.lower(only),uniffiCallStatus
+    )
+})
+}
+/**
+ * The address a person typed, as the bridge takes it
+ * (`github.com/<owner>/<repo>`); none for anything else.
+ */
+public func extensionSource(typed: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_extension_source(
+        FfiConverterString.lower(typed),uniffiCallStatus
+    )
+})
+}
+/**
+ * A `look`'s answer body; none when it names nothing to install.
+ */
+public func foundExtension(answer: Data) -> FoundExtension?  {
+    return try!  FfiConverterOptionTypeFoundExtension.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_found_extension(
+        FfiConverterData.lower(answer),uniffiCallStatus
+    )
+})
+}
+/**
+ * The settings several computers share, each once.
+ */
+public func sharedExtensionSettings(lists: [[ExtensionSetting]]) -> [SharedExtensionSetting]  {
+    return try!  FfiConverterSequenceTypeSharedExtensionSetting.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_hako_core_fn_func_shared_extension_settings(
+        FfiConverterSequenceSequenceTypeExtensionSetting.lower(lists),uniffiCallStatus
     )
 })
 }
@@ -70241,6 +71243,27 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_dictation_polish_settings_issues() != 22507) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_extension_ask_key() != 12093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_extension_computer_words() != 3108) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_extension_needs() != 30809) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_extension_overview() != 26561) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_extension_source() != 26424) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_found_extension() != 49534) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_hako_core_checksum_func_shared_extension_settings() != 219) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_hako_core_checksum_func_file_upload_answer() != 55427) {
